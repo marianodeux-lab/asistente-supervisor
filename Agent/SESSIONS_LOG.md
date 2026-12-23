@@ -1,0 +1,13 @@
+# SESSIONS_LOG.md — Bitácora Compacta de Sesiones (`< 12 KB` máx.)
+<!-- Protocolo: Prepend de MÁXIMO 6 líneas por sesión debajo de esta cabecera. Si supera 12 KB (12288 bytes), rotar entradas antiguas por consola a Agent/archive/SESSIONS_YYYY_MM.md sin releerlas. -->
+
+## 2026-12-23 | Etapa 1: Higiene de Repositorio, Pipeline Seguro y Reglas Bajo Demanda
+- **Objetivo**: Blindar Git frente a binarios Excel nuevos, asegurar `ACTUALIZAR_PORTAL.bat`, optimizar assets/dependencias y crear reglas modulares.
+- **Archivos**: `.gitignore`, `ACTUALIZAR_PORTAL.bat`, `package.json`, `public/avatars/PABLO FERNANDO IBAÑEZ.png`, `.agents/rules/ui-sobria.md`, `.agents/rules/etl-datos.md`.
+- **Validación**: `npm run build` OK (`tsc && vite build`), avatar `4.02 MB -> ~217 KB`, `canvas-confetti` eliminado, reglas `< 2 KB` y `CONTEXT.md < 8 KB`.
+
+## 2026-12-23 | Etapa 0: Arquitectura de Memoria Hot/Cold y Auditoría Inicial
+- **Objetivo**: Configurar memoria persistente anti-inflación y evaluar deuda arquitectónica, seguridad y UX.
+- **Archivos**: `AGENTS.md`, `Agent/CONTEXT.md`, `Agent/PLAN_ACTIVO.md`, `Agent/SESSIONS_LOG.md`, `Agent/archive/`.
+- **Hallazgos**: Detectados 6 monolitos UI (1.2k–2.6k líneas), ~58 MB JSON en `src/data/` duplicados con `public/data/`, y auth en `localStorage`.
+- **Validación**: Tamaños en bytes verificados bajo límites estrictos (`AGENTS < 4KB`, `CONTEXT < 8KB`, `PLAN < 6KB`, `LOG < 12KB`); sin tocar código de negocio.
