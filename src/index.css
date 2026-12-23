@@ -4,66 +4,72 @@
   :root {
     --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
     --font-heading: 'Plus Jakarta Sans', 'Outfit', sans-serif;
-    
-    /* Calming Gray & Turquoise Palette (Auditoría Ejecutiva & Supervisor) */
-    --bg-canvas: #cbd5e1;         /* Fondo gris slate-300 (2 tonos más oscuro) */
-    --bg-canvas-subtle: #94a3b8;  /* Gris de contraste medio */
-    --bg-surface: #f1f5f9;        /* Superficie de tarjetas y ventanas (gris slate-100 que conformaba el fondo) */
-    --bg-surface-hover: #e2e8f0;  /* Hover suave en tarjetas */
-    --bg-surface-elevated: #f1f5f9;
-    --border-subtle: #cbd5e1;     /* Bordes finos y discretos */
-    --border-card: #94a3b8;       /* Bordes de cuadros y tablas */
 
-    /* Turquoise / Teal Primario */
-    --teal-primary: #0d9488;
-    --teal-hover: #0f766e;
-    --teal-light: #f0fdfa;
-    --teal-border: #99f6e4;
-    --teal-text: #115e59;
+    /* Paleta Ejecutiva Sobria: Slate & Teal (WCAG AA) */
+    --bg-canvas: #cbd5e1;         /* slate-300: lienzo general */
+    --bg-canvas-subtle: #94a3b8;  /* slate-400: contraste medio */
+    --bg-surface: #f8fafc;        /* slate-50: tarjetas base */
+    --bg-surface-pure: #ffffff;   /* blanco: tarjetas elevadas y tablas */
+    --bg-surface-hover: #f1f5f9;  /* slate-100: hover sutil */
+    --border-subtle: #e2e8f0;     /* slate-200: divisores internos */
+    --border-card: #cbd5e1;       /* slate-300: contorno de tarjetas */
 
-    /* Gama de Pasteles para Énfasis y Estados */
+    /* Tipografía con contraste WCAG AA sobre fondos claros */
+    --text-primary: #0f172a;      /* slate-900 */
+    --text-secondary: #475569;    /* slate-600 */
+    --text-muted: #64748b;        /* slate-500 */
+
+    /* Acento único: Teal Ejecutivo */
+    --teal-primary: #0d9488;      /* teal-600 */
+    --teal-hover: #0f766e;        /* teal-700 */
+    --teal-light: #f0fdfa;        /* teal-50 */
+    --teal-border: #99f6e4;       /* teal-200 */
+    --teal-text: #115e59;         /* teal-800 */
+
+    /* Semántica Pastel Estricta (exclusiva para señales operativas reales) */
     --pastel-rose-bg: #fff1f2;
     --pastel-rose-border: #fecdd3;
     --pastel-rose-text: #be123c;
-    --pastel-rose-icon: #f43f5e;
 
     --pastel-amber-bg: #fffbeb;
     --pastel-amber-border: #fde68a;
     --pastel-amber-text: #b45309;
-    --pastel-amber-icon: #f59e0b;
 
     --pastel-emerald-bg: #ecfdf5;
     --pastel-emerald-border: #a7f3d0;
     --pastel-emerald-text: #065f46;
-    --pastel-emerald-icon: #10b981;
 
-    --pastel-blue-bg: #f0f9ff;
-    --pastel-blue-border: #bae6fd;
-    --pastel-blue-text: #0369a1;
-    --pastel-blue-icon: #0284c7;
-
-    --pastel-purple-bg: #faf5ff;
-    --pastel-purple-border: #e9d5ff;
-    --pastel-purple-text: #6b21a8;
-    --pastel-purple-icon: #9333ea;
+    --pastel-sky-bg: #f0f9ff;
+    --pastel-sky-border: #bae6fd;
+    --pastel-sky-text: #0369a1;
   }
-  
+
   body {
     font-family: var(--font-sans);
     background-color: var(--bg-canvas);
-    color: #0f172a;
+    color: var(--text-primary);
     overflow-x: hidden;
     letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
     letter-spacing: -0.02em;
-    color: #0f172a;
+    color: var(--text-primary);
+  }
+
+  /* Tipografía numérica alineada global en tablas y métricas */
+  table td,
+  table th,
+  .tabular-nums,
+  .metric-value,
+  [data-numeric="true"] {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-/* Custom Soft Gray Scrollbar */
+/* Scrollbar neutro discreto */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -79,43 +85,42 @@
   background: #64748b;
 }
 
-/* Calm Gray & Turquoise Window / Card Styles */
-.topo-card, .crm-card {
-  background-color: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  border-radius: 1rem;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+/* Superficies ejecutivas sobrias (sin glows ni gradientes saturados) */
+.topo-card,
+.crm-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
 }
 
-.topo-card-hover, .crm-card-hover {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+.topo-card-hover,
+.crm-card-hover {
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-.topo-card-hover:hover, .crm-card-hover:hover {
-  background-color: #e2e8f0;
-  border-color: #99f6e4;
-  box-shadow: 0 4px 12px -2px rgba(13, 148, 136, 0.1);
+.topo-card-hover:hover,
+.crm-card-hover:hover {
+  background-color: var(--bg-surface-hover);
+  border-color: #94a3b8;
 }
 
-/* Soft Turquoise Glassmorphism Panel */
 .glass-panel {
-  background: rgba(241, 245, 249, 0.95);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid #cbd5e1;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  background: rgba(248, 250, 252, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border-card);
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05);
 }
 
 .glass-panel-hover {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 .glass-panel-hover:hover {
-  background: #f1f5f9;
-  border-color: #5eead4;
-  transform: translateY(-1px);
-  box-shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.12);
+  background: #ffffff;
+  border-color: var(--teal-border);
 }
 
-/* Pastel Pills & Badges */
+/* Badges semánticos pastel con contraste WCAG AA */
 .badge-pastel-rose {
   background-color: var(--pastel-rose-bg);
   border: 1px solid var(--pastel-rose-border);
@@ -131,15 +136,17 @@
   border: 1px solid var(--pastel-emerald-border);
   color: var(--pastel-emerald-text);
 }
-.badge-pastel-blue {
-  background-color: var(--pastel-blue-bg);
-  border: 1px solid var(--pastel-blue-border);
-  color: var(--pastel-blue-text);
+.badge-pastel-blue,
+.badge-pastel-sky {
+  background-color: var(--pastel-sky-bg);
+  border: 1px solid var(--pastel-sky-border);
+  color: var(--pastel-sky-text);
 }
-.badge-pastel-purple {
-  background-color: var(--pastel-purple-bg);
-  border: 1px solid var(--pastel-purple-border);
-  color: var(--pastel-purple-text);
+.badge-pastel-purple,
+.badge-pastel-slate {
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #334155;
 }
 .badge-pastel-teal {
   background-color: var(--teal-light);
@@ -147,34 +154,7 @@
   color: var(--teal-text);
 }
 
-/* Soft Turquoise KPI Highlights */
-.kpi-gradient-teal {
-  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
-}
-
-.kpi-gradient-gold {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-}
-
-.kpi-gradient-blue {
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-}
-
-/* Gentle Glow Effects */
-.glow-critical {
-  box-shadow: 0 0 12px 0 rgba(244, 63, 94, 0.25);
-}
-.glow-warning {
-  box-shadow: 0 0 12px 0 rgba(245, 158, 11, 0.25);
-}
-.glow-success {
-  box-shadow: 0 0 12px 0 rgba(16, 185, 129, 0.25);
-}
-.glow-teal {
-  box-shadow: 0 0 12px 0 rgba(20, 184, 166, 0.25);
-}
-
-/* Leaflet Clean Gray & Teal Customizations */
+/* Leaflet Clean Slate & Teal Customizations */
 .leaflet-container {
   background: #e2e8f0 !important;
   border-radius: 0.75rem;
@@ -183,10 +163,10 @@
 
 .leaflet-popup-content-wrapper {
   background: #ffffff !important;
-  color: #1e293b !important;
+  color: #0f172a !important;
   border: 1px solid #cbd5e1 !important;
   border-radius: 0.75rem !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15) !important;
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.12) !important;
 }
 
 .leaflet-popup-tip {

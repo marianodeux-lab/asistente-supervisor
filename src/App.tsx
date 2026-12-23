@@ -162,7 +162,7 @@ export function App() {
   const activeReportName = reports.find(r => r.isActive)?.name || 'Agenda_Diaria_Patagonia_Oficial.xlsx';
 
   // Handler for uploading new report
-  const handleUploadSuccess = (newReport: ReportItem) => {
+  const handleUploadSuccess = (newReport: ReportItem, navigateToAgenda = false) => {
     setReports(prev => [
       newReport,
       ...prev.map(r => ({ ...r, isActive: false }))
@@ -171,7 +171,9 @@ export function App() {
     if (newReport.data && newReport.data.length > 0) {
       setTickets(newReport.data);
     }
-    setActiveTab('sla_agenda');
+    if (navigateToAgenda) {
+      setActiveTab('sla_agenda');
+    }
   };
 
   // Handler for activating previous report
@@ -223,14 +225,8 @@ export function App() {
           ('id' in cloudTickets[0] || 'pedido' in cloudTickets[0]) &&
           ('luno' in cloudTickets[0] || 'tecnico' in cloudTickets[0]);
 
-        // Stale check: reject if tickets belong to previous months (e.g. September 2026)
-        const isStale = cloudTickets.every((t: any) => {
-          const f = t.fCoorDate || t.fechaCoordinada || '';
-          return !f.includes('/10/2026') && !f.includes('2026-10');
-        });
-
-        if (!isValid || isStale) {
-          console.warn(`[App] Dataset agenda_activa en cache (${cloudTickets.length} registros, obsoleto: ${isStale}) fue descartado. Se purga el cache y se utiliza la agenda canónica actual.`);
+        if (!isValid) {
+          console.warn(`[App] Dataset agenda_activa inválido (${cloudTickets.length} registros) fue descartado.`);
           try {
             localStorage.removeItem('stp_dataset_cache_agenda_activa');
           } catch(e) {}
@@ -412,13 +408,24 @@ export function App() {
           {activeTab === 'importador' && (
             <ReportRepository
               reports={reports}
+              currentTickets={tickets}
               onUploadSuccess={handleUploadSuccess}
               onActivateReport={handleActivateReport}
               onDeleteReport={handleDeleteReport}
               onRestoreDefaultAgenda={handleRestoreDefaultAgenda}
+              onNavigateToAgenda={() => setActiveTab('sla_agenda')}
               activeReportName={activeReportName}
               currentUser={currentUser}
               onStockAuditSuccess={(newStock) => setStockAuditoria(newStock)}
+              onStockFijoSuccess={(newStockFijo) => setStockFijo(newStockFijo)}
+              onMpPendientesSuccess={(newMp) =>
+                setPreventivos((prev) => ({
+                  ...prev,
+                  totalPendientes: newMp.length,
+                  pendientesDetalle: newMp,
+                }))
+              }
+              onZonasRefSuccess={(newZonas) => setZonasRef(newZonas)}
             />
           )}
 

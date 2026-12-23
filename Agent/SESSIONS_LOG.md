@@ -1,6 +1,11 @@
 # SESSIONS_LOG.md — Bitácora Compacta de Sesiones (`< 12 KB` máx.)
 <!-- Protocolo: Prepend de MÁXIMO 6 líneas por sesión debajo de esta cabecera. Si supera 12 KB (12288 bytes), rotar entradas antiguas por consola a Agent/archive/SESSIONS_YYYY_MM.md sin releerlas. -->
 
+## 2026-12-23 | Etapa 2: Sistema de Diseño Atómico (UI Sobria) y Carga Individual de 22 Reportes
+- **Objetivo**: Limpiar CSS global, crear primitivos UI sobrios y refactorizar `ReportRepository` con botón individual + confirmación para los 22 reportes de la Fuente de Verdad.
+- **Archivos**: `src/index.css`, `src/components/ui/*` (6 archivos), `src/features/report-repository/*` (6 archivos), `src/components/ReportRepository.tsx`, `src/App.tsx`.
+- **Validación**: `npm run build` (`tsc && vite build`) OK; primitivos `< 100L`, módulos feature `< 235L`, `ReportRepository.tsx` `614L -> 265L`, `CONTEXT.md < 8 KB`.
+
 ## 2026-12-23 | Etapa 1: Higiene de Repositorio, Pipeline Seguro y Reglas Bajo Demanda
 - **Objetivo**: Blindar Git frente a binarios Excel nuevos, asegurar `ACTUALIZAR_PORTAL.bat`, optimizar assets/dependencias y crear reglas modulares.
 - **Archivos**: `.gitignore`, `ACTUALIZAR_PORTAL.bat`, `package.json`, `public/avatars/PABLO FERNANDO IBAÑEZ.png`, `.agents/rules/ui-sobria.md`, `.agents/rules/etl-datos.md`.

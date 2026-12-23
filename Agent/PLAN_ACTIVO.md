@@ -15,11 +15,12 @@
   4. Crear reglas bajo demanda en `.agents/rules/ui-sobria.md` y `.agents/rules/etl-datos.md` (`< 2 KB` c/u).
 - **Validación**: `npm run build` sin errores TS y `git status` libre de binarios Excel nuevos.
 
-### [ ] Etapa 2 — Sistema de Diseño Atómico: "UI Sobria Sin Estrés Visual"
+### [x] Etapa 2 — Sistema de Diseño Atómico: "UI Sobria Sin Estrés Visual" + Carga Modular de Reportes Oficiales
 - **Alcance**:
   1. `src/index.css`: contraste WCAG AA, `tabular-nums` global en métricas/tablas, eliminar glows/gradientes saturados (`.glow-*`, `.kpi-gradient-gold`) en favor de bordes sutiles Slate/Teal.
-  2. Crear primitivos reutilizables (`< 150 líneas` c/u) en `src/components/ui/`: `SurfaceCard.tsx`, `KpiStatCard.tsx`, `StatusBadge.tsx`, `FilterToolbar.tsx`, `EmptyState.tsx`.
-- **Validación**: Compilación limpia (`npm run build`) y todos los primitivos `< 150 líneas`.
+  2. Crear primitivos reutilizables (`< 150 líneas` c/u) en `src/components/ui/`: `SurfaceCard.tsx`, `KpiStatCard.tsx`, `StatusBadge.tsx`, `FilterToolbar.tsx`, `EmptyState.tsx` (+ barrel `index.ts`).
+  3. Refactor Strangler Fig de `ReportRepository.tsx` (`614L -> 265L`) en `src/features/report-repository/` (`< 250L` c/u) con botón individual y mensaje de confirmación validado para los **22 reportes oficiales** de la Fuente de Verdad.
+- **Validación**: Compilación limpia (`npm run build`), primitivos `< 150 líneas` y submódulos `< 250 líneas`.
 
 ### [ ] Etapa 3 — Desacople de JSONs Pesados (`src/data/` → Fetch Tipado con Caché)
 - **Alcance**:
