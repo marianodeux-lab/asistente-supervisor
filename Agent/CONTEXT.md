@@ -1,4 +1,4 @@
-﻿# CONTEXT.md â€” Memoria Caliente del Proyecto (`< 8 KB` estricto)
+# CONTEXT.md â€” Memoria Caliente del Proyecto (`< 8 KB` estricto)
 
 > **Ãšltima sincronizaciÃ³n**: 2026-12-29 | **Fase**: OperaciÃ³n 100% Web Multi-PC (`IndexedDB` + `Supabase`) y SLA TS/TR Oficial | **PrÃ³xima Etapa**: `Etapa 3` en `Agent/PLAN_ACTIVO.md`
 
@@ -47,7 +47,8 @@ d:\Asistente Supervisor\
    - `Tiempo SLA Exededido`: valores `<= 0` son margen a favor (`0` excedido); solo valores `> 0` suman horas perdidas.
 3. **Stock Fijo (`Stock Fijo Asignado.xls`)**: Procesar **Ãºnicamente columnas Aâ€“D** (`PN`, `BASESTOCK`, `TIPO`, `CANTMINIMA`), desestimando E+ y tÃ©cnicos forÃ¡neos.
 4. **Persistencia Multi-PC**: Prohibido guardar datasets pesados en `localStorage` (`5 MB`); usar siempre `ReportSyncService` (`IndexedDB` + chunks en `operaciones_flowpro` de Supabase). Agenda soporta hasta `2.500` pedidos activos.
-5. **UX Sobria y Modularidad**: `.agents/rules/ui-sobria.md`, `tabular-nums` obligatorio y mÃ³dulos nuevos `< 300L` (`< 250L` en `src/features/`).
+5. **Clasificación de pedidos (`src/core/orderClassification.ts`)**: RELEVAMIENTOS CASH TODAY = carga sí, reincidencia/SLA no. Capacitación/Config. cerradura/Instalación/INST = no es falla. TAD/PROSEGUR (CREADOPOR o CONCEPTOLLAMADA) = carga sí, SLA/reincidencia no, salvo MTM. Replicado en prompt HAL (reglas 11/11b/11c). Pendiente: scripts `.cjs` ETL y carga laboral.
+6. **UX Sobria y Modularidad**: `.agents/rules/ui-sobria.md`, `tabular-nums` obligatorio y mÃ³dulos nuevos `< 300L` (`< 250L` en `src/features/`).
 
 ## 4. Deuda TÃ©cnica Activa (`Agent/PLAN_ACTIVO.md`)
 1. **Payload Inicial (Etapa 3)**: Desacoplar fallbacks estÃ¡ticos de `src/data/` hacia `fetch('/data/<dataset>.json')`.

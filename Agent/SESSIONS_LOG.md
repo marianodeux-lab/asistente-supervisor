@@ -1,4 +1,5 @@
-﻿2026-12-29 | HAL IA lee reportes vivos | src/features/hall-ai/hallLiveReports.ts, src/services/hallAiService.ts | build vite
+2026-12-29 | Reglas Relevamientos/Instalación/TAD-PROSEGUR | orderClassification.ts, browserSuspendidosProcessor.ts, browserSlaCausalProcessor.ts, hallAiService.ts | tsc --noEmit OK
+2026-12-29 | HAL IA lee reportes vivos | src/features/hall-ai/hallLiveReports.ts, src/services/hallAiService.ts | build vite
 # SESSIONS_LOG.md â€” BitÃ¡cora Compacta de Sesiones (`< 12 KB` mÃ¡x.)
 <!-- Protocolo: Prepend de MÃXIMO 6 lÃ­neas por sesiÃ³n debajo de esta cabecera. Si supera 12 KB (12288 bytes), rotar entradas antiguas por consola a Agent/archive/SESSIONS_YYYY_MM.md sin releerlas. -->
 

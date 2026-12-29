@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import { isSuroesteZone } from '../../core/reportRules';
+import { countsForSla } from '../../core/orderClassification';
 import { findSupervisedTechnician, isUnassignedTechLabel } from '../../core/supervisedTechnicians';
 import { ReportSyncService } from '../../services/reportSyncService';
 import { AnalisisRow } from '../../types';
@@ -81,7 +82,10 @@ export async function processSlaWorkbookFullInBrowser(params: {
         ? r['Tiempo SLA Exededido']
         : r['Tiempo SLA Excedido'];
     const exc = parseTiempoSlaExcedido(rawExc);
-    officialInputs.push({ cumplioTs: tsVal, cumplioTr: trVal, exceededMinutes: exc.exceededMinutes });
+    // Relevamientos Cash Today y tareas internas TAD/PROSEGUR (salvo MTM) no cuentan para SLA
+    if (countsForSla({ cliente: r['Cliente'], concepto: r['Tipo'], creadoPor: r['Creado Por'] ?? r['CREADOPOR'] })) {
+      officialInputs.push({ cumplioTs: tsVal, cumplioTr: trVal, exceededMinutes: exc.exceededMinutes });
+    }
 
     const rawTecA = String(r['Tecnico Asig'] || '').trim();
     const rawTecZ = String(r['Tecnico Zona'] || '').trim();

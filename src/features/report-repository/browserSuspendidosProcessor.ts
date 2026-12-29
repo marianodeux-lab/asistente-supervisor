@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import { isSuroesteZone, isTelcaClosure, REINCIDENCIAS_RULES } from '../../core/reportRules';
+import { countsForRecurrence } from '../../core/orderClassification';
 import { findSupervisedTechnician, isUnassignedTechLabel } from '../../core/supervisedTechnicians';
 import { ReportSyncService } from '../../services/reportSyncService';
 import { AnalisisRow, EquipoCronico, FallaHistorica } from '../../types';
@@ -43,6 +44,8 @@ function buildReincidenciasRadar(fieldRows: AnalisisRow[], telcaRows: AnalisisRo
   const byLuno = new Map<string, { row: AnalisisRow; fieldVisits: FallaHistorica[]; remoteCalls: FallaHistorica[]; techs: Set<string>; causas: Record<string, number> }>();
 
   for (const r of fieldRows) {
+    // Carga operativa sí; reincidencia no (relevamientos, instalación inicial, tareas internas)
+    if (r['EXCLUIR REINCIDENCIA'] === true) continue;
     const luno = String(r.ATM || '').trim();
     if (!luno || luno.length < 3) continue;
     const m = String(r['FECHA FIN'] || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
@@ -176,6 +179,11 @@ export async function processSuspendidosWorkbookInBrowser(params: {
       'DETALLE FALLA': String(r['DETALLEFALLA'] || '-').trim(), MODELO: String(r['MODELO'] || 'ATM').trim(),
       MPCR: String(r['MODELO'] || 'ATM').trim(), 'OBSERVACIONES CONTROL': String(r['OBSERVACIONESCONTROL'] || '-').trim(),
       'CONCEPTO LLAMADA': String(r['CONCEPTOLLAMADA'] || 'SERVICE CALL').trim(), 'CUMPLIO SLA': cumplio,
+      'CREADO POR': String(r['CREADOPOR'] || '').trim(),
+      'EXCLUIR REINCIDENCIA': !countsForRecurrence({
+        cliente: r['CLIENTE'] || r['Cliente'], concepto: r['CONCEPTOLLAMADA'],
+        creadoPor: r['CREADOPOR'], detalle: r['DETALLEFALLA'],
+      }),
       'FALLA RECURRENTE': String(r['FALLARECURRENTE'] || 'N').trim().toUpperCase() === 'S' ? 'S' : 'N',
       NEGOCIO: negocio, 'Utiliza Repuesto': 'No', Stock: 0, 'Fin de semana': cal.finDeSemana,
       Semana: cal.semana, Mes: cal.mesNum, 'Nombre del mes': cal.mesNombre, Día: cal.dia,
