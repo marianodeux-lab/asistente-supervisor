@@ -7,6 +7,7 @@ import type {
   StockRegionalItem,
   SolicitudesStockState
 } from '../types/index';
+import { buildLiveReportsDigest } from '../features/hall-ai/hallLiveReports';
 import buzonMovimientosData from '../data/buzonMovimientosData.json';
 import zonasReferencia from '../data/zonasTecnicosReferencia.json';
 import stockFijoData from '../data/stockFijoData.json';
@@ -329,7 +330,15 @@ ESTILO DE RESPUESTA:
     }
 
     try {
-      const systemInstruction = this.getSystemPrompt(ctx);
+      let liveDigest = '';
+      try {
+        liveDigest = await buildLiveReportsDigest();
+      } catch (e) {
+        console.warn('[HAL] No se pudo leer reportes en vivo:', e);
+      }
+      const systemInstruction = liveDigest
+        ? `${this.getSystemPrompt(ctx)}\n\n${liveDigest}`
+        : this.getSystemPrompt(ctx);
       
       // Build strictly alternating message list
       const rawMessages: { role: 'user' | 'model'; text: string }[] = [];
