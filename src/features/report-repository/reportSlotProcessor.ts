@@ -1,11 +1,19 @@
-import { isMpTimeDeviation, isSuroesteZone, isSuspendidosExcluded } from '../../core/reportRules';
+import { isSuroesteZone } from '../../core/reportRules';
 import { findSupervisedTechnician, isSupervisedTechnician, isUnassignedTechLabel, setActiveSupervisedZonas } from '../../core/supervisedTechnicians';
 import { parseExcelFile } from '../../services/excelProcessor';
 import { ReportSyncService } from '../../services/reportSyncService';
 import { processStockFiles, syncStockProcessorQuotas, syncStockProcessorZonas } from '../../services/stockProcessor';
 import { MpPendienteDetalle, StockFijoItem, Ticket, ZonaTecnicoRef } from '../../types';
-import { parseAndPersistLiveSlaUpload } from '../sla/liveSlaStore';
+import { processSlaWorkbookFullInBrowser, rebuildLiveCausalidadesIfAvailable } from '../sla/browserSlaCausalProcessor';
 import { formatSlaPct } from '../sla/slaMetricsEngine';
+import {
+  processBaseInstaladaInBrowser,
+  processBuzonMovimientosInBrowser,
+  processInformeStockSemanalInBrowser,
+  processMasterLpInBrowser,
+  processMpCerradosInBrowser,
+} from './browserAuxReportsProcessor';
+import { processSuspendidosWorkbookInBrowser } from './browserSuspendidosProcessor';
 import { ReportSlotDefinition } from './reportCatalog';
 import { assertHeadersMatch, formatBytes, persistSlotStatus, readWorkbookMatrix, ReportSlotStatus, SlotProcessOutcome } from './slotWorkbookUtils';
 
@@ -30,13 +38,16 @@ export async function processReportSlotUpload(params: {
   const preview = await readWorkbookMatrix(file, file.size > 4 * 1024 * 1024 ? 25 : undefined);
   assertHeadersMatch(slot, file.name, preview.headers, preview.wb.SheetNames);
 
-  const finalize = (validRecords: number, totalRowsRead: number, savedToCloud: boolean, detailNote: string): ReportSlotStatus => {
+  const finalize = async (validRecords: number, totalRowsRead: number, savedToCloud: boolean, detailNote: string): Promise<ReportSlotStatus> => {
     const st: ReportSlotStatus = { slotId: slot.id, fileName: file.name, loadedAt: nowStr, validRecords, totalRowsRead, sizeLabel, savedToCloud, detailNote };
-    persistSlotStatus(st);
+    const allStatuses = persistSlotStatus(st);
+    await ReportSyncService.upsertReportDataset('slot_statuses_activo', allStatuses, {
+      updated_by: authorName, archivos_origen: [slot.reportName], total_registros: Object.keys(allStatuses).length,
+    });
     return st;
   };
 
-  // 1. AGENDA DIARIA (Live merge per slot, strictly supervised technicians)
+  // 1. AGENDA DIARIA (Live merge + Multi-PC Sync)
   if (slot.group === 'AGENDA_DIARIA') {
     const parsed = await parseExcelFile(new File([file], slot.canonicalFileHint, { type: file.type }));
     sessionAgendaBySlot.set(slot.id, parsed.tickets);
@@ -48,11 +59,11 @@ export async function processReportSlotUpload(params: {
     const sync = await ReportSyncService.upsertReportDataset('agenda_activa', unified, {
       updated_by: authorName, archivos_origen: [slot.reportName], total_registros: unified.length, tamaño_kb: sizeKb,
     });
-    const status = finalize(parsed.tickets.length, parsed.rowCount, sync.savedToCloud, `${parsed.tickets.length} pedidos válidos (${unified.length} activos en Agenda).`);
-    return { status, updatedTickets: unified, confirmationMessage: `Confirmado: "${slot.reportName}" cargado (${parsed.tickets.length} pedidos de técnicos supervisados; ${unified.length} activos en Agenda).` };
+    const status = await finalize(parsed.tickets.length, parsed.rowCount, sync.savedToCloud, `${parsed.tickets.length} pedidos válidos (${unified.length} activos en Agenda).`);
+    return { status, updatedTickets: unified, confirmationMessage: `Confirmado: "${slot.reportName}" sincronizado (${parsed.tickets.length} pedidos de técnicos supervisados; ${unified.length} activos en Agenda).` };
   }
 
-  // 2. STOCK DEUDA & STOCK TECNICO (Live StockAuditoriaState)
+  // 2. STOCK DEUDA & STOCK TECNICO
   if (slot.id === 'stock_deuda' || slot.id === 'stock_tecnico') {
     sessionStockFiles.set(slot.id, new File([file], slot.canonicalFileHint, { type: file.type }));
     const { result } = await processStockFiles(Array.from(sessionStockFiles.values()));
@@ -61,10 +72,10 @@ export async function processReportSlotUpload(params: {
       updated_by: authorName, archivos_origen: [slot.reportName], total_registros: metric, tamaño_kb: sizeKb,
     });
     const note = slot.id === 'stock_deuda' ? `${metric} piezas adeudadas (técnicos a cargo).` : `${metric} piezas en stock móvil (técnicos a cargo).`;
-    return { status: finalize(metric, metric, sync.savedToCloud, note), updatedStockAuditoria: result, confirmationMessage: `Confirmado: "${slot.reportName}" procesado en vivo (${note})` };
+    return { status: await finalize(metric, metric, sync.savedToCloud, note), updatedStockAuditoria: result, confirmationMessage: `Confirmado: "${slot.reportName}" actualizado en vivo (${note})` };
   }
 
-  // 3. STOCK FIJO ASIGNADO (Strictly Columns A-D: PN, BASESTOCK, TIPO, CANTMINIMA; ignore E+ & foreign techs)
+  // 3. STOCK FIJO ASIGNADO (Strictly Columns A-D + Live Causalidades Recross)
   if (slot.id === 'stock_fijo_asignado') {
     const { rows, headers, dataStartIdx } = await readWorkbookMatrix(file);
     const colsAD = headers.slice(0, 4);
@@ -76,24 +87,25 @@ export async function processReportSlotUpload(params: {
 
     const items: StockFijoItem[] = [];
     for (let i = dataStartIdx; i < rows.length; i++) {
-      const cols = (rows[i] || []).slice(0, 4); // Desestimar columnas E en adelante
+      const cols = (rows[i] || []).slice(0, 4);
       const pn = String(cols[cPn] ?? '').trim().toUpperCase();
       const matchedTech = findSupervisedTechnician(String(cols[cBase] ?? '').trim());
       if (!pn || !matchedTech) continue;
       const cantMinima = Number(cols[cMin]) || 0;
-      items.push({ pn, tecnico: matchedTech.nombre, tipo: String(cols[cTipo] || 'STOCK FIJO').trim(), cantMinima, unidades: cantMinima, diferencia: 0 });
+      items.push({ pn, tecnico: matchedTech.nombre || '', tipo: String(cols[cTipo] || 'STOCK FIJO').trim(), cantMinima, unidades: cantMinima, diferencia: 0 });
     }
     syncStockProcessorQuotas(items);
     const refreshedAuditoria = sessionStockFiles.size > 0 ? (await processStockFiles(Array.from(sessionStockFiles.values()))).result : undefined;
     const sync = await ReportSyncService.upsertReportDataset('stock_fijo_activo', items, {
       updated_by: authorName, archivos_origen: [slot.reportName], total_registros: items.length, tamaño_kb: sizeKb,
     });
+    await rebuildLiveCausalidadesIfAvailable(authorName);
     const techCount = new Set(items.map((it) => it.tecnico)).size;
-    const status = finalize(items.length, rows.length - dataStartIdx, sync.savedToCloud, `${items.length} cupos cols. A–D (${techCount} técnicos a cargo).`);
-    return { status, updatedStockFijo: items, updatedStockAuditoria: refreshedAuditoria, confirmationMessage: `Confirmado: "${slot.reportName}" cargado usando exclusivamente columnas A–D (${items.length} asignaciones para ${techCount} técnicos a tu cargo).` };
+    const status = await finalize(items.length, rows.length - dataStartIdx, sync.savedToCloud, `${items.length} cupos cols. A–D (${techCount} técnicos a cargo).`);
+    return { status, updatedStockFijo: items, updatedStockAuditoria: refreshedAuditoria, confirmationMessage: `Confirmado: "${slot.reportName}" sincronizado usando columnas A–D (${items.length} asignaciones para ${techCount} técnicos a cargo).` };
   }
 
-  // 4. MP PENDIENTES (Live Preventivos, strictly supervised technicians)
+  // 4. MP PENDIENTES
   if (slot.id.startsWith('mp_pendientes_')) {
     const { rows, headers, dataStartIdx } = await readWorkbookMatrix(file);
     const [pedIdx, lunoIdx, cliIdx, dirIdx, locIdx, tecIdx, modIdx, zonaIdx] = [
@@ -119,20 +131,21 @@ export async function processReportSlotUpload(params: {
       mpList.push({
         pedido, luno, cliente: cliIdx !== -1 ? String(r[cliIdx] || 'Cliente').trim() : 'Cliente',
         direccion: dirIdx !== -1 ? String(r[dirIdx] || '').trim() : '', localidad: rawLoc || 'Región Supervisada',
-        tecnico: matchedTech ? matchedTech.nombre : 'SIN ASIGNAR', modelo,
+        tecnico: matchedTech?.nombre || 'SIN ASIGNAR', modelo,
         zona: rawZona || (slot.id === 'mp_pendientes_bariloche' ? 'IN BAR' : 'Patagonia'),
         negocio: /smart|gunnebo|inlane|cs\s*10|snbc|glory/i.test(modelo) ? 'Cash Today' : 'ATM',
         fabricante: modelo.split(' ')[0] || 'NCR', esSinAsignar,
       });
     }
     sessionMpBySlot.set(slot.id, mpList);
-    const sync = await ReportSyncService.upsertReportDataset(`meta_${slot.id}`, { count: mpList.length }, {
-      updated_by: authorName, archivos_origen: [slot.reportName], total_registros: mpList.length, tamaño_kb: sizeKb,
+    const mergedMp = Array.from(sessionMpBySlot.values()).flat();
+    const sync = await ReportSyncService.upsertReportDataset('mp_pendientes_activo', mergedMp, {
+      updated_by: authorName, archivos_origen: [slot.reportName], total_registros: mergedMp.length, tamaño_kb: sizeKb,
     });
-    return { status: finalize(mpList.length, rows.length - dataStartIdx, sync.savedToCloud, `${mpList.length} MP pendientes (técnicos a cargo).`), updatedMpPendientes: Array.from(sessionMpBySlot.values()).flat(), confirmationMessage: `Confirmado: "${slot.reportName}" cargado (${mpList.length} preventivos pendientes de tu supervisión).` };
+    return { status: await finalize(mpList.length, rows.length - dataStartIdx, sync.savedToCloud, `${mpList.length} MP pendientes (técnicos a cargo).`), updatedMpPendientes: mergedMp, confirmationMessage: `Confirmado: "${slot.reportName}" sincronizado (${mpList.length} preventivos pendientes).` };
   }
 
-  // 5. ZONAS TÉCNICOS (Live Master Roster)
+  // 5. ZONAS TÉCNICOS
   if (slot.id === 'zonas_tecnicos') {
     const { rows, headers, dataStartIdx } = await readWorkbookMatrix(file);
     const [nomIdx, zonaIdx, regIdx] = [headers.findIndex((h) => /nombre|tecnico/i.test(h)), headers.findIndex((h) => /zona/i.test(h)), headers.findIndex((h) => /region/i.test(h))];
@@ -145,58 +158,52 @@ export async function processReportSlotUpload(params: {
       parsedZonas.push({ nombre, tecnico: nombre, zonaTecnica: zt, codigoZona: zt, region: regIdx !== -1 ? String(r[regIdx] || 'PATAGONIA').trim() : 'PATAGONIA', zonaLocal: zt, subTotal: 0 });
     }
     if (parsedZonas.length > 0) { setActiveSupervisedZonas(parsedZonas); syncStockProcessorZonas(parsedZonas); }
-    const sync = await ReportSyncService.upsertReportDataset('meta_zonas_tecnicos', { count: parsedZonas.length }, {
+    const sync = await ReportSyncService.upsertReportDataset('zonas_tecnicos_activo', parsedZonas, {
       updated_by: authorName, archivos_origen: [slot.reportName], total_registros: parsedZonas.length, tamaño_kb: sizeKb,
     });
-    return { status: finalize(parsedZonas.length, rows.length - dataStartIdx, sync.savedToCloud, `${parsedZonas.length} técnicos supervisados activos.`), updatedZonasRef: parsedZonas.length > 0 ? parsedZonas : undefined, confirmationMessage: `Confirmado: "${slot.reportName}" aplicado (${parsedZonas.length} técnicos a cargo).` };
+    return { status: await finalize(parsedZonas.length, rows.length - dataStartIdx, sync.savedToCloud, `${parsedZonas.length} técnicos supervisados activos.`), updatedZonasRef: parsedZonas.length > 0 ? parsedZonas : undefined, confirmationMessage: `Confirmado: "${slot.reportName}" sincronizado (${parsedZonas.length} técnicos a cargo).` };
   }
 
-  // 6. REPORTE SLA PATAGONIA / SUROESTE (Cálculo en vivo TS, TR y Tiempo SLA Exededido)
+  // 6. FULL WORKBOOK READ FOR LIVE BROWSER CROSS-ENGINES
   const full = await readWorkbookMatrix(file);
   const totalDataRows = Math.max(0, full.rows.length - full.dataStartIdx);
+
   if (slot.id === 'sla_patagonia' || slot.id === 'sla_suroeste') {
-    const { summary } = parseAndPersistLiveSlaUpload({ slotId: slot.id, rows: full.rows, headers: full.headers, dataStartIdx: full.dataStartIdx });
-    const detailNote = `TS ${formatSlaPct(summary.pctTs)} (${summary.tsCumplidos}/${summary.total}) • TR ${formatSlaPct(summary.pctTr)} • Excedido ${summary.totalHorasExcedidas.toLocaleString('es-AR')} hs.`;
-    const sync = await ReportSyncService.upsertReportDataset(`audit_${slot.id}`, { slotId: slot.id, summary }, {
-      updated_by: authorName, archivos_origen: [slot.reportName], total_registros: summary.total, tamaño_kb: sizeKb,
-    });
-    return { status: finalize(summary.total, totalDataRows, sync.savedToCloud, detailNote), confirmationMessage: `Confirmado: "${slot.reportName}" procesado → ${detailNote}` };
+    const res = await processSlaWorkbookFullInBrowser({ slotId: slot.id, wb: full.wb, dataStartIdx: full.dataStartIdx, authorName, fileName: slot.reportName, sizeKb });
+    const note = `TS ${formatSlaPct(res.summary.pctTs)} (${res.summary.tsCumplidos}/${res.summary.total}) • TR ${formatSlaPct(res.summary.pctTr)} • ${res.causalVencidosCount} vencidos cruzados en Causalidades.`;
+    return { status: await finalize(res.summary.total, totalDataRows, res.savedToCloud, note), confirmationMessage: `Confirmado en vivo: "${slot.reportName}" → ${note}` };
   }
 
-  // 7. OTROS REPORTES HISTÓRICOS / AUDITORÍA
-  const cierreIdx = full.headers.findIndex((h) => /cod.*cierre|cierre|resolucion/i.test(h));
-  const zonaIdx = full.headers.findIndex((h) => /^zona$/i.test(h));
-  const tecIdx = full.headers.findIndex((h) => /tecnico\s*asist|tecnico\s*asig|tec\s*asignado|tecniconombre|^tecnico$/i.test(h));
-  const tasisIdx = full.headers.findIndex((h) => /t\s*asis|duracion|minutos/i.test(h));
-  const modIdx = full.headers.findIndex((h) => /modelo|marca/i.test(h));
-  const isSuroeste = slot.id.endsWith('_suroeste');
-
-  let validCount = 0;
-  let extraAuditCount = 0;
-  for (let i = full.dataStartIdx; i < full.rows.length; i++) {
-    const r = full.rows[i];
-    if (!r || r.every((c) => String(c).trim() === '')) continue;
-    if (isSuroeste && zonaIdx !== -1 && r[zonaIdx] && !isSuroesteZone(String(r[zonaIdx]))) continue;
-    const cierre = cierreIdx !== -1 ? String(r[cierreIdx] ?? '').trim().toUpperCase() : '';
-    if (slot.id.startsWith('suspendidos_') && cierre && isSuspendidosExcluded(cierre)) { extraAuditCount++; continue; }
-    if (tecIdx !== -1 && slot.id !== 'master_lp' && slot.id !== 'base_instalada_mensual') {
-      const rawTec = String(r[tecIdx] ?? '').trim();
-      if (!isUnassignedTechLabel(rawTec) && !isSupervisedTechnician(rawTec)) continue;
-    }
-    if (slot.id.startsWith('mp_cerrados_') && tasisIdx !== -1) {
-      const mins = Number(r[tasisIdx]);
-      if (!Number.isNaN(mins) && mins > 0 && isMpTimeDeviation(mins, modIdx !== -1 ? String(r[modIdx] ?? '') : '')) extraAuditCount++;
-    }
-    validCount++;
+  if (slot.id === 'suspendidos_patagonia' || slot.id === 'suspendidos_suroeste') {
+    const res = await processSuspendidosWorkbookInBrowser({ slotId: slot.id, wb: full.wb, dataStartIdx: full.dataStartIdx, authorName, fileName: slot.reportName, sizeKb });
+    const note = `${res.validFieldVisits.toLocaleString('es-AR')} visitas de técnicos a cargo • ${res.updatedCronicos.length} equipos en Radar Reincidencias 30d.`;
+    return { status: await finalize(res.validFieldVisits, totalDataRows, res.savedToCloud, note), updatedCronicos: res.updatedCronicos, confirmationMessage: `Confirmado en vivo: "${slot.reportName}" → ${note}` };
   }
 
-  const detailNote = slot.id.startsWith('suspendidos_') && extraAuditCount > 0
-    ? `${validCount.toLocaleString('es-AR')} visitas de técnicos a cargo (${extraAuditCount.toLocaleString('es-AR')} TELCA/MONITOREO/DERIV excluidos).`
-    : slot.id.startsWith('mp_cerrados_')
-    ? `${validCount.toLocaleString('es-AR')} MP cerrados (${extraAuditCount} desvíos TASIS).`
-    : `${validCount.toLocaleString('es-AR')} registros válidos auditados.`;
-  const sync = await ReportSyncService.upsertReportDataset(`audit_${slot.id}`, { slotId: slot.id, validRecords: validCount, detailNote }, {
-    updated_by: authorName, archivos_origen: [slot.reportName], total_registros: validCount, tamaño_kb: sizeKb,
-  });
-  return { status: finalize(validCount, totalDataRows, sync.savedToCloud, detailNote), confirmationMessage: `Confirmado: "${slot.reportName}" verificado (${detailNote})` };
+  if (slot.id === 'informe_stock_semanal') {
+    const res = await processInformeStockSemanalInBrowser({ wb: full.wb, authorName, fileName: slot.reportName, sizeKb });
+    return { status: await finalize(res.solicitudesStock.metricas.totalSolicitudes, totalDataRows, res.savedToCloud, res.note), updatedStockRegional: res.stockRegional, updatedSolicitudesStock: res.solicitudesStock, confirmationMessage: `Confirmado en vivo: "${slot.reportName}" → ${res.note}` };
+  }
+
+  if (slot.id === 'buzon_movimientos') {
+    const res = await processBuzonMovimientosInBrowser({ wb: full.wb, authorName, fileName: slot.reportName, sizeKb });
+    const note = `${res.count.toLocaleString('es-AR')} movimientos de técnicos a cargo indexados y recruzados con Causalidades SLA.`;
+    return { status: await finalize(res.count, totalDataRows, res.savedToCloud, note), confirmationMessage: `Confirmado en vivo: "${slot.reportName}" → ${note}` };
+  }
+
+  if (slot.id === 'master_lp') {
+    const res = await processMasterLpInBrowser({ wb: full.wb, authorName, fileName: slot.reportName, sizeKb });
+    const note = `${res.count.toLocaleString('es-AR')} Part Numbers actualizados en catálogo maestro.`;
+    return { status: await finalize(res.count, totalDataRows, res.savedToCloud, note), confirmationMessage: `Confirmado en vivo: "${slot.reportName}" → ${note}` };
+  }
+
+  if (slot.id === 'base_instalada_mensual') {
+    const res = await processBaseInstaladaInBrowser({ wb: full.wb, authorName, fileName: slot.reportName, sizeKb });
+    const note = `${res.rows.length.toLocaleString('es-AR')} equipos activos actualizados en Base Instalada y Call Rate.`;
+    return { status: await finalize(res.rows.length, totalDataRows, res.savedToCloud, note), updatedBaseClientes: res.rows, confirmationMessage: `Confirmado en vivo: "${slot.reportName}" → ${note}` };
+  }
+
+  const res = await processMpCerradosInBrowser({ slotId: slot.id, wb: full.wb, dataStartIdx: full.dataStartIdx, authorName, fileName: slot.reportName, sizeKb });
+  const note = `${res.validCount.toLocaleString('es-AR')} MP cerrados (${res.deviationsCount} desvíos TASIS).`;
+  return { status: await finalize(res.validCount, totalDataRows, res.savedToCloud, note), confirmationMessage: `Confirmado en vivo: "${slot.reportName}" → ${note}` };
 }

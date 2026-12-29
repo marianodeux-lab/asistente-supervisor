@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   ShieldAlert, 
   Search, 
@@ -33,25 +33,46 @@ import {
 } from 'lucide-react';
 import type { 
   SlaCausalidadAuditItem, 
+  SlaCausalidadesDataset,
   SlaCausalidadesResumen, 
   SlaCausalidadCategoria,
   CotConsistencia 
 } from '../types';
 import causalidadesDatasetRaw from '../data/analisisSlaCausalidadesData.json';
+import { LIVE_DATASETS_CHANGED_EVENT } from '../services/browserDatasetStore';
+import { ReportSyncService } from '../services/reportSyncService';
 import { SlaTsTrSummaryCards } from '../features/sla/SlaTsTrSummaryCards';
 import { filterCausalidadesToSupervised } from '../features/sla/slaRowHelpers';
 
-const causalidadesDataset = causalidadesDatasetRaw as {
-  metadata: { generadoEl: string; fuente: string };
-  resumen: SlaCausalidadesResumen;
-  items: SlaCausalidadAuditItem[];
-};
+const staticCausalidadesDataset = causalidadesDatasetRaw as SlaCausalidadesDataset;
 
 export const SlaCausalidadesView: React.FC = () => {
-  const { resumen } = causalidadesDataset;
+  const [activeDataset, setActiveDataset] = useState<SlaCausalidadesDataset>(staticCausalidadesDataset);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadActive = async () => {
+      const res = await ReportSyncService.fetchActiveDataset<SlaCausalidadesDataset>('sla_causalidades_activo');
+      if (mounted && res.data?.payload?.resumen && Array.isArray(res.data.payload.items)) {
+        setActiveDataset(res.data.payload);
+      }
+    };
+    loadActive();
+    const onChanged = (ev: Event) => {
+      const id = (ev as CustomEvent)?.detail?.datasetId;
+      if (!id || id === 'sla_causalidades_activo') loadActive();
+    };
+    window.addEventListener(LIVE_DATASETS_CHANGED_EVENT, onChanged);
+    return () => {
+      mounted = false;
+      window.removeEventListener(LIVE_DATASETS_CHANGED_EVENT, onChanged);
+    };
+  }, []);
+
+  const { resumen } = activeDataset;
   const items = useMemo(
-    () => filterCausalidadesToSupervised(causalidadesDataset.items),
-    []
+    () => filterCausalidadesToSupervised(activeDataset.items),
+    [activeDataset]
   );
 
   // Selected item for deep modal audit

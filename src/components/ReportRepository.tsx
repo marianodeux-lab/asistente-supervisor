@@ -8,7 +8,7 @@ import { RepositoryHistoryPanel } from '../features/report-repository/Repository
 import { SupabaseConfigModal } from '../features/report-repository/SupabaseConfigModal';
 import { ReportSyncService, UploadHistoryItem } from '../services/reportSyncService';
 import { clearRuntimeSupabaseConfig, getSupabaseConfig, saveRuntimeSupabaseConfig, testSupabaseConnection } from '../services/supabaseClient';
-import { MpPendienteDetalle, StockAuditoriaState, StockFijoItem, Ticket, UserAccount, ZonaTecnicoRef } from '../types';
+import { BaseInstaladaClienteRow, EquipoCronico, MpPendienteDetalle, SolicitudesStockState, StockAuditoriaState, StockFijoItem, StockRegionalItem, Ticket, UserAccount, ZonaTecnicoRef } from '../types';
 
 export interface ReportItem {
   id: string;
@@ -37,6 +37,10 @@ interface ReportRepositoryProps {
   onStockFijoSuccess?: (newStockFijo: StockFijoItem[]) => void;
   onMpPendientesSuccess?: (newMpPendientes: MpPendienteDetalle[]) => void;
   onZonasRefSuccess?: (newZonas: ZonaTecnicoRef[]) => void;
+  onCronicosSuccess?: (newCronicos: EquipoCronico[]) => void;
+  onBaseClientesSuccess?: (newBase: BaseInstaladaClienteRow[]) => void;
+  onStockRegionalSuccess?: (newRegional: StockRegionalItem[]) => void;
+  onSolicitudesStockSuccess?: (newSolicitudes: SolicitudesStockState) => void;
 }
 
 export const ReportRepository: React.FC<ReportRepositoryProps> = ({
@@ -52,6 +56,10 @@ export const ReportRepository: React.FC<ReportRepositoryProps> = ({
   onStockFijoSuccess,
   onMpPendientesSuccess,
   onZonasRefSuccess,
+  onCronicosSuccess,
+  onBaseClientesSuccess,
+  onStockRegionalSuccess,
+  onSolicitudesStockSuccess,
 }) => {
   const [slotStatuses, setSlotStatuses] = useState<Record<string, ReportSlotStatus>>(() =>
     loadPersistedSlotStatuses()
@@ -91,6 +99,13 @@ export const ReportRepository: React.FC<ReportRepositoryProps> = ({
   useEffect(() => {
     setSupabaseConfig(getSupabaseConfig());
     loadHistory();
+    ReportSyncService.fetchActiveDataset<Record<string, ReportSlotStatus>>('slot_statuses_activo')
+      .then((res) => {
+        if (res.data?.payload && typeof res.data.payload === 'object') {
+          setSlotStatuses((prev) => ({ ...prev, ...res.data!.payload }));
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const handleSelectFileForSlot = async (slot: ReportSlotDefinition, file: File) => {
@@ -130,6 +145,10 @@ export const ReportRepository: React.FC<ReportRepositoryProps> = ({
       if (outcome.updatedStockFijo && onStockFijoSuccess) onStockFijoSuccess(outcome.updatedStockFijo);
       if (outcome.updatedMpPendientes && onMpPendientesSuccess) onMpPendientesSuccess(outcome.updatedMpPendientes);
       if (outcome.updatedZonasRef && onZonasRefSuccess) onZonasRefSuccess(outcome.updatedZonasRef);
+      if (outcome.updatedCronicos && onCronicosSuccess) onCronicosSuccess(outcome.updatedCronicos);
+      if (outcome.updatedBaseClientes && onBaseClientesSuccess) onBaseClientesSuccess(outcome.updatedBaseClientes);
+      if (outcome.updatedStockRegional && onStockRegionalSuccess) onStockRegionalSuccess(outcome.updatedStockRegional);
+      if (outcome.updatedSolicitudesStock && onSolicitudesStockSuccess) onSolicitudesStockSuccess(outcome.updatedSolicitudesStock);
 
       setFeedback({
         type: 'success',

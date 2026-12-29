@@ -1,8 +1,12 @@
 import * as XLSX from 'xlsx';
 import {
+  BaseInstaladaClienteRow,
+  EquipoCronico,
   MpPendienteDetalle,
+  SolicitudesStockState,
   StockAuditoriaState,
   StockFijoItem,
+  StockRegionalItem,
   Ticket,
   ZonaTecnicoRef,
 } from '../../types';
@@ -27,6 +31,10 @@ export interface SlotProcessOutcome {
   updatedStockFijo?: StockFijoItem[];
   updatedMpPendientes?: MpPendienteDetalle[];
   updatedZonasRef?: ZonaTecnicoRef[];
+  updatedCronicos?: EquipoCronico[];
+  updatedBaseClientes?: BaseInstaladaClienteRow[];
+  updatedStockRegional?: StockRegionalItem[];
+  updatedSolicitudesStock?: SolicitudesStockState;
 }
 
 const SLOTS_STATUS_STORAGE_KEY = 'stp_report_slots_status_v1';

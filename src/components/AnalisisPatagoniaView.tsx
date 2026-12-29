@@ -39,6 +39,8 @@ import { AnalisisRow, AnalisisMetadata } from '../types';
 import metadataRaw from '../data/analisisMetadata.json';
 import telcaAtmDetailsMapRaw from '../data/telcaAtmDetailsMap.json';
 import telcaDerivacionesRaw from '../data/telcaDerivaciones.json';
+import { LIVE_DATASETS_CHANGED_EVENT } from '../services/browserDatasetStore';
+import { ReportSyncService } from '../services/reportSyncService';
 import { SlaTsTrSummaryCards } from '../features/sla/SlaTsTrSummaryCards';
 import { formatSlaPct } from '../features/sla/slaMetricsEngine';
 import {
@@ -95,8 +97,8 @@ export const AnalisisPatagoniaView: React.FC = () => {
   const [telcaData, setTelcaData] = useState<AnalisisRow[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Metadata
-  const metadata: AnalisisMetadata = metadataRaw as AnalisisMetadata;
+  // Metadata (hydrated with live cloud/IndexedDB updates)
+  const [metadata, setMetadata] = useState<AnalisisMetadata>(metadataRaw as AnalisisMetadata);
 
   // Selected Row for Deep Inspection Modal
   const [inspectedRow, setInspectedRow] = useState<AnalisisRow | null>(null);
@@ -127,21 +129,50 @@ export const AnalisisPatagoniaView: React.FC = () => {
   const [sortField, setSortField] = useState<string>('PEDIDO');
   const [sortAsc, setSortAsc] = useState<boolean>(false);
 
-  // Asynchronous dataset loading on mount or tab switch
+  // Asynchronous dataset loading from Cloud/IndexedDB with static fallback
   useEffect(() => {
     let isMounted = true;
     const loadDataset = async () => {
       setIsLoading(true);
       try {
-        if (activeSubTab === 'SUSPENDIDOS' && suspendidosData.length === 0) {
-          const mod = await import('../data/analisisSuspendidosData.json');
-          if (isMounted) setSuspendidosData(mod.default as unknown as AnalisisRow[]);
-        } else if (activeSubTab === 'SLA' && slaData.length === 0) {
-          const mod = await import('../data/analisisSlaData.json');
-          if (isMounted) setSlaData(mod.default as unknown as AnalisisRow[]);
-        } else if (activeSubTab === 'TELCA' && telcaData.length === 0) {
-          const mod = await import('../data/analisisTelcaData.json');
-          if (isMounted) setTelcaData(mod.default as unknown as AnalisisRow[]);
+        const liveOf = await ReportSyncService.fetchActiveDataset<any>('sla_oficial_activo');
+        if (isMounted && liveOf.data?.payload) {
+          setMetadata((prev) => ({ ...prev, slaOficial: liveOf.data!.payload }));
+        }
+
+        if (activeSubTab === 'SUSPENDIDOS') {
+          const live = await ReportSyncService.fetchActiveDataset<AnalisisRow[]>('analisis_suspendidos_activo');
+          if (live.data?.payload?.length) {
+            if (isMounted) {
+              setSuspendidosData(live.data.payload);
+              setMetadata((prev) => ({ ...prev, totalSuspendidos: live.data!.payload.length }));
+            }
+          } else if (suspendidosData.length === 0) {
+            const mod = await import('../data/analisisSuspendidosData.json');
+            if (isMounted) setSuspendidosData(mod.default as unknown as AnalisisRow[]);
+          }
+        } else if (activeSubTab === 'SLA') {
+          const live = await ReportSyncService.fetchActiveDataset<AnalisisRow[]>('analisis_sla_activo');
+          if (live.data?.payload?.length) {
+            if (isMounted) {
+              setSlaData(live.data.payload);
+              setMetadata((prev) => ({ ...prev, totalSla: live.data!.payload.length }));
+            }
+          } else if (slaData.length === 0) {
+            const mod = await import('../data/analisisSlaData.json');
+            if (isMounted) setSlaData(mod.default as unknown as AnalisisRow[]);
+          }
+        } else if (activeSubTab === 'TELCA') {
+          const live = await ReportSyncService.fetchActiveDataset<AnalisisRow[]>('analisis_telca_activo');
+          if (live.data?.payload?.length) {
+            if (isMounted) {
+              setTelcaData(live.data.payload);
+              setMetadata((prev) => ({ ...prev, totalTelca: live.data!.payload.length }));
+            }
+          } else if (telcaData.length === 0) {
+            const mod = await import('../data/analisisTelcaData.json');
+            if (isMounted) setTelcaData(mod.default as unknown as AnalisisRow[]);
+          }
         }
       } catch (e) {
         console.error('Error loading dataset for', activeSubTab, e);
@@ -151,7 +182,11 @@ export const AnalisisPatagoniaView: React.FC = () => {
     };
 
     loadDataset();
-    return () => { isMounted = false; };
+    window.addEventListener(LIVE_DATASETS_CHANGED_EVENT, loadDataset);
+    return () => {
+      isMounted = false;
+      window.removeEventListener(LIVE_DATASETS_CHANGED_EVENT, loadDataset);
+    };
   }, [activeSubTab, suspendidosData.length, slaData.length, telcaData.length]);
 
   // Current Active Raw Dataset (excluyendo fila Total y técnicos ajenos a la supervisión)

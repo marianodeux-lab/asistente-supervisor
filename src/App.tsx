@@ -9,6 +9,9 @@ import { UserManagementModal } from './components/UserManagementModal';
 import { HallAiAssistantModal } from './components/HallAiAssistantModal';
 import { AuthService } from './services/authService';
 import { ReportSyncService } from './services/reportSyncService';
+import { setActiveSupervisedZonas } from './core/supervisedTechnicians';
+import { syncStockProcessorQuotas, syncStockProcessorZonas } from './services/stockProcessor';
+import { LIVE_SLA_UPDATED_EVENT } from './features/sla/liveSlaStore';
 import type { ReportItem } from './components/ReportRepository';
 
 // Lazy-loaded views: each tab loads its component + data on demand
@@ -53,6 +56,7 @@ import solicitudesStockData from './data/solicitudesStockData.json';
 import { 
   Ticket, 
   EquipoCronico, 
+  MpPendienteDetalle,
   PreventivosState, 
   CtdDemoradoItem,
   CallRateState, 
@@ -98,15 +102,17 @@ export function App() {
   const [benchmarks, setBenchmarks] = useState<CallRateBenchmark[]>(modelosMpcrData.benchmarks as CallRateBenchmark[]);
   const [zonasRef, setZonasRef] = useState<ZonaTecnicoRef[]>(zonasTecnicosRef as unknown as ZonaTecnicoRef[]);
   const [baseClientes, setBaseClientes] = useState<BaseInstaladaClienteRow[]>([]);
+  const [stockRegional, setStockRegional] = useState<StockRegionalItem[]>(stockRegionalMdpData as StockRegionalItem[]);
+  const [solicitudesStock, setSolicitudesStock] = useState<SolicitudesStockState>(solicitudesStockData as unknown as SolicitudesStockState);
 
-  // Async load large datasets in background
+  // Async load static fallback datasets (only applied if not already superseded by Cloud/IndexedDB)
   useEffect(() => {
     import('./data/reincidenciasData.json').then(m => {
-      setCronicos(m.default as unknown as EquipoCronico[]);
+      setCronicos(prev => prev.length > 0 ? prev : (m.default as unknown as EquipoCronico[]));
     }).catch(console.warn);
 
     import('./data/baseInstaladaClientesData.json').then(m => {
-      setBaseClientes(m.default as BaseInstaladaClienteRow[]);
+      setBaseClientes(prev => prev.length > 0 ? prev : (m.default as BaseInstaladaClienteRow[]));
     }).catch(console.warn);
 
     import('./data/cargaLaboralData.json').then(m => {
@@ -114,7 +120,7 @@ export function App() {
     }).catch(console.warn);
 
     import('./data/stockAuditoriaData.json').then(m => {
-      setStockAuditoria(m.default as unknown as StockAuditoriaState);
+      setStockAuditoria(prev => prev.tecnicos ? prev : (m.default as unknown as StockAuditoriaState));
     }).catch(console.warn);
   }, []);
 
@@ -210,53 +216,101 @@ export function App() {
     setSelectedTicket(updated);
   };
 
-  // Cloud Sync on Mount & Refresh
+  // Multi-PC Cloud & IndexedDB Sync on Mount & Refresh (all 22 reports)
   const fetchCloudData = async () => {
     try {
-      // 1. Fetch Agenda Activa
-      const res = await ReportSyncService.fetchActiveDataset<Ticket[]>('agenda_activa');
-      if (res.data && res.data.payload && Array.isArray(res.data.payload) && res.data.payload.length > 0) {
-        const cloudTickets = res.data.payload;
-        // Semantic validation: verify tickets have required properties, realistic daily agenda size (<= 200 tickets),
-        // and are NOT stale historical data from previous months (e.g. September).
-        const isReasonableDailySize = cloudTickets.length <= 200;
-        const isValid = isReasonableDailySize && cloudTickets[0] && 
-          typeof cloudTickets[0] === 'object' && 
-          ('id' in cloudTickets[0] || 'pedido' in cloudTickets[0]) &&
-          ('luno' in cloudTickets[0] || 'tecnico' in cloudTickets[0]);
+      const [
+        zonasRes,
+        sfRes,
+        agendaRes,
+        stockRes,
+        mpRes,
+        reincRes,
+        baseRes,
+        regRes,
+        solRes,
+        slaOfRes,
+      ] = await Promise.all([
+        ReportSyncService.fetchActiveDataset<ZonaTecnicoRef[]>('zonas_tecnicos_activo'),
+        ReportSyncService.fetchActiveDataset<StockFijoItem[]>('stock_fijo_activo'),
+        ReportSyncService.fetchActiveDataset<Ticket[]>('agenda_activa'),
+        ReportSyncService.fetchActiveDataset<StockAuditoriaState>('stock_repuestos_activo'),
+        ReportSyncService.fetchActiveDataset<MpPendienteDetalle[]>('mp_pendientes_activo'),
+        ReportSyncService.fetchActiveDataset<EquipoCronico[]>('reincidencias_activo'),
+        ReportSyncService.fetchActiveDataset<BaseInstaladaClienteRow[]>('base_instalada_activo'),
+        ReportSyncService.fetchActiveDataset<StockRegionalItem[]>('stock_regional_activo'),
+        ReportSyncService.fetchActiveDataset<SolicitudesStockState>('solicitudes_stock_activo'),
+        ReportSyncService.fetchActiveDataset<any>('sla_oficial_activo'),
+      ]);
 
-        if (!isValid) {
-          console.warn(`[App] Dataset agenda_activa inválido (${cloudTickets.length} registros) fue descartado.`);
-          try {
-            localStorage.removeItem('stp_dataset_cache_agenda_activa');
-          } catch(e) {}
-        } else {
+      if (zonasRes.data?.payload && Array.isArray(zonasRes.data.payload) && zonasRes.data.payload.length > 0) {
+        setZonasRef(zonasRes.data.payload);
+        setActiveSupervisedZonas(zonasRes.data.payload);
+        syncStockProcessorZonas(zonasRes.data.payload);
+      }
+
+      if (sfRes.data?.payload && Array.isArray(sfRes.data.payload) && sfRes.data.payload.length > 0) {
+        setStockFijo(sfRes.data.payload);
+        syncStockProcessorQuotas(sfRes.data.payload);
+      }
+
+      if (agendaRes.data?.payload && Array.isArray(agendaRes.data.payload) && agendaRes.data.payload.length > 0) {
+        const cloudTickets = agendaRes.data.payload;
+        // Permite hasta 2.500 pedidos activos (Asignados + Pendientes + Adicionales Patagonia/Suroeste ~570 pedidos)
+        const isValid =
+          cloudTickets.length <= 2500 &&
+          cloudTickets[0] &&
+          typeof cloudTickets[0] === 'object' &&
+          ('id' in cloudTickets[0] || 'pedido' in cloudTickets[0]);
+
+        if (isValid) {
           setTickets(cloudTickets);
-
           const cloudReportItem: ReportItem = {
             id: 'rep_cloud_active',
-            name: res.data.archivos_origen.length > 0 ? res.data.archivos_origen.join(' + ') : 'Agenda Nube Supabase',
+            name: agendaRes.data.archivos_origen.length > 0 ? agendaRes.data.archivos_origen.join(' + ') : 'Agenda Nube Supabase',
             size: `${(JSON.stringify(cloudTickets).length / (1024 * 1024)).toFixed(2)} MB`,
-            uploadDate: new Date(res.data.updated_at).toLocaleString('es-AR'),
-            rowCount: res.data.total_registros,
+            uploadDate: new Date(agendaRes.data.updated_at).toLocaleString('es-AR'),
+            rowCount: agendaRes.data.total_registros,
             isActive: true,
             ticketsCount: cloudTickets.length,
             data: cloudTickets,
-            author: res.data.updated_by,
-            isCloudSynced: res.source === 'supabase'
+            author: agendaRes.data.updated_by,
+            isCloudSynced: agendaRes.source === 'supabase',
           };
-
-          setReports(prev => [
+          setReports((prev) => [
             cloudReportItem,
-            ...prev.filter(r => r.id !== 'rep_cloud_active').map(r => ({ ...r, isActive: false }))
+            ...prev.filter((r) => r.id !== 'rep_cloud_active').map((r) => ({ ...r, isActive: false })),
           ]);
         }
       }
 
-      // 2. Fetch Stock Repuestos Activo
-      const stockRes = await ReportSyncService.fetchActiveDataset<StockAuditoriaState>('stock_repuestos_activo');
-      if (stockRes.data && stockRes.data.payload && stockRes.data.payload.tecnicos) {
-        setStockAuditoria(stockRes.data.payload);
+      if (stockRes.data?.payload?.tecnicos) setStockAuditoria(stockRes.data.payload);
+      if (mpRes.data?.payload && Array.isArray(mpRes.data.payload)) {
+        setPreventivos((prev) => ({
+          ...prev,
+          totalPendientes: mpRes.data!.payload.length,
+          pendientesDetalle: mpRes.data!.payload,
+        }));
+      }
+      if (reincRes.data?.payload && Array.isArray(reincRes.data.payload)) setCronicos(reincRes.data.payload);
+      if (baseRes.data?.payload && Array.isArray(baseRes.data.payload) && baseRes.data.payload.length > 0) setBaseClientes(baseRes.data.payload);
+      if (regRes.data?.payload && Array.isArray(regRes.data.payload)) setStockRegional(regRes.data.payload);
+      if (solRes.data?.payload?.metricas) setSolicitudesStock(solRes.data.payload);
+
+      if (slaOfRes.data?.payload) {
+        try {
+          localStorage.setItem(
+            'stp_live_sla_metrics_v1',
+            JSON.stringify({
+              updatedAt: new Date(slaOfRes.data.updated_at).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }),
+              source: 'LIVE_UPLOAD',
+              ...slaOfRes.data.payload,
+            })
+          );
+          window.dispatchEvent(new Event(LIVE_SLA_UPDATED_EVENT));
+        } catch {
+          // Ignore quota error
+        }
       }
     } catch (e) {
       console.warn('Error fetching cloud data on mount:', e);
@@ -374,8 +428,8 @@ export function App() {
               modelosMpcr={modelosMpcr}
               benchmarks={benchmarks}
               zonasTecnicos={zonasRef}
-              stockRegional={stockRegionalMdpData as StockRegionalItem[]}
-              solicitudesStock={solicitudesStockData as unknown as SolicitudesStockState}
+              stockRegional={stockRegional}
+              solicitudesStock={solicitudesStock}
             />
           )}
 
@@ -426,6 +480,10 @@ export function App() {
                 }))
               }
               onZonasRefSuccess={(newZonas) => setZonasRef(newZonas)}
+              onCronicosSuccess={(newCronicos) => setCronicos(newCronicos)}
+              onBaseClientesSuccess={(newBase) => setBaseClientes(newBase)}
+              onStockRegionalSuccess={(newReg) => setStockRegional(newReg)}
+              onSolicitudesStockSuccess={(newSol) => setSolicitudesStock(newSol)}
             />
           )}
 

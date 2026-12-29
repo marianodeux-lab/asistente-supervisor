@@ -39,6 +39,8 @@ import {
 } from 'recharts';
 import { AnalisisMetadata, AnalisisRow, StockFijoItem, ZonaTecnicoRef } from '../types';
 import { isSupervisedTechnician } from '../core/supervisedTechnicians';
+import { LIVE_DATASETS_CHANGED_EVENT } from '../services/browserDatasetStore';
+import { ReportSyncService } from '../services/reportSyncService';
 import { SlaTsTrSummaryCards } from '../features/sla/SlaTsTrSummaryCards';
 import { formatSlaPct } from '../features/sla/slaMetricsEngine';
 import {
@@ -155,35 +157,58 @@ export const DashboardOperativoView: React.FC = () => {
   const [partPage, setPartPage] = useState<number>(1);
   const PART_PAGE_SIZE = 15;
 
-  // Load datasets asynchronously on mount
+  // Load datasets asynchronously from Cloud/IndexedDB with static fallback
   useEffect(() => {
     let isMounted = true;
     const loadAll = async () => {
       setIsLoading(true);
       try {
-        const [suspMod, slaMod, metaMod, baseMod, sfMod, ztMod] = await Promise.all([
+        const [
+          liveSusp,
+          liveSla,
+          liveOficial,
+          liveBase,
+          liveSf,
+          liveZt,
+          suspMod,
+          slaMod,
+          metaMod,
+          baseMod,
+          sfMod,
+          ztMod,
+        ] = await Promise.all([
+          ReportSyncService.fetchActiveDataset<AnalisisRow[]>('analisis_suspendidos_activo'),
+          ReportSyncService.fetchActiveDataset<AnalisisRow[]>('analisis_sla_activo'),
+          ReportSyncService.fetchActiveDataset<any>('sla_oficial_activo'),
+          ReportSyncService.fetchActiveDataset<BaseInstaladaItem[]>('base_instalada_activo'),
+          ReportSyncService.fetchActiveDataset<StockFijoItem[]>('stock_fijo_activo'),
+          ReportSyncService.fetchActiveDataset<ZonaTecnicoRef[]>('zonas_tecnicos_activo'),
           import('../data/analisisSuspendidosData.json'),
           import('../data/analisisSlaData.json'),
           import('../data/analisisMetadata.json'),
           import('../data/baseInstaladaClientesData.json'),
           import('../data/stockFijoData.json'),
-          import('../data/zonasTecnicosReferencia.json')
+          import('../data/zonasTecnicosReferencia.json'),
         ]);
         if (isMounted) {
-          setRawData(
-            filterAnalisisRowsToSupervised(suspMod.default as unknown as AnalisisRow[], 'FIELD_OR_SLA')
+          const suspSource = liveSusp.data?.payload?.length ? liveSusp.data.payload : (suspMod.default as unknown as AnalisisRow[]);
+          const slaSource = liveSla.data?.payload?.length ? liveSla.data.payload : (slaMod.default as unknown as AnalisisRow[]);
+          const baseMeta = metaMod.default as unknown as AnalisisMetadata;
+          const mergedMeta: AnalisisMetadata = liveOficial.data?.payload
+            ? { ...baseMeta, slaOficial: liveOficial.data.payload }
+            : baseMeta;
+
+          setRawData(filterAnalisisRowsToSupervised(suspSource, 'FIELD_OR_SLA'));
+          setSlaRawData(filterAnalisisRowsToSupervised(slaSource, 'FIELD_OR_SLA'));
+          setSlaMetadata(mergedMeta);
+          setBaseInstalada(
+            liveBase.data?.payload?.length ? liveBase.data.payload : (baseMod.default as unknown as BaseInstaladaItem[])
           );
-          setSlaRawData(
-            filterAnalisisRowsToSupervised(slaMod.default as unknown as AnalisisRow[], 'FIELD_OR_SLA')
+          const sfSource = liveSf.data?.payload?.length ? liveSf.data.payload : (sfMod.default as unknown as StockFijoItem[]);
+          setStockFijo(sfSource.filter((s) => isSupervisedTechnician(s.tecnico)));
+          setZonasTecnicos(
+            liveZt.data?.payload?.length ? liveZt.data.payload : (ztMod.default as unknown as ZonaTecnicoRef[])
           );
-          setSlaMetadata(metaMod.default as unknown as AnalisisMetadata);
-          setBaseInstalada(baseMod.default as unknown as BaseInstaladaItem[]);
-          setStockFijo(
-            (sfMod.default as unknown as StockFijoItem[]).filter((s) =>
-              isSupervisedTechnician(s.tecnico)
-            )
-          );
-          setZonasTecnicos(ztMod.default as unknown as ZonaTecnicoRef[]);
         }
       } catch (e) {
         console.error('Error loading dashboard datasets:', e);
@@ -193,7 +218,11 @@ export const DashboardOperativoView: React.FC = () => {
     };
 
     loadAll();
-    return () => { isMounted = false; };
+    window.addEventListener(LIVE_DATASETS_CHANGED_EVENT, loadAll);
+    return () => {
+      isMounted = false;
+      window.removeEventListener(LIVE_DATASETS_CHANGED_EVENT, loadAll);
+    };
   }, []);
 
   // Map technician to Zona Local for Base Instalada lookup
