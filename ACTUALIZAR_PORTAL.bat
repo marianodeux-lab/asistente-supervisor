@@ -93,25 +93,29 @@ git diff --cached --quiet
 if %ERRORLEVEL% EQU 0 (
     echo.
     echo [INFO] No se detectaron cambios nuevos en public/data/, src/ o scripts/. Nada que subir.
-) else (
-    git commit -m "Actualizacion automatica de reportes Flow Pro - %DATE% %TIME%"
-    if %ERRORLEVEL% NEQ 0 (
-        color 0C
-        echo.
-        echo [ERROR] Fallo al crear el commit en Git.
-        pause
-        exit /b %ERRORLEVEL%
-    )
-    git push origin main
-    if %ERRORLEVEL% NEQ 0 (
-        color 0C
-        echo.
-        echo [ERROR] Fallo al hacer git push origin main. Verifique su conexion o credenciales.
-        pause
-        exit /b %ERRORLEVEL%
-    )
+    goto :FIN_OK
 )
 
+:: Fuera de bloques else (...) para que cmd.exe evalue el codigo de salida real de git commit y git push
+git commit -m "Actualizacion automatica de reportes Flow Pro - %DATE% %TIME%"
+if errorlevel 1 (
+    color 0C
+    echo.
+    echo [ERROR] Fallo al crear el commit en Git.
+    pause
+    exit /b 1
+)
+
+git push origin main
+if errorlevel 1 (
+    color 0C
+    echo.
+    echo [ERROR] Fallo al hacer git push origin main. Verifique su conexion o credenciales.
+    pause
+    exit /b 1
+)
+
+:FIN_OK
 echo.
 echo ==============================================================================
 echo   EXITO: Todos los reportes fueron procesados y el portal quedo actualizado!

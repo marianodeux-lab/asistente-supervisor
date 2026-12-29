@@ -3,7 +3,7 @@
 
 ## 2026-12-29 | Calibración SLA TS (90,66%) + TR (84,59%), Stock Fijo A–D y Nómina Estricta
 - **Objetivo**: Corregir validación/lectura A–D de `Stock Fijo Asignado.xls`, excluir técnicos ajenos en todos los reportes e implementar métricas exactas TS, TR y `Tiempo SLA Exededido`.
-- **Archivos**: `src/core/supervisedTechnicians.ts`, `src/features/sla/*` (4 archivos), `src/features/report-repository/*`, `scripts/process_*.cjs`, `SlaCausalidadesView.tsx`, `DashboardOperativoView.tsx`, `AnalisisPatagoniaView.tsx`.
+- **Archivos**: `ACTUALIZAR_PORTAL.bat`, `src/core/supervisedTechnicians.ts`, `src/features/sla/*`, `src/features/report-repository/*`, `scripts/process_*.cjs`, `SlaCausalidadesView.tsx`, `DashboardOperativoView.tsx`, `AnalisisPatagoniaView.tsx`.
 - **Validación**: Pipeline ETL completo + `npm run build` OK; Patagonia `90,66% TS (5467/6030)` y `84,59% TR (5101/6030)`, `458` cupos SF A–D, módulos `src/features/` `< 220L` y `CONTEXT.md < 8 KB`.
 
 ## 2026-12-23 | Etapa 2: Sistema de Diseño Atómico (UI Sobria) y Carga Individual de 22 Reportes
