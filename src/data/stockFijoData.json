@@ -18,22 +18,10 @@
     "cantMinima": 1
   },
   {
-    "pn": "49-201788-000G",
-    "tecnico": "Godoy, Diego",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "00-103334-000E",
     "tecnico": "Allende, Martin Leandro",
     "tipo": "STOCK FIJO",
     "cantMinima": 10
-  },
-  {
-    "pn": "49-249441-762A",
-    "tecnico": "Buratti, Fabian",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
   },
   {
     "pn": "00-104777-000D",
@@ -60,12 +48,6 @@
     "cantMinima": 3
   },
   {
-    "pn": "49-221669-000A",
-    "tecnico": "Hernandez, Marcos Alberto",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "SV-217422-000F",
     "tecnico": "Allende, Martin Leandro",
     "tipo": "STOCK FIJO",
@@ -74,13 +56,7 @@
   {
     "pn": "49-221669-000A",
     "tecnico": "Vicente, Francisco Ariel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-221669-000A",
-    "tecnico": "Corti Victor",
-    "tipo": "STOCK FIJO",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -102,32 +78,8 @@
     "cantMinima": 40
   },
   {
-    "pn": "GL-000000-3987",
-    "tecnico": "Castaño, Matias",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000006-3876",
-    "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-221669-000A",
-    "tecnico": "Castaño, Matias",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GL-000D50-000A",
     "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "P8-000000-0015",
-    "tecnico": "Garcia, Alejandro Javier",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -138,15 +90,9 @@
     "cantMinima": 1
   },
   {
-    "pn": "CI-3300CO-M376",
+    "pn": "DR-0MULTI-BOOT",
     "tecnico": "Ibañez, Pablo Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "P8-000000-0015",
-    "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -154,18 +100,6 @@
     "tecnico": "Montiel, Juan Fernando",
     "tipo": "STOCK FIJO",
     "cantMinima": 2
-  },
-  {
-    "pn": "GL-000006-3996",
-    "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-209542-000F",
-    "tecnico": "Montiel, Juan Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
   },
   {
     "pn": "49-249441-762A",
@@ -192,32 +126,8 @@
     "cantMinima": 1
   },
   {
-    "pn": "49-209542-000F",
-    "tecnico": "Foschi, Alejandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GL-SB1015-000A",
     "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-XION85-000A",
-    "tecnico": "Corti Victor",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "19-063498-000A",
-    "tecnico": "Foschi, Alejandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "00-104777-000D",
-    "tecnico": "Barrera, Fernando Andrés",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -230,43 +140,7 @@
   {
     "pn": "SC-202839-000B",
     "tecnico": "Allende, Martin Leandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "CI-3300CO-M763",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 2
-  },
-  {
-    "pn": "DR-0MULTI-000J",
-    "tecnico": "Barrera, Fernando Andrés",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "SC-202839-000B",
-    "tecnico": "Castaño, Matias",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Foschi, Alejandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "CI-1300SC-H002",
-    "tecnico": "Martos, Jose Angel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-223820-000A",
-    "tecnico": "Aldayturriaga, Martin",
-    "tipo": "STOCK FIJO",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -282,50 +156,8 @@
     "cantMinima": 1
   },
   {
-    "pn": "P8-000000-0038",
-    "tecnico": "Martos, Jose Angel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "P8-000000-0038",
-    "tecnico": "Buratti, Fabian",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-BOOT",
-    "tecnico": "Foschi, Alejandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-020704-0197",
     "tecnico": "Aldayturriaga, Martin",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Corti Victor",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-BOOT",
-    "tecnico": "Castaño, Matias",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-BOOT",
-    "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Montiel, Juan Fernando",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -336,27 +168,15 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-XION85-000A",
-    "tecnico": "Hernandez, Marcos Alberto",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Castaño, Matias",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "SC-202839-000B",
-    "tecnico": "Montiel, Juan Fernando",
+    "pn": "P8-000000-0041",
+    "tecnico": "Buratti, Fabian",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
     "pn": "CI-3300CO-M341",
-    "tecnico": "Corti Victor",
-    "tipo": "STOCK FIJO",
+    "tecnico": "Montiel, Juan Fernando",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -366,14 +186,14 @@
     "cantMinima": 1
   },
   {
-    "pn": "GR-501100-4001",
-    "tecnico": "Aldayturriaga, Martin",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-BOOT",
+    "tecnico": "Lazzaro, Leonardo",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
-    "pn": "DR-0MULTI-BOOT",
-    "tecnico": "Montiel, Juan Fernando",
+    "pn": "GR-501100-4001",
+    "tecnico": "Aldayturriaga, Martin",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -390,15 +210,15 @@
     "cantMinima": 1
   },
   {
-    "pn": "CI-3300CO-M609",
-    "tecnico": "Torres, Florencia",
+    "pn": "55-001185-000A",
+    "tecnico": "Gonzalez Cabrera, Antonio",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "55-001185-000A",
-    "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-BOOT",
+    "tecnico": "Allende, Martin Leandro",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -426,15 +246,15 @@
     "cantMinima": 1
   },
   {
-    "pn": "49-223820-000A",
-    "tecnico": "Barrera, Fernando Andrés",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-BOOT",
+    "tecnico": "Martos, Jose Angel",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
-    "pn": "49-211436-000A",
-    "tecnico": "Foschi, Alejandro",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-SSDL",
+    "tecnico": "Ibañez, Pablo Fernando",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -444,9 +264,15 @@
     "cantMinima": 1
   },
   {
-    "pn": "SC-SNBCLA-SYMT",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-SSDL",
+    "tecnico": "Gonzalez Cabrera, Antonio",
+    "tipo": "HERRAMIENTA",
+    "cantMinima": 1
+  },
+  {
+    "pn": "DR-0MULTI-SSDL",
+    "tecnico": "Allende, Martin Leandro",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -492,12 +318,6 @@
     "cantMinima": 1
   },
   {
-    "pn": "49-239735-000A",
-    "tecnico": "Ibañez, Pablo Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GL-000006-3874",
     "tecnico": "Chiriello, Pablo Javier",
     "tipo": "STOCK FIJO",
@@ -510,15 +330,15 @@
     "cantMinima": 1
   },
   {
-    "pn": "P8-000000-0017",
-    "tecnico": "Godoy, Diego",
+    "pn": "GL-XION85-000A",
+    "tecnico": "Gonzalez Cabrera, Antonio",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "GL-XION85-000A",
-    "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
+    "pn": "49-221669-000A",
+    "tecnico": "Garcia, Alejandro Javier",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -552,20 +372,26 @@
     "cantMinima": 1
   },
   {
+    "pn": "49-221669-000A",
+    "tecnico": "Allende, Martin Leandro",
+    "tipo": "HERRAMIENTA",
+    "cantMinima": 1
+  },
+  {
     "pn": "49-209542-000F",
     "tecnico": "Chiriello, Pablo Javier",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "GL-XION85-000A",
-    "tecnico": "Castaño, Matias",
+    "pn": "49-249440-764A",
+    "tecnico": "Garcia, Alejandro Javier",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "49-208102-000M",
-    "tecnico": "Aldayturriaga, Martin",
+    "pn": "GL-XION85-000A",
+    "tecnico": "Castaño, Matias",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -594,12 +420,6 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000006-3996",
-    "tecnico": "Castaño, Matias",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "WN-007000-212A",
     "tecnico": "Montiel, Juan Fernando",
     "tipo": "STOCK FIJO",
@@ -608,12 +428,6 @@
   {
     "pn": "49-208102-000M",
     "tecnico": "Ibañez, Pablo Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-239735-000A",
-    "tecnico": "Lazzaro, Leonardo",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -642,26 +456,20 @@
     "cantMinima": 1
   },
   {
-    "pn": "49-221669-000A",
-    "tecnico": "Ibañez, Pablo Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-020201-1056",
     "tecnico": "Buratti, Fabian",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "GR-020201-1056",
-    "tecnico": "Garcia, Alejandro Javier",
+    "pn": "GR-050201-2928",
+    "tecnico": "Aldayturriaga, Martin",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "CI-3300CO-M376",
-    "tecnico": "Allende, Martin Leandro",
+    "pn": "GR-020201-1056",
+    "tecnico": "Garcia, Alejandro Javier",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -672,32 +480,14 @@
     "cantMinima": 1
   },
   {
-    "pn": "GR-050201-3870",
-    "tecnico": "Aldayturriaga, Martin",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "CI-1300SC-H003",
     "tecnico": "Lazzaro, Leonardo",
     "tipo": "STOCK FIJO",
     "cantMinima": 2
   },
   {
-    "pn": "00-103334-000E",
-    "tecnico": "Montiel, Juan Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "CI-1300SC-H002",
     "tecnico": "Vicente, Francisco Ariel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-249440-764A",
-    "tecnico": "Garcia, Alejandro Javier",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -708,14 +498,14 @@
     "cantMinima": 1
   },
   {
-    "pn": "GR-050201-3870",
-    "tecnico": "Martos, Jose Angel",
-    "tipo": "STOCK FIJO",
+    "pn": "49-221669-000A",
+    "tecnico": "Chiriello, Pablo Javier",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
-    "pn": "P8-000000-0038",
-    "tecnico": "Godoy, Diego",
+    "pn": "GR-050201-3870",
+    "tecnico": "Martos, Jose Angel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -733,14 +523,8 @@
   },
   {
     "pn": "DR-0MULTI-BOOT",
-    "tecnico": "Chiriello, Pablo Javier",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "P8-512000-1298",
-    "tecnico": "Montiel, Juan Fernando",
-    "tipo": "STOCK FIJO",
+    "tecnico": "Castaño, Matias",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -762,38 +546,20 @@
     "cantMinima": 1
   },
   {
-    "pn": "CI-1300SC-H003",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-ESCROW-000A",
-    "tecnico": "Corti Victor",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-020201-1056",
     "tecnico": "Hernandez, Marcos Alberto",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "49-223820-000A",
-    "tecnico": "Castaño, Matias",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-BOOT",
+    "tecnico": "Buratti, Fabian",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
     "pn": "GR-050201-4463",
     "tecnico": "Chiriello, Pablo Javier",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "CI-3300CO-M341",
-    "tecnico": "Pavon, Diego Emanuel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -804,8 +570,8 @@
     "cantMinima": 1
   },
   {
-    "pn": "GR-050201-2928",
-    "tecnico": "Aldayturriaga, Martin",
+    "pn": "GR-020704-0197",
+    "tecnico": "Hernandez, Marcos Alberto",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -816,20 +582,8 @@
     "cantMinima": 1
   },
   {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Lazzaro, Leonardo",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-050201-4463",
     "tecnico": "Aldayturriaga, Martin",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GR-020704-0197",
-    "tecnico": "Hernandez, Marcos Alberto",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -852,12 +606,6 @@
     "cantMinima": 1
   },
   {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Allende, Martin Leandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-030101-0583",
     "tecnico": "Hernandez, Marcos Alberto",
     "tipo": "STOCK FIJO",
@@ -870,8 +618,14 @@
     "cantMinima": 1
   },
   {
-    "pn": "CI-3300CO-M341",
-    "tecnico": "Torres, Florencia",
+    "pn": "GR-050201-3870",
+    "tecnico": "Aldayturriaga, Martin",
+    "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
+    "pn": "P8-000000-0041",
+    "tecnico": "Pavon, Diego Emanuel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -888,21 +642,33 @@
     "cantMinima": 1
   },
   {
+    "pn": "SC-000020-000A",
+    "tecnico": "Castaño, Matias",
+    "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
+    "pn": "DR-0MULTI-SSDL",
+    "tecnico": "Godoy, Diego",
+    "tipo": "HERRAMIENTA",
+    "cantMinima": 1
+  },
+  {
+    "pn": "DR-0MULTI-SSDL",
+    "tecnico": "Lazzaro, Leonardo",
+    "tipo": "HERRAMIENTA",
+    "cantMinima": 1
+  },
+  {
     "pn": "GL-F12VEC-W01A",
     "tecnico": "Aldayturriaga, Martin",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "CI-2300SU-B360",
-    "tecnico": "Vicente, Francisco Ariel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "SC-000128-000A",
-    "tecnico": "Lazzaro, Leonardo",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-SSDL",
+    "tecnico": "Martos, Jose Angel",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -912,20 +678,20 @@
     "cantMinima": 1
   },
   {
-    "pn": "P8-000000-0038",
-    "tecnico": "Vicente, Francisco Ariel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-249440-764A",
+    "pn": "49-223820-000A",
     "tecnico": "Castaño, Matias",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "49-249441-762A",
-    "tecnico": "Chiriello, Pablo Javier",
+    "pn": "DR-0MULTI-SSDL",
+    "tecnico": "Corti Victor",
+    "tipo": "HERRAMIENTA",
+    "cantMinima": 1
+  },
+  {
+    "pn": "49-249440-764A",
+    "tecnico": "Castaño, Matias",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -972,18 +738,6 @@
     "cantMinima": 1
   },
   {
-    "pn": "P8-000000-0015",
-    "tecnico": "Vicente, Francisco Ariel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-221669-000A",
-    "tecnico": "Montiel, Juan Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "00-103334-000E",
     "tecnico": "Buratti, Fabian",
     "tipo": "STOCK FIJO",
@@ -1024,12 +778,6 @@
     "tecnico": "Martos, Jose Angel",
     "tipo": "STOCK FIJO",
     "cantMinima": 2
-  },
-  {
-    "pn": "49-209536-000A",
-    "tecnico": "Lazzaro, Leonardo",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
   },
   {
     "pn": "CI-1300AC-C526",
@@ -1062,8 +810,8 @@
     "cantMinima": 1
   },
   {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Garcia, Alejandro Javier",
+    "pn": "GL-000006-3874",
+    "tecnico": "Montiel, Juan Fernando",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -1074,20 +822,8 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000006-3874",
-    "tecnico": "Montiel, Juan Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "00-103334-000E",
-    "tecnico": "Ibañez, Pablo Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "00-104777-000D",
-    "tecnico": "Martos, Jose Angel",
+    "pn": "SV-223939-000D",
+    "tecnico": "Pavon, Diego Emanuel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -1095,6 +831,12 @@
     "pn": "GR-050201-4463",
     "tecnico": "Garcia, Alejandro Javier",
     "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
+    "pn": "49-221669-000A",
+    "tecnico": "Aldayturriaga, Martin",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -1106,6 +848,12 @@
   {
     "pn": "49-211435-000A",
     "tecnico": "Gonzalez Cabrera, Antonio",
+    "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
+    "pn": "P8-000000-0041",
+    "tecnico": "Montiel, Juan Fernando",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -1122,32 +870,14 @@
     "cantMinima": 1
   },
   {
-    "pn": "49-211436-000A",
-    "tecnico": "Montiel, Juan Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GL-XION85-000A",
     "tecnico": "Foschi, Alejandro",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "P8-000000-0015",
-    "tecnico": "Aldayturriaga, Martin",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-020501-0006",
     "tecnico": "Garcia, Alejandro Javier",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-208102-000M",
-    "tecnico": "Barrera, Fernando Andrés",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -1170,68 +900,20 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000000-3876",
-    "tecnico": "Allende, Martin Leandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000000-3876",
-    "tecnico": "Ibañez, Pablo Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000000-3876",
-    "tecnico": "Vicente, Francisco Ariel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "SC-202839-000B",
-    "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
+    "tecnico": "Godoy, Diego",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
-    "pn": "SC-202839-000B",
-    "tecnico": "Hernandez, Marcos Alberto",
+    "pn": "SC-000019-000A",
+    "tecnico": "Lazzaro, Leonardo",
     "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000000-3975",
-    "tecnico": "Martos, Jose Angel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
+    "cantMinima": 2
   },
   {
     "pn": "WN-000322-200A",
     "tecnico": "Montiel, Juan Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "SC-202839-000B",
-    "tecnico": "Garcia, Alejandro Javier",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000000-3975",
-    "tecnico": "Godoy, Diego",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000000-3975",
-    "tecnico": "Corti Victor",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-221669-000A",
-    "tecnico": "Chiriello, Pablo Javier",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -1260,50 +942,8 @@
     "cantMinima": 1
   },
   {
-    "pn": "49-221669-000A",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "55-001174-ALEP",
-    "tecnico": "Corti Victor",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "SC-000003-000A",
-    "tecnico": "Allende, Martin Leandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-050201-2928",
     "tecnico": "Garcia, Alejandro Javier",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "P8-000000-0038",
-    "tecnico": "Allende, Martin Leandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "P8-000000-0041",
-    "tecnico": "Chiriello, Pablo Javier",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "P8-000000-0038",
-    "tecnico": "Garcia, Alejandro Javier",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-BOOT",
-    "tecnico": "Vicente, Francisco Ariel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -1314,13 +954,7 @@
     "cantMinima": 1
   },
   {
-    "pn": "CI-3300CO-M341",
-    "tecnico": "Hernandez, Marcos Alberto",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "CI-3300CO-M341",
+    "pn": "55-001185-000A",
     "tecnico": "Montiel, Juan Fernando",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
@@ -1338,33 +972,15 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-KEYB18-000A",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Chiriello, Pablo Javier",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-208102-000M",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "49-249440-768A",
     "tecnico": "Pavon, Diego Emanuel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "W0-175005-3977",
-    "tecnico": "Lazzaro, Leonardo",
-    "tipo": "STOCK FIJO",
+    "pn": "SC-202839-000B",
+    "tecnico": "Chiriello, Pablo Javier",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -1380,38 +996,38 @@
     "cantMinima": 1
   },
   {
-    "pn": "55-001163-000A",
-    "tecnico": "Torres, Florencia",
+    "pn": "P8-000000-0041",
+    "tecnico": "Chiriello, Pablo Javier",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "P8-HERAMO-000A",
-    "tecnico": "Buratti, Fabian",
+    "pn": "P8-000000-0041",
+    "tecnico": "Aldayturriaga, Martin",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "SC-000156-000B",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-SSDL",
+    "tecnico": "Aldayturriaga, Martin",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
-    "pn": "SC-202839-000B",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-SSDL",
+    "tecnico": "Hernandez, Marcos Alberto",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
-    "pn": "49-249441-762A",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-BOOT",
+    "tecnico": "Hernandez, Marcos Alberto",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
-    "pn": "SC-000402-000A",
-    "tecnico": "Pavon, Diego Emanuel",
+    "pn": "SC-000019-000A",
+    "tecnico": "Montiel, Juan Fernando",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -1424,12 +1040,6 @@
   {
     "pn": "GL-000006-3874",
     "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000006-3874",
-    "tecnico": "Allende, Martin Leandro",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -1452,16 +1062,16 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000D50-000A",
-    "tecnico": "Lazzaro, Leonardo",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "00-104777-000D",
     "tecnico": "Montiel, Juan Fernando",
     "tipo": "STOCK FIJO",
     "cantMinima": 2
+  },
+  {
+    "pn": "49-221669-000A",
+    "tecnico": "Godoy, Diego",
+    "tipo": "HERRAMIENTA",
+    "cantMinima": 1
   },
   {
     "pn": "49-211432-000A",
@@ -1494,14 +1104,8 @@
     "cantMinima": 1
   },
   {
-    "pn": "GR-050201-1875",
-    "tecnico": "Buratti, Fabian",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "CI-3300CO-M376",
-    "tecnico": "Garcia, Alejandro Javier",
+    "pn": "49-249441-762A",
+    "tecnico": "Lazzaro, Leonardo",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -1536,12 +1140,6 @@
     "cantMinima": 2
   },
   {
-    "pn": "49-221669-000A",
-    "tecnico": "Aldayturriaga, Martin",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "W0-000000-9651",
     "tecnico": "Lazzaro, Leonardo",
     "tipo": "STOCK FIJO",
@@ -1566,20 +1164,14 @@
     "cantMinima": 1
   },
   {
-    "pn": "CI-1300SC-H003",
-    "tecnico": "Ibañez, Pablo Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 2
-  },
-  {
     "pn": "49-208102-000M",
     "tecnico": "Martos, Jose Angel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "CI-1300SC-H003",
-    "tecnico": "Corti Victor",
+    "pn": "SC-000003-000A",
+    "tecnico": "Foschi, Alejandro",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -1590,51 +1182,15 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000000-3876",
-    "tecnico": "Martos, Jose Angel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-020201-1056",
     "tecnico": "Allende, Martin Leandro",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "W0-175004-4668",
-    "tecnico": "Montiel, Juan Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-XION85-000A",
-    "tecnico": "Allende, Martin Leandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-211432-000A",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 2
-  },
-  {
-    "pn": "19-063498-000A",
-    "tecnico": "Corti Victor",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000000-3975",
-    "tecnico": "Vicente, Francisco Ariel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000000-3975",
-    "tecnico": "Pavon, Diego Emanuel",
-    "tipo": "STOCK FIJO",
+    "pn": "SC-202839-000B",
+    "tecnico": "Garcia, Alejandro Javier",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -1656,12 +1212,6 @@
     "cantMinima": 1
   },
   {
-    "pn": "SC-000003-000A",
-    "tecnico": "Foschi, Alejandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-020704-0197",
     "tecnico": "Garcia, Alejandro Javier",
     "tipo": "STOCK FIJO",
@@ -1674,57 +1224,9 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000006-3876",
-    "tecnico": "Castaño, Matias",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "P8-000000-0038",
-    "tecnico": "Aldayturriaga, Martin",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-ESCROW-000A",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "SC-000003-000A",
-    "tecnico": "Corti Victor",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "P8-000000-0038",
-    "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "P8-000000-0038",
-    "tecnico": "Hernandez, Marcos Alberto",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Buratti, Fabian",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "CI-3300CO-M341",
-    "tecnico": "Aldayturriaga, Martin",
-    "tipo": "STOCK FIJO",
+    "tecnico": "Allende, Martin Leandro",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -1740,20 +1242,14 @@
     "cantMinima": 1
   },
   {
-    "pn": "DR-0MULTI-BOOT",
-    "tecnico": "Pavon, Diego Emanuel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-050201-1774",
     "tecnico": "Garcia, Alejandro Javier",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "SC-000018-000A",
-    "tecnico": "Lazzaro, Leonardo",
+    "pn": "GR-050201-1875",
+    "tecnico": "Buratti, Fabian",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -1764,21 +1260,15 @@
     "cantMinima": 1
   },
   {
-    "pn": "DR-0MULTI-BOOT",
-    "tecnico": "Buratti, Fabian",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-050201-1771",
     "tecnico": "Pavon, Diego Emanuel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "DR-0MULTI-BOOT",
-    "tecnico": "Lazzaro, Leonardo",
-    "tipo": "STOCK FIJO",
+    "pn": "CI-3300CO-M341",
+    "tecnico": "Chiriello, Pablo Javier",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -1795,8 +1285,8 @@
   },
   {
     "pn": "DR-0MULTI-BOOT",
-    "tecnico": "Godoy, Diego",
-    "tipo": "STOCK FIJO",
+    "tecnico": "Montiel, Juan Fernando",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -1806,14 +1296,14 @@
     "cantMinima": 1
   },
   {
-    "pn": "CI-3300SC-H270",
-    "tecnico": "Torres, Florencia",
+    "pn": "GR-020801-0454",
+    "tecnico": "Hernandez, Marcos Alberto",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "GR-020801-0454",
-    "tecnico": "Hernandez, Marcos Alberto",
+    "pn": "P8-000000-0041",
+    "tecnico": "Ibañez, Pablo Fernando",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -1836,14 +1326,32 @@
     "cantMinima": 1
   },
   {
+    "pn": "DR-0MULTI-SSDL",
+    "tecnico": "Chiriello, Pablo Javier",
+    "tipo": "HERRAMIENTA",
+    "cantMinima": 1
+  },
+  {
     "pn": "GR-000000-0014",
     "tecnico": "Buratti, Fabian",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "CI-2300AN-G195",
-    "tecnico": "Montiel, Juan Fernando",
+    "pn": "GL-KNJ0K4-300Z",
+    "tecnico": "Allende, Martin Leandro",
+    "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
+    "pn": "DR-0MULTI-SSDL",
+    "tecnico": "Foschi, Alejandro",
+    "tipo": "HERRAMIENTA",
+    "cantMinima": 1
+  },
+  {
+    "pn": "GL-KNJ056-100Z",
+    "tecnico": "Allende, Martin Leandro",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -1854,9 +1362,9 @@
     "cantMinima": 1
   },
   {
-    "pn": "55-001163-000A",
-    "tecnico": "Montiel, Juan Fernando",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-SSDL",
+    "tecnico": "Castaño, Matias",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -1891,55 +1399,13 @@
   },
   {
     "pn": "49-221669-000A",
-    "tecnico": "Buratti, Fabian",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-221669-000A",
-    "tecnico": "Garcia, Alejandro Javier",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-249440-764A",
-    "tecnico": "Buratti, Fabian",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000006-3874",
-    "tecnico": "Aldayturriaga, Martin",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "00-103323-000B",
-    "tecnico": "Corti Victor",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-BOOT",
-    "tecnico": "Corti Victor",
-    "tipo": "STOCK FIJO",
+    "tecnico": "Lazzaro, Leonardo",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
     "pn": "49-249441-762A",
     "tecnico": "Vicente, Francisco Ariel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "P8-000000-0015",
-    "tecnico": "Buratti, Fabian",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "19-063498-000A",
-    "tecnico": "Lazzaro, Leonardo",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -1959,6 +1425,12 @@
     "pn": "49-211432-000A",
     "tecnico": "Aldayturriaga, Martin",
     "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
+    "pn": "49-221669-000A",
+    "tecnico": "Martos, Jose Angel",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -1986,20 +1458,8 @@
     "cantMinima": 1
   },
   {
-    "pn": "SC-000003-000A",
-    "tecnico": "Vicente, Francisco Ariel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-020704-0197",
     "tecnico": "Martos, Jose Angel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-211432-000A",
-    "tecnico": "Foschi, Alejandro",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -2010,6 +1470,12 @@
     "cantMinima": 1
   },
   {
+    "pn": "49-221669-000A",
+    "tecnico": "Ibañez, Pablo Fernando",
+    "tipo": "HERRAMIENTA",
+    "cantMinima": 1
+  },
+  {
     "pn": "GL-XION85-000A",
     "tecnico": "Ibañez, Pablo Fernando",
     "tipo": "STOCK FIJO",
@@ -2017,12 +1483,6 @@
   },
   {
     "pn": "49-211436-000A",
-    "tecnico": "Pavon, Diego Emanuel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-221669-000A",
     "tecnico": "Pavon, Diego Emanuel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
@@ -2040,20 +1500,14 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000006-3874",
-    "tecnico": "Martos, Jose Angel",
+    "pn": "SC-000003-000A",
+    "tecnico": "Vicente, Francisco Ariel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
     "pn": "55-001163-000A",
     "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-PYDE10-000A",
-    "tecnico": "Castaño, Matias",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -2082,27 +1536,15 @@
     "cantMinima": 1
   },
   {
-    "pn": "P8-000000-0038",
-    "tecnico": "Corti Victor",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "P8-000000-0015",
-    "tecnico": "Corti Victor",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "P8-000000-0038",
-    "tecnico": "Montiel, Juan Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "SC-000006-000A",
     "tecnico": "Gonzalez Cabrera, Antonio",
     "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
+    "pn": "DR-0MULTI-BOOT",
+    "tecnico": "Gonzalez Cabrera, Antonio",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -2112,26 +1554,14 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000006-3874",
-    "tecnico": "Pavon, Diego Emanuel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "CI-3300CO-M341",
-    "tecnico": "Allende, Martin Leandro",
-    "tipo": "STOCK FIJO",
+    "tecnico": "Aldayturriaga, Martin",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
     "pn": "GR-050201-2939",
     "tecnico": "Montiel, Juan Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Aldayturriaga, Martin",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -2166,26 +1596,8 @@
     "cantMinima": 1
   },
   {
-    "pn": "49-239735-000A",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Hernandez, Marcos Alberto",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-050201-3870",
     "tecnico": "Pavon, Diego Emanuel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-PYDE10-000A",
-    "tecnico": "Torres, Florencia",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -2196,20 +1608,20 @@
     "cantMinima": 1
   },
   {
-    "pn": "DR-0MULTI-BOOT",
-    "tecnico": "Allende, Martin Leandro",
+    "pn": "P8-000000-0041",
+    "tecnico": "Gonzalez Cabrera, Antonio",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "DR-0MULTI-BOOT",
-    "tecnico": "Martos, Jose Angel",
+    "pn": "GL-000006-3874",
+    "tecnico": "Pavon, Diego Emanuel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "49-223820-000A",
-    "tecnico": "Torres, Florencia",
+    "pn": "P8-000000-0041",
+    "tecnico": "Hernandez, Marcos Alberto",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -2226,8 +1638,32 @@
     "cantMinima": 1
   },
   {
-    "pn": "P8-000000-0048",
-    "tecnico": "Montiel, Juan Fernando",
+    "pn": "GL-GFS120-0ESC",
+    "tecnico": "Allende, Martin Leandro",
+    "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
+    "pn": "P8-HERAMO-000A",
+    "tecnico": "Buratti, Fabian",
+    "tipo": "HERRAMIENTA",
+    "cantMinima": 1
+  },
+  {
+    "pn": "GL-KNJ0K4-300Z",
+    "tecnico": "Pavon, Diego Emanuel",
+    "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
+    "pn": "GL-GFS120-0VAL",
+    "tecnico": "Allende, Martin Leandro",
+    "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
+    "pn": "GL-KNJ056-100Z",
+    "tecnico": "Pavon, Diego Emanuel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -2240,6 +1676,12 @@
   {
     "pn": "49-211433-000A",
     "tecnico": "Martos, Jose Angel",
+    "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
+    "pn": "GL-000006-3874",
+    "tecnico": "Godoy, Diego",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -2268,6 +1710,12 @@
     "cantMinima": 1
   },
   {
+    "pn": "49-221669-000A",
+    "tecnico": "Hernandez, Marcos Alberto",
+    "tipo": "HERRAMIENTA",
+    "cantMinima": 1
+  },
+  {
     "pn": "49-209542-000F",
     "tecnico": "Lazzaro, Leonardo",
     "tipo": "STOCK FIJO",
@@ -2286,44 +1734,8 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000006-3874",
-    "tecnico": "Godoy, Diego",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000006-3874",
-    "tecnico": "Lazzaro, Leonardo",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "00-104789-000D",
-    "tecnico": "Garcia, Alejandro Javier",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000006-3996",
-    "tecnico": "Pavon, Diego Emanuel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "00-103323-000B",
     "tecnico": "Godoy, Diego",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "CI-3300CO-M601",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "CI-1300IN-S078",
-    "tecnico": "Torres, Florencia",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -2358,32 +1770,14 @@
     "cantMinima": 10
   },
   {
-    "pn": "49-208102-000M",
-    "tecnico": "Garcia, Alejandro Javier",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "00-104468-000B",
     "tecnico": "Godoy, Diego",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "19-063498-000A",
-    "tecnico": "Garcia, Alejandro Javier",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-050201-4463",
     "tecnico": "Pavon, Diego Emanuel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "00-104468-000B",
-    "tecnico": "Foschi, Alejandro",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -2406,32 +1800,8 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000000-3876",
-    "tecnico": "Lazzaro, Leonardo",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "49-208102-000M",
     "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "19-063498-000A",
-    "tecnico": "Ibañez, Pablo Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-211433-000A",
-    "tecnico": "Castaño, Matias",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Godoy, Diego",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -2442,27 +1812,9 @@
     "cantMinima": 1
   },
   {
-    "pn": "49-239735-000A",
-    "tecnico": "Corti Victor",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "CI-3300CO-M601",
-    "tecnico": "Corti Victor",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000000-3975",
-    "tecnico": "Hernandez, Marcos Alberto",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000000-3975",
-    "tecnico": "Lazzaro, Leonardo",
-    "tipo": "STOCK FIJO",
+    "pn": "SC-202839-000B",
+    "tecnico": "Gonzalez Cabrera, Antonio",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -2478,22 +1830,10 @@
     "cantMinima": 1
   },
   {
-    "pn": "P8-000000-0038",
-    "tecnico": "Foschi, Alejandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GL-XION85-000A",
     "tecnico": "Montiel, Juan Fernando",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
-  },
-  {
-    "pn": "CI-3300CO-M763",
-    "tecnico": "Castaño, Matias",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 2
   },
   {
     "pn": "GR-020201-1056",
@@ -2504,7 +1844,7 @@
   {
     "pn": "DR-0MULTI-BOOT",
     "tecnico": "Garcia, Alejandro Javier",
-    "tipo": "STOCK FIJO",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -2514,9 +1854,9 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000000-3876",
+    "pn": "CI-3300CO-M341",
     "tecnico": "Hernandez, Marcos Alberto",
-    "tipo": "STOCK FIJO",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -2526,8 +1866,8 @@
     "cantMinima": 1
   },
   {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Ibañez, Pablo Fernando",
+    "pn": "P8-000000-0041",
+    "tecnico": "Castaño, Matias",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -2556,9 +1896,9 @@
     "cantMinima": 1
   },
   {
-    "pn": "SC-202839-000B",
-    "tecnico": "Chiriello, Pablo Javier",
-    "tipo": "STOCK FIJO",
+    "pn": "CI-3300CO-M341",
+    "tecnico": "Buratti, Fabian",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -2586,12 +1926,6 @@
     "cantMinima": 1
   },
   {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-020801-0454",
     "tecnico": "Allende, Martin Leandro",
     "tipo": "STOCK FIJO",
@@ -2604,14 +1938,20 @@
     "cantMinima": 1
   },
   {
+    "pn": "P8-000000-0041",
+    "tecnico": "Martos, Jose Angel",
+    "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
     "pn": "GR-050201-1875",
     "tecnico": "Vicente, Francisco Ariel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "P8-000000-0038",
-    "tecnico": "Ibañez, Pablo Fernando",
+    "pn": "P8-000000-0041",
+    "tecnico": "Foschi, Alejandro",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -2622,14 +1962,14 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000006-3876",
-    "tecnico": "Torres, Florencia",
+    "pn": "GR-000000-0014",
+    "tecnico": "Allende, Martin Leandro",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
     "pn": "GR-000000-0014",
-    "tecnico": "Allende, Martin Leandro",
+    "tecnico": "Pavon, Diego Emanuel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -2646,27 +1986,15 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000378-000A",
-    "tecnico": "Godoy, Diego",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-000000-0014",
     "tecnico": "Hernandez, Marcos Alberto",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "49-249441-762A",
-    "tecnico": "Castaño, Matias",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-BOOT",
-    "tecnico": "Hernandez, Marcos Alberto",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-SSDL",
+    "tecnico": "Garcia, Alejandro Javier",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -2676,7 +2004,7 @@
     "cantMinima": 1
   },
   {
-    "pn": "GR-000000-0014",
+    "pn": "GL-GFS120-0VAL",
     "tecnico": "Pavon, Diego Emanuel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
@@ -2686,12 +2014,6 @@
     "tecnico": "Pavon, Diego Emanuel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
-  },
-  {
-    "pn": "00-103334-000E",
-    "tecnico": "Godoy, Diego",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 2
   },
   {
     "pn": "49-209542-000F",
@@ -2718,12 +2040,6 @@
     "cantMinima": 1
   },
   {
-    "pn": "P8-000000-0015",
-    "tecnico": "Lazzaro, Leonardo",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GL-000006-3874",
     "tecnico": "Castaño, Matias",
     "tipo": "STOCK FIJO",
@@ -2742,21 +2058,15 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000006-3874",
-    "tecnico": "Ibañez, Pablo Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-221669-000A",
-    "tecnico": "Allende, Martin Leandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "49-211433-000A",
     "tecnico": "Chiriello, Pablo Javier",
     "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
+    "pn": "DR-0MULTI-BOOT",
+    "tecnico": "Corti Victor",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -2778,31 +2088,7 @@
     "cantMinima": 2
   },
   {
-    "pn": "49-221669-000A",
-    "tecnico": "Godoy, Diego",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-223820-000A",
-    "tecnico": "Garcia, Alejandro Javier",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-211481-000A",
-    "tecnico": "Ibañez, Pablo Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "SV-217422-000F",
-    "tecnico": "Martos, Jose Angel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-221669-000A",
     "tecnico": "Martos, Jose Angel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
@@ -2838,8 +2124,8 @@
     "cantMinima": 1
   },
   {
-    "pn": "49-211433-000A",
-    "tecnico": "Torres, Florencia",
+    "pn": "P8-000000-0041",
+    "tecnico": "Vicente, Francisco Ariel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -2850,20 +2136,8 @@
     "cantMinima": 1
   },
   {
-    "pn": "49-221669-000A",
-    "tecnico": "Foschi, Alejandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "P8-000000-0048",
-    "tecnico": "Lazzaro, Leonardo",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000000-3876",
-    "tecnico": "Castaño, Matias",
+    "pn": "P8-000000-0041",
+    "tecnico": "Allende, Martin Leandro",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -2874,20 +2148,8 @@
     "cantMinima": 1
   },
   {
-    "pn": "DR-0MULTI-BOOT",
-    "tecnico": "Ibañez, Pablo Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "WN-007000-212A",
     "tecnico": "Hernandez, Marcos Alberto",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000000-3975",
-    "tecnico": "Castaño, Matias",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -2904,10 +2166,10 @@
     "cantMinima": 1
   },
   {
-    "pn": "00-104777-000D",
-    "tecnico": "Torres, Florencia",
+    "pn": "SC-000019-000A",
+    "tecnico": "Gonzalez Cabrera, Antonio",
     "tipo": "STOCK FIJO",
-    "cantMinima": 2
+    "cantMinima": 1
   },
   {
     "pn": "CI-1300SC-H003",
@@ -2952,50 +2214,8 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000000-3876",
-    "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "WN-000322-200A",
-    "tecnico": "Lazzaro, Leonardo",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "SC-202839-000B",
-    "tecnico": "Godoy, Diego",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "CI-3300SC-H239",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000000-3975",
-    "tecnico": "Allende, Martin Leandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "SC-000047-000A",
-    "tecnico": "Corti Victor",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-201446-9001",
     "tecnico": "Martos, Jose Angel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-KEYB18-000A",
-    "tecnico": "Castaño, Matias",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -3036,9 +2256,9 @@
     "cantMinima": 1
   },
   {
-    "pn": "P8-000000-0038",
-    "tecnico": "Lazzaro, Leonardo",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-BOOT",
+    "tecnico": "Vicente, Francisco Ariel",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -3060,9 +2280,9 @@
     "cantMinima": 1
   },
   {
-    "pn": "49-209542-000F",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-BOOT",
+    "tecnico": "Pavon, Diego Emanuel",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -3074,36 +2294,6 @@
   {
     "pn": "GR-050201-3870",
     "tecnico": "Chiriello, Pablo Javier",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "CI-3300CO-M341",
-    "tecnico": "Chiriello, Pablo Javier",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "SC-202839-000B",
-    "tecnico": "Pavon, Diego Emanuel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000000-3987",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "SC-000003-000A",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "CI-1300SC-H002",
-    "tecnico": "Torres, Florencia",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -3138,12 +2328,6 @@
     "cantMinima": 1
   },
   {
-    "pn": "00-103334-000E",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-050201-4463",
     "tecnico": "Montiel, Juan Fernando",
     "tipo": "STOCK FIJO",
@@ -3156,32 +2340,38 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000000-3975",
-    "tecnico": "Torres, Florencia",
+    "pn": "P8-000000-0041",
+    "tecnico": "Garcia, Alejandro Javier",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "CI-4300TR-A234",
+    "pn": "P8-000000-0041",
+    "tecnico": "Corti Victor",
+    "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
+    "pn": "DR-0MULTI-SSDL",
     "tecnico": "Montiel, Juan Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 2
+    "tipo": "HERRAMIENTA",
+    "cantMinima": 1
   },
   {
-    "pn": "W0-175004-1947",
-    "tecnico": "Hernandez, Marcos Alberto",
+    "pn": "GL-GFS120-PORT",
+    "tecnico": "Pavon, Diego Emanuel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "GL-000006-3996",
-    "tecnico": "Torres, Florencia",
+    "pn": "GL-GFS120-PORT",
+    "tecnico": "Allende, Martin Leandro",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "GL-000006-3874",
-    "tecnico": "Torres, Florencia",
+    "pn": "GL-GFS120-0ESC",
+    "tecnico": "Pavon, Diego Emanuel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -3223,8 +2413,8 @@
   },
   {
     "pn": "49-221669-000A",
-    "tecnico": "Lazzaro, Leonardo",
-    "tipo": "STOCK FIJO",
+    "tecnico": "Buratti, Fabian",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -3246,9 +2436,9 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000006-3874",
-    "tecnico": "Hernandez, Marcos Alberto",
-    "tipo": "STOCK FIJO",
+    "pn": "49-221669-000A",
+    "tecnico": "Corti Victor",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -3258,19 +2448,7 @@
     "cantMinima": 2
   },
   {
-    "pn": "P8-000000-0015",
-    "tecnico": "Godoy, Diego",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "SC-000003-000A",
-    "tecnico": "Castaño, Matias",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "CI-1300AC-C528",
     "tecnico": "Castaño, Matias",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
@@ -3282,19 +2460,7 @@
     "cantMinima": 2
   },
   {
-    "pn": "P8-000000-0038",
-    "tecnico": "Pavon, Diego Emanuel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "GR-501100-4001",
-    "tecnico": "Garcia, Alejandro Javier",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-249441-762A",
     "tecnico": "Garcia, Alejandro Javier",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
@@ -3308,30 +2474,6 @@
   {
     "pn": "SV-223939-000D",
     "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "CI-3300SC-H239",
-    "tecnico": "Castaño, Matias",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-211436-000A",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "SV-217422-000F",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "CI-3300CO-M376",
-    "tecnico": "Vicente, Francisco Ariel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -3354,32 +2496,14 @@
     "cantMinima": 1
   },
   {
+    "pn": "SC-000003-000A",
+    "tecnico": "Montiel, Juan Fernando",
+    "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
     "pn": "44-000356-000A",
     "tecnico": "Allende, Martin Leandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-XION85-000A",
-    "tecnico": "Aldayturriaga, Martin",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "49-247984-000A",
-    "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-XION85-000A",
-    "tecnico": "Vicente, Francisco Ariel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "CI-1300SC-H003",
-    "tecnico": "Martos, Jose Angel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -3390,26 +2514,14 @@
     "cantMinima": 1
   },
   {
-    "pn": "CI-1300SC-H003",
-    "tecnico": "Aldayturriaga, Martin",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "SC-000003-000A",
-    "tecnico": "Montiel, Juan Fernando",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "CI-3300SC-H239",
     "tecnico": "Gonzalez Cabrera, Antonio",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "GL-000000-3987",
-    "tecnico": "Gonzalez Cabrera, Antonio",
+    "pn": "GL-000006-3874",
+    "tecnico": "Buratti, Fabian",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -3427,20 +2539,14 @@
   },
   {
     "pn": "GL-000000-3876",
-    "tecnico": "Foschi, Alejandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000000-3876",
     "tecnico": "Corti Victor",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "GL-000000-3975",
-    "tecnico": "Ibañez, Pablo Fernando",
-    "tipo": "STOCK FIJO",
+    "pn": "SC-202839-000B",
+    "tecnico": "Hernandez, Marcos Alberto",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -3480,15 +2586,15 @@
     "cantMinima": 1
   },
   {
-    "pn": "P8-000000-0038",
-    "tecnico": "Castaño, Matias",
+    "pn": "CI-3300CO-M601",
+    "tecnico": "Gonzalez Cabrera, Antonio",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "CI-3300CO-M601",
-    "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-BOOT",
+    "tecnico": "Foschi, Alejandro",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -3498,33 +2604,9 @@
     "cantMinima": 1
   },
   {
-    "pn": "CI-1300AC-C528",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000000-3975",
-    "tecnico": "Gonzalez Cabrera, Antonio",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Vicente, Francisco Ariel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "44-000081-000A",
-    "tecnico": "Buratti, Fabian",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "44-000081-000A",
-    "tecnico": "Lazzaro, Leonardo",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-BOOT",
+    "tecnico": "Chiriello, Pablo Javier",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -3534,15 +2616,9 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-F12VEC-W01A",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "CI-3300CO-M341",
-    "tecnico": "Buratti, Fabian",
-    "tipo": "STOCK FIJO",
+    "tecnico": "Corti Victor",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
@@ -3558,26 +2634,20 @@
     "cantMinima": 1
   },
   {
-    "pn": "SC-000378-000A",
-    "tecnico": "Lazzaro, Leonardo",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "GL-000006-3874",
-    "tecnico": "Buratti, Fabian",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Pavon, Diego Emanuel",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
     "pn": "SC-000003-000A",
     "tecnico": "Aldayturriaga, Martin",
+    "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
+    "pn": "DR-0MULTI-BOOT",
+    "tecnico": "Godoy, Diego",
+    "tipo": "HERRAMIENTA",
+    "cantMinima": 1
+  },
+  {
+    "pn": "SC-000378-000A",
+    "tecnico": "Lazzaro, Leonardo",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -3600,20 +2670,14 @@
     "cantMinima": 1
   },
   {
-    "pn": "GL-000000-3876",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-SSDL",
+    "tecnico": "Buratti, Fabian",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
     "pn": "GR-020704-0197",
     "tecnico": "Allende, Martin Leandro",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "DR-0MULTI-000L",
-    "tecnico": "Martos, Jose Angel",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
@@ -3636,33 +2700,51 @@
     "cantMinima": 1
   },
   {
+    "pn": "P8-000000-0041",
+    "tecnico": "Lazzaro, Leonardo",
+    "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
+    "pn": "P8-000000-0041",
+    "tecnico": "Godoy, Diego",
+    "tipo": "STOCK FIJO",
+    "cantMinima": 1
+  },
+  {
     "pn": "GR-000000-0014",
     "tecnico": "Garcia, Alejandro Javier",
     "tipo": "STOCK FIJO",
     "cantMinima": 1
   },
   {
-    "pn": "DR-0MULTI-BOOT",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
-    "cantMinima": 1
-  },
-  {
-    "pn": "44-000081-000A",
+    "pn": "44-000156-000B",
     "tecnico": "Godoy, Diego",
-    "tipo": "STOCK FIJO",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
-    "pn": "P8-000000-0038",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-SSDL",
+    "tecnico": "Pavon, Diego Emanuel",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   },
   {
-    "pn": "GL-XION85-000A",
-    "tecnico": "Torres, Florencia",
-    "tipo": "STOCK FIJO",
+    "pn": "DR-0MULTI-SSDL",
+    "tecnico": "Vicente, Francisco Ariel",
+    "tipo": "HERRAMIENTA",
+    "cantMinima": 1
+  },
+  {
+    "pn": "44-000156-000B",
+    "tecnico": "Buratti, Fabian",
+    "tipo": "HERRAMIENTA",
+    "cantMinima": 1
+  },
+  {
+    "pn": "44-000156-000B",
+    "tecnico": "Lazzaro, Leonardo",
+    "tipo": "HERRAMIENTA",
     "cantMinima": 1
   }
 ]

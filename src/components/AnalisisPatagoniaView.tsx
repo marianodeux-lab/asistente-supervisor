@@ -39,6 +39,12 @@ import { AnalisisRow, AnalisisMetadata } from '../types';
 import metadataRaw from '../data/analisisMetadata.json';
 import telcaAtmDetailsMapRaw from '../data/telcaAtmDetailsMap.json';
 import telcaDerivacionesRaw from '../data/telcaDerivaciones.json';
+import { SlaTsTrSummaryCards } from '../features/sla/SlaTsTrSummaryCards';
+import { formatSlaPct } from '../features/sla/slaMetricsEngine';
+import {
+  computeSummaryFromAnalisisRows,
+  filterAnalisisRowsToSupervised,
+} from '../features/sla/slaRowHelpers';
 import { SlaCausalidadesView } from './SlaCausalidadesView';
 
 const telcaAtmDetailsMap = telcaAtmDetailsMapRaw as Record<string, any>;
@@ -148,20 +154,25 @@ export const AnalisisPatagoniaView: React.FC = () => {
     return () => { isMounted = false; };
   }, [activeSubTab, suspendidosData.length, slaData.length, telcaData.length]);
 
-  // Current Active Raw Dataset (excluyendo cualquier fila de Total o pie de página)
+  // Current Active Raw Dataset (excluyendo fila Total y técnicos ajenos a la supervisión)
   const currentRawData = useMemo(() => {
     let list: AnalisisRow[] = [];
     if (activeSubTab === 'SUSPENDIDOS') list = suspendidosData;
     else if (activeSubTab === 'SLA') list = slaData;
     else list = telcaData;
 
-    return list.filter(r => {
+    const nonTotal = list.filter(r => {
       const p = String(r.PEDIDO || (r as any).Pedido || '').toLowerCase().trim();
       const c = String(r.CLIENTE || (r as any).Cliente || '').toLowerCase().trim();
       if (p === 'total' || p.startsWith('total') || p === '0' || p === '-') return false;
       if (c === 'total' || c.startsWith('total')) return false;
       return true;
     });
+
+    return filterAnalisisRowsToSupervised(
+      nonTotal,
+      activeSubTab === 'TELCA' ? 'TELCA' : 'FIELD_OR_SLA'
+    );
   }, [activeSubTab, suspendidosData, slaData, telcaData]);
 
   // Reset page when tab changes
@@ -586,6 +597,8 @@ export const AnalisisPatagoniaView: React.FC = () => {
       return { 
         total: 0, 
         slaPct: 0, 
+        slaTrPct: 0,
+        horasSlaExcedidas: 0,
         recurrentePct: 0, 
         repuestoCount: 0,
         repuestoPct: 0,
@@ -601,7 +614,7 @@ export const AnalisisPatagoniaView: React.FC = () => {
       };
     }
 
-    const slaOk = contextFilteredData.filter(r => (r['CUMPLIO SLA'] === 1 || r['Cumplio SLA TS'] === 1)).length;
+    const slaSummary = computeSummaryFromAnalisisRows(contextFilteredData);
     const recurrenteCount = contextFilteredData.filter(r => (r['FALLA RECURRENTE'] === 'S' || r['Falla Recurrente'] === 'S')).length;
     const repuestoCount = contextFilteredData.filter(r => r['Utiliza Repuesto'] === 'Sí').length;
     const repuestoPct = total > 0 ? Number(((repuestoCount / total) * 100).toFixed(1)) : 0;
@@ -633,7 +646,9 @@ export const AnalisisPatagoniaView: React.FC = () => {
 
     return {
       total,
-      slaPct: Math.round((slaOk / total) * 100),
+      slaPct: slaSummary.pctTs,
+      slaTrPct: slaSummary.pctTr,
+      horasSlaExcedidas: slaSummary.totalHorasExcedidas,
       recurrentePct: Math.round((recurrenteCount / total) * 100),
       repuestoCount,
       repuestoPct,
@@ -913,12 +928,22 @@ export const AnalisisPatagoniaView: React.FC = () => {
           ) : (
             <div className="p-3 bg-emerald-50/50 border border-emerald-200/80 rounded-xl">
               <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
-                Cumplimiento SLA
+                {activeSubTab === 'SLA' ? 'SLA TS (Solución) / TR' : 'Cumplimiento SLA'}
               </span>
-              <p className="text-2xl font-black text-emerald-900 mt-0.5 font-mono">
-                {kpis.slaPct}%
+              <p className="text-2xl font-black text-emerald-900 mt-0.5 font-mono tabular-nums">
+                {activeSubTab === 'SLA' && metadata.slaOficial?.patagonia && contextFilteredData.length === currentRawData.length
+                  ? formatSlaPct(metadata.slaOficial.patagonia.pctTs)
+                  : formatSlaPct(kpis.slaPct)}
               </p>
-              <span className="text-[10px] text-emerald-700">código SLA cumplido [1]</span>
+              <span className="text-[10px] text-emerald-700 tabular-nums">
+                {activeSubTab === 'SLA'
+                  ? `TR: ${
+                      metadata.slaOficial?.patagonia && contextFilteredData.length === currentRawData.length
+                        ? formatSlaPct(metadata.slaOficial.patagonia.pctTr)
+                        : formatSlaPct(kpis.slaTrPct)
+                    } • Excedido: ${kpis.horasSlaExcedidas.toLocaleString('es-AR')} hs`
+                  : 'código SLA cumplido [1]'}
+              </span>
             </div>
           )}
 
@@ -1049,6 +1074,23 @@ export const AnalisisPatagoniaView: React.FC = () => {
       </div>
 
       {/* SLA Mode Selector Bar */}
+      {activeSubTab === 'SLA' && slaMode === 'PLANILLA_CRUDA' && (
+        <SlaTsTrSummaryCards
+          etlBundle={{
+            patagonia: metadata.slaOficial?.patagonia,
+            suroeste: metadata.slaOficial?.suroeste,
+            consolidado: metadata.slaOficial?.consolidado,
+            fechaCorte: metadata.fechaActualizacionSla,
+          }}
+          filteredSummary={
+            contextFilteredData.length < currentRawData.length
+              ? computeSummaryFromAnalisisRows(contextFilteredData)
+              : null
+          }
+          filteredLabel={`${contextFilteredData.length.toLocaleString('es-AR')} pedidos filtrados`}
+        />
+      )}
+
       {activeSubTab === 'SLA' && (
         <div className="bg-[#f1f5f9] border border-teal-300 rounded-2xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
           <div className="flex items-center gap-2.5">
@@ -1612,7 +1654,9 @@ export const AnalisisPatagoniaView: React.FC = () => {
                   <th className="py-3 px-3 min-w-[220px]">Observaciones Control</th>
                   <th className="py-3 px-3 whitespace-nowrap">Cód. Cierre</th>
                   <th className="py-3 px-3 whitespace-nowrap">Concepto</th>
-                  <th className="py-3 px-3 whitespace-nowrap text-center">SLA</th>
+                  <th className="py-3 px-3 whitespace-nowrap text-center">
+                    {activeSubTab === 'SLA' ? 'SLA TS / TR / Excedido' : 'SLA'}
+                  </th>
                   <th className="py-3 px-3 whitespace-nowrap text-center">Recur.</th>
                   <th className="py-3 px-3 whitespace-nowrap text-center">Repuesto</th>
                   <th className="py-3 px-3 text-right">Acción</th>
@@ -1637,6 +1681,9 @@ export const AnalisisPatagoniaView: React.FC = () => {
                   const codCierre = row['CODIGO CIERRE'] || row['Cod Cierre'] || row.CODIGOCIERRE || '-';
                   const concepto = row['CONCEPTO LLAMADA'] || row.Tipo || row.TIPO || row.CONCEPTOLLAMADA || '-';
                   const cumplioSla = row['CUMPLIO SLA'] !== undefined ? row['CUMPLIO SLA'] : row['Cumplio SLA TS'];
+                  const cumplioSlaTr = row['CUMPLIO SLA TR'] !== undefined ? row['CUMPLIO SLA TR'] : row['Cumplio SLA TR'];
+                  const tiempoExcedido = row['TIEMPO SLA EXCEDIDO'] || row['Tiempo SLA Exededido'] || '';
+                  const minExcedido = Number(row['MINUTOS SLA EXCEDIDO'] || 0);
                   const recurrente = row['FALLA RECURRENTE'] || row['Falla Recurrente'] || 'N';
                   const utilizaRep = row['Utiliza Repuesto'] || (row['SOLICITUD REPUESTO'] === 'Sí' || (row.Stock && row.Stock !== 0) ? 'Sí' : 'No');
 
@@ -1755,15 +1802,31 @@ export const AnalisisPatagoniaView: React.FC = () => {
                         {concepto}
                       </td>
 
-                      {/* Cumplió SLA */}
+                      {/* Cumplió SLA TS / TR / Excedido */}
                       <td className="py-2.5 px-3 text-center whitespace-nowrap">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          isSlaOk 
-                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' 
-                            : 'bg-rose-50 text-rose-800 border border-rose-200'
-                        }`}>
-                          {isSlaOk ? '1 (SLA)' : '0 (Fuera)'}
-                        </span>
+                        <div className="inline-flex items-center gap-1 flex-wrap justify-center tabular-nums">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            isSlaOk 
+                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' 
+                              : 'bg-rose-50 text-rose-800 border border-rose-200'
+                          }`}>
+                            {activeSubTab === 'SLA' ? (isSlaOk ? 'TS:1' : 'TS:0') : (isSlaOk ? '1 (SLA)' : '0 (Fuera)')}
+                          </span>
+                          {activeSubTab === 'SLA' && cumplioSlaTr !== undefined && (
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              Number(cumplioSlaTr) === 1
+                                ? 'bg-slate-100 text-slate-700 border border-slate-200'
+                                : 'bg-amber-50 text-amber-800 border border-amber-200'
+                            }`}>
+                              {Number(cumplioSlaTr) === 1 ? 'TR:1' : 'TR:0'}
+                            </span>
+                          )}
+                          {activeSubTab === 'SLA' && minExcedido > 0 && tiempoExcedido && (
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                              +{tiempoExcedido}
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       {/* Recurrente */}
@@ -2152,10 +2215,20 @@ export const AnalisisPatagoniaView: React.FC = () => {
                     <span className="font-bold text-emerald-700 text-sm">{inspectedRow['CODIGO CIERRE'] || inspectedRow['Cod Cierre']}</span>
                   </div>
                   <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
-                    <span className="text-[10px] text-slate-500 font-bold uppercase block">SLA</span>
-                    <span className="font-bold text-amber-700 text-sm font-mono">
-                      {(inspectedRow['CUMPLIO SLA'] === 1 || inspectedRow['Cumplio SLA TS'] === 1) ? '1 (Cumplido)' : '0 (Incumplido)'}
+                    <span className="text-[10px] text-slate-500 font-bold uppercase block">SLA TS / TR</span>
+                    <span className="font-bold text-slate-800 text-xs font-mono tabular-nums block">
+                      TS: {(inspectedRow['CUMPLIO SLA'] === 1 || inspectedRow['Cumplio SLA TS'] === 1) ? '1 (Cumplido)' : '0 (Incumplido)'}
                     </span>
+                    {inspectedRow['CUMPLIO SLA TR'] !== undefined && (
+                      <span className="font-semibold text-slate-600 text-[11px] font-mono tabular-nums block">
+                        TR: {Number(inspectedRow['CUMPLIO SLA TR']) === 1 ? '1 (Cumplido)' : '0 (Incumplido)'}
+                      </span>
+                    )}
+                    {(inspectedRow['TIEMPO SLA EXCEDIDO'] || inspectedRow['Tiempo SLA Exededido']) && (
+                      <span className="text-[11px] text-rose-700 font-mono tabular-nums block">
+                        Excedido: {inspectedRow['TIEMPO SLA EXCEDIDO'] || inspectedRow['Tiempo SLA Exededido']}
+                      </span>
+                    )}
                   </div>
                 </div>
 

@@ -38,17 +38,33 @@ fs.writeFileSync(path.join(outDir, 'codigosCierreData.json'), JSON.stringify(cod
 
 // 2. Load Zonas Técnicos as Master Reference Source of Truth
 const fileZonas = path.resolve(__dirname, '../Reportes/Base Instalada/Zonas Técnicos.xlsx');
-const tecToZonaMap = new Map(); // tecCleanLower -> { nombre, zonaTecnica, region, zonaLocal, atm, cashToday, subTotal }
+const tecToZonaMap = new Map(); // normTechName -> { nombre, zonaTecnica, region, zonaLocal, atm, cashToday, subTotal }
 const zonasListRef = [];
 const misTecnicosNombres = new Set();
 const misZonasTecnicas = new Set();
+
+function normTech(val) {
+  return String(val || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isUnassignedTech(val) {
+  const n = normTech(val);
+  return !n || n === '-' || n === '0' || n.includes('sin asignar');
+}
 
 if (fs.existsSync(fileZonas)) {
   const wbZ = XLSX.readFile(fileZonas);
   const rawZ = XLSX.utils.sheet_to_json(wbZ.Sheets['Tecnicos Base Instalada'] || wbZ.Sheets[wbZ.SheetNames[0]]);
   rawZ.forEach(r => {
     const tec = String(r['TECNICO ZONA'] || '').trim();
-    if (!tec || tec.toLowerCase() === 'total') return;
+    const nTec = normTech(tec);
+    if (!nTec || nTec === 'total') return;
+    misTecnicosNombres.add(nTec);
     misTecnicosNombres.add(tec.toLowerCase());
     const zt = String(r['ZONA TÉCNICA'] || '').trim();
     if (zt) misZonasTecnicas.add(zt);
@@ -63,28 +79,12 @@ if (fs.existsSync(fileZonas)) {
       subTotal: Number(r['Sub-Total'] || (Number(r['ATM'] || 0) + Number(r['Cash Today'] || 0)))
     };
     zonasListRef.push(item);
+    tecToZonaMap.set(nTec, item);
     tecToZonaMap.set(tec.toLowerCase(), item);
   });
   fs.writeFileSync(path.join(outDir, 'zonasTecnicosReferencia.json'), JSON.stringify(zonasListRef, null, 2));
   console.log(`✅ Zonas Técnicos Fuente de Verdad: ${zonasListRef.length} técnicos configurados`);
 }
-
-// Centro-Oeste technicians under Mariano Deus supervision
-const marianoCoTechs = new Set([
-  'xavier, hernan',
-  'bastias, carlos ignacio',
-  'ochoa, diego armando',
-  'fiorio, andres ezequiel',
-  'lorca biassi, enzo martin',
-  'olivencia, emmanuel matias',
-  'deus, mariano',
-  'gonzalez, elio fabian',
-  'lazzaro, leonardo',
-  'gonzalez, leonardo',
-  'torres, florencia',
-  'ibañez, pablo fernando',
-  'meneses, cristian'
-]);
 
 // Helper to parse dates into ISO / standard format
 function parseDateAny(val) {
@@ -157,26 +157,51 @@ function parsePartCode(code) {
   return { raw: s, pnBase: s, qr: 'Sin QR' };
 }
 
-// 3. Load Stock Fijo map (Tecnico + PN Base -> cantMinima) - Columns A to D only, filtered to supervisor's technicians
+// 3. Load Stock Fijo map (Tecnico + PN Base -> cantMinima) - STRICTLY Columns A to D only, filtered to supervisor's technicians
 let fileStockFijo = path.resolve(__dirname, '../Reportes/Repuestos/Stock Fijo Asignado.xls');
 if (!fs.existsSync(fileStockFijo)) {
   fileStockFijo = path.resolve(__dirname, '../Reportes/Datos/StockFijo.xls');
 }
 const sfMap = new Map();
+const stockFijoExportList = [];
 if (fs.existsSync(fileStockFijo)) {
   const sfWb = XLSX.readFile(fileStockFijo);
   const sfWs = sfWb.Sheets[sfWb.SheetNames[0]];
-  const sfRaw = XLSX.utils.sheet_to_json(sfWs);
-  sfRaw.forEach(r => {
-    const tec = String(r['BASESTOCK'] || '').trim().toLowerCase();
-    const pn = String(r['PN'] || '').trim().toUpperCase();
-    const cant = Number(r['CANTMINIMA'] || 0);
-    // Strict filter: Only supervisor technicians from Zonas Técnicos
-    if (tec && pn && misTecnicosNombres.has(tec)) {
-      sfMap.set(tec + '|' + pn, cant);
+  const sfMatrix = XLSX.utils.sheet_to_json(sfWs, { header: 1, defval: '' });
+  if (sfMatrix.length > 1) {
+    const hdrAD = (sfMatrix[0] || []).slice(0, 4).map(h => String(h || '').trim());
+    const idxPn = hdrAD.findIndex(h => /^pn$/i.test(h));
+    const idxBase = hdrAD.findIndex(h => /base\s*stock/i.test(h));
+    const idxTipo = hdrAD.findIndex(h => /^tipo$/i.test(h));
+    const idxMin = hdrAD.findIndex(h => /cant\s*minima/i.test(h));
+
+    const cPn = idxPn !== -1 ? idxPn : 0;
+    const cBase = idxBase !== -1 ? idxBase : 1;
+    const cTipo = idxTipo !== -1 ? idxTipo : 2;
+    const cMin = idxMin !== -1 ? idxMin : 3;
+
+    for (let i = 1; i < sfMatrix.length; i++) {
+      const colsAD = (sfMatrix[i] || []).slice(0, 4); // Desestimar columnas E en adelante
+      const rawTec = String(colsAD[cBase] || '').trim();
+      const nTec = normTech(rawTec);
+      const pn = String(colsAD[cPn] || '').trim().toUpperCase();
+      const cant = Number(colsAD[cMin] || 0);
+      const tipo = String(colsAD[cTipo] || 'STOCK FIJO').trim();
+      const matched = tecToZonaMap.get(nTec);
+      if (nTec && pn && matched) {
+        sfMap.set(nTec + '|' + pn, cant);
+        sfMap.set(rawTec.toLowerCase() + '|' + pn, cant);
+        stockFijoExportList.push({
+          pn,
+          tecnico: matched.nombre,
+          tipo,
+          cantMinima: cant
+        });
+      }
     }
-  });
-  console.log(`✅ Stock Fijo referenciado: ${sfMap.size} asignaciones mapeadas (Exclusivo Técnicos Supervisión)`);
+  }
+  fs.writeFileSync(path.join(outDir, 'stockFijoData.json'), JSON.stringify(stockFijoExportList, null, 2));
+  console.log(`✅ Stock Fijo (cols. A-D) actualizado: ${stockFijoExportList.length} asignaciones guardadas en stockFijoData.json (Exclusivo Técnicos Supervisión)`);
 }
 
 // 3b. Load Master LP (PN -> Descripcion)
@@ -255,12 +280,12 @@ if (fs.existsSync(fileBuzon)) {
   });
 }
 
-// Keep all movements for our regional technicians (or all if none matched)
+// Keep strictly movements for our supervised technicians
 const patagoniaBuzonList = buzonList.filter(item => {
-  const normTec = String(item.tecnico || '').toLowerCase().trim();
+  const normTec = normTech(item.tecnico);
   return misTecnicosNombres.has(normTec);
 });
-fs.writeFileSync(path.join(outDir, 'buzonMovimientosData.json'), JSON.stringify(patagoniaBuzonList.length > 0 ? patagoniaBuzonList : buzonList, null, 2));
+fs.writeFileSync(path.join(outDir, 'buzonMovimientosData.json'), JSON.stringify(patagoniaBuzonList, null, 2));
 console.log(`✅ Buzón Movimientos: ${patagoniaBuzonList.length} transacciones de técnicos de la región guardadas (${buzonMap.size} pedidos con repuestos asociados)`);
 
 // 5. Read Suspendidos for History per Equipment & Map cleanPed -> Luno
@@ -465,18 +490,32 @@ function loadMpPending(filePath, zona) {
   if (!fs.existsSync(filePath)) return [];
   const wb = XLSX.readFile(filePath);
   const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+  const suroesteMpAllowed = ['IN BAR', 'IN CIP', 'IN NQN', 'BARILOCHE', 'CIPOLLETTI', 'NEUQUEN', 'NEUQUÉN'];
   return data.map(r => {
     const luno = String(r['Luno'] || r['LUNO'] || r['ATM'] || '').trim();
     const ped = String(r['Pedido'] || r['PEDIDO'] || '').trim();
+    const rawZonaRow = String(r['Zona'] || r['ZONA'] || '').trim();
+    const rawLocRow = String(r['Localidad'] || r['LOCALIDAD'] || zona).trim();
+    if (zona === 'Suroeste') {
+      const zUp = rawZonaRow.toUpperCase();
+      const lUp = rawLocRow.toUpperCase();
+      const okZone = suroesteMpAllowed.some(z => zUp.includes(z) || lUp.includes(z));
+      if (!okZone) return null;
+    }
     const tecAsig = String(r['Tec Asignado'] || r['TECNICO'] || 'SIN ASIGNAR').trim();
-    const esSinAsignar = !tecAsig || tecAsig.toUpperCase() === 'SIN ASIGNAR' || tecAsig === '-';
+    const esSinAsignar = isUnassignedTech(tecAsig);
+    if (!esSinAsignar && !misTecnicosNombres.has(normTech(tecAsig))) {
+      return null;
+    }
+    const matchedTec = tecToZonaMap.get(normTech(tecAsig));
+    const canonicalTec = esSinAsignar ? 'SIN ASIGNAR' : (matchedTec ? matchedTec.nombre : tecAsig);
     const detalle = String(r['Detalle Falla'] || r['Desc Problema'] || 'Mantenimiento Preventivo').trim();
 
     if (luno) {
       mpPendingByLuno.set(luno, {
         pedido: ped,
         detalleFalla: detalle,
-        tecAsignado: tecAsig,
+        tecAsignado: canonicalTec,
         esSinAsignar
       });
     }
@@ -491,17 +530,17 @@ function loadMpPending(filePath, zona) {
       cliente: r['Cliente'] || r['CLIENTE'] || 'Cliente',
       luno,
       direccion: r['Direccion'] || r['DIRECCION'] || '',
-      localidad: r['Localidad'] || r['LOCALIDAD'] || zona,
-      tecnico: tecAsig,
+      localidad: rawLocRow,
+      tecnico: canonicalTec,
       modelo: rawModelo || 'ATM/CTD',
-      zona,
+      zona: rawZonaRow || zona,
       negocio: tax.negocio,
       fabricante: tax.fabricante,
       mpcr: tax.mpcr,
       detalleFalla: detalle,
       esSinAsignar
     };
-  }).filter(p => p.pedido);
+  }).filter(p => p && p.pedido);
 }
 
 const mpPat = loadMpPending(path.resolve(__dirname, '../Reportes/MP Pendientes Patagonia.xls'), 'Patagonia');
@@ -909,10 +948,18 @@ function parseAgendaSheet(filePath, tipoOrigen, defaultZona) {
       return null;
     }
 
+    // STRICT SUPERVISED TECHNICIAN FILTER across all Agenda sources
+    if (!isUnassignedTech(tecAsignado) && !misTecnicosNombres.has(normTech(tecAsignado))) {
+      return null;
+    }
+    if (isUnassignedTech(tecAsignado) && !isUnassignedTech(tecZona) && !misTecnicosNombres.has(normTech(tecZona))) {
+      return null;
+    }
+
     // Filter Asignados: Only keep Mis Técnicos in Patagonia/Suroeste with M === 'S' in year 2026
     if (tipoOrigen === 'Asignados') {
       const isM_S = mValue === 'S';
-      const isMyPatTec = misTecnicosNombres.has(tecAsignado.toLowerCase()) || misTecnicosNombres.has(tecZona.toLowerCase());
+      const isMyPatTec = misTecnicosNombres.has(normTech(tecAsignado)) || misTecnicosNombres.has(normTech(tecZona));
       const isYear2026 = fCoorDate.includes('2026') || (r['Fecha Vto'] && String(r['Fecha Vto']).includes('2026'));
       if (!isM_S || !isMyPatTec || !isYear2026) {
         return null;

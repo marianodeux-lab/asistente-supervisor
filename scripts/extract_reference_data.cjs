@@ -33,7 +33,19 @@ if (fs.existsSync(fileZt)) {
 }
 fs.writeFileSync(path.join(outDir, 'zonasTecnicosReferencia.json'), JSON.stringify(zonasTecnicosList, null, 2));
 
-const mySupervisorTechNames = new Set(zonasTecnicosList.map(z => z.nombre.trim().toLowerCase()));
+function normTechName(val) {
+  return String(val || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+const mySupervisorTechMap = new Map();
+zonasTecnicosList.forEach(z => {
+  const n = normTechName(z.nombre);
+  if (n) mySupervisorTechMap.set(n, z.nombre);
+});
 
 // 2. Extract Modelos MPCR
 const fileMpcr = path.resolve(__dirname, '../Reportes/Datos/Modelos MPCR.xlsx');
@@ -159,17 +171,33 @@ let stockFijoList = [];
 if (fs.existsSync(fileSf)) {
   const wb = XLSX.readFile(fileSf);
   const ws = wb.Sheets[wb.SheetNames[0]];
-  const raw = XLSX.utils.sheet_to_json(ws, { defval: '' });
-  stockFijoList = raw.map(r => ({
-    pn: String(r['PN'] || '').trim(),
-    tecnico: String(r['BASESTOCK'] || '').trim(),
-    tipo: String(r['TIPO'] || 'STOCK FIJO').trim(),
-    cantMinima: Number(r['CANTMINIMA']) || 0
-  })).filter(s => {
-    if (!s.pn || !s.tecnico) return false;
-    // Strict filter: ONLY supervisor's technicians
-    return mySupervisorTechNames.has(s.tecnico.trim().toLowerCase());
-  });
+  const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  if (matrix.length > 1) {
+    const hdrAD = (matrix[0] || []).slice(0, 4).map(h => String(h || '').trim());
+    const idxPn = hdrAD.findIndex(h => /^pn$/i.test(h));
+    const idxBase = hdrAD.findIndex(h => /base\s*stock/i.test(h));
+    const idxTipo = hdrAD.findIndex(h => /^tipo$/i.test(h));
+    const idxMin = hdrAD.findIndex(h => /cant\s*minima/i.test(h));
+
+    const cPn = idxPn !== -1 ? idxPn : 0;
+    const cBase = idxBase !== -1 ? idxBase : 1;
+    const cTipo = idxTipo !== -1 ? idxTipo : 2;
+    const cMin = idxMin !== -1 ? idxMin : 3;
+
+    for (let i = 1; i < matrix.length; i++) {
+      const colsAD = (matrix[i] || []).slice(0, 4); // Desestimar columnas E+
+      const pn = String(colsAD[cPn] || '').trim().toUpperCase();
+      const rawTec = String(colsAD[cBase] || '').trim();
+      const canonicalName = mySupervisorTechMap.get(normTechName(rawTec));
+      if (!pn || !canonicalName) continue;
+      stockFijoList.push({
+        pn,
+        tecnico: canonicalName,
+        tipo: String(colsAD[cTipo] || 'STOCK FIJO').trim(),
+        cantMinima: Number(colsAD[cMin]) || 0
+      });
+    }
+  }
 }
 fs.writeFileSync(path.join(outDir, 'stockFijoData.json'), JSON.stringify(stockFijoList, null, 2));
 

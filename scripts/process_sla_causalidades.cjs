@@ -7,12 +7,26 @@ const outDir = path.resolve(projectRoot, 'src/data');
 
 console.log('🚀 Iniciando Motor de Causalidades SLA Patagonia & Suroeste...');
 
-// 1. Cargar Nómina de Técnicos de Referencia
+// 1. Cargar Nómina Oficial de Técnicos a Cargo (Fuente Única de Verdad)
+function normTech(val) {
+  return String(val || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isUnassignedTech(val) {
+  const n = normTech(val);
+  return !n || n === '-' || n === '0' || n.includes('sin asignar');
+}
+
 const zonasRef = require(path.resolve(projectRoot, 'src/data/zonasTecnicosReferencia.json'));
 const myTechMap = new Map();
 zonasRef.forEach(t => {
-  const norm = (t.nombre || '').toLowerCase().trim();
-  myTechMap.set(norm, t);
+  const norm = normTech(t.nombre);
+  if (norm) myTechMap.set(norm, t);
 });
 
 // Zonas oficiales de la supervisión
@@ -90,7 +104,7 @@ if (fs.existsSync(fileBuzon)) {
 }
 
 // 4. Cargar Stock Fijo de los Técnicos (Stock Fijo Asignado.xls)
-// Relación: Técnico + PN - Solo Columnas A a D (PN, BASESTOCK, TIPO, CANTMINIMA)
+// Relación: Técnico + PN - Estrictamente Columnas A a D (PN, BASESTOCK, TIPO, CANTMINIMA); desestimar E+
 const stockFijoSet = new Set();
 const stockFijoDetailMap = new Map();
 let fileStockFijo = path.resolve(projectRoot, 'Reportes/Repuestos/Stock Fijo Asignado.xls');
@@ -100,20 +114,27 @@ if (!fs.existsSync(fileStockFijo)) {
 if (fs.existsSync(fileStockFijo)) {
   const wb = XLSX.readFile(fileStockFijo);
   const ws = wb.Sheets[wb.SheetNames[0]];
-  const raw = XLSX.utils.sheet_to_json(ws);
-  raw.forEach(r => {
-    const tec = String(r['BASESTOCK'] || '').toLowerCase().trim();
-    const pn = String(r['PN'] || '').toUpperCase().trim();
-    // Filtro estricto: solo técnicos de supervisión
-    if (tec && pn && myTechMap.has(tec)) {
-      const key = `${tec}|${pn}`;
-      stockFijoSet.add(key);
-      stockFijoDetailMap.set(key, {
-        pn,
-        cantMinima: Number(r['CANTMINIMA'] || 0)
-      });
+  const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  if (matrix.length > 1) {
+    const hdrAD = (matrix[0] || []).slice(0, 4).map(h => String(h || '').trim());
+    const cPn = hdrAD.findIndex(h => /^pn$/i.test(h)) !== -1 ? hdrAD.findIndex(h => /^pn$/i.test(h)) : 0;
+    const cBase = hdrAD.findIndex(h => /base\s*stock/i.test(h)) !== -1 ? hdrAD.findIndex(h => /base\s*stock/i.test(h)) : 1;
+    const cMin = hdrAD.findIndex(h => /cant\s*minima/i.test(h)) !== -1 ? hdrAD.findIndex(h => /cant\s*minima/i.test(h)) : 3;
+
+    for (let i = 1; i < matrix.length; i++) {
+      const colsAD = (matrix[i] || []).slice(0, 4);
+      const tec = normTech(colsAD[cBase]);
+      const pn = String(colsAD[cPn] || '').toUpperCase().trim();
+      if (tec && pn && myTechMap.has(tec)) {
+        const key = `${tec}|${pn}`;
+        stockFijoSet.add(key);
+        stockFijoDetailMap.set(key, {
+          pn,
+          cantMinima: Number(colsAD[cMin] || 0)
+        });
+      }
     }
-  });
+  }
   console.log(`🧰 Stock Fijo cargado: ${stockFijoSet.size} combinaciones Técnico-PN (Columnas A-D, Técnicos Supervisión).`);
 }
 
@@ -130,9 +151,9 @@ if (fs.existsSync(fileSolicitudes)) {
     if (!ws) return;
     const raw = XLSX.utils.sheet_to_json(ws);
     raw.forEach(r => {
-      const tec = String(r['TECNICONOMBRE'] || '').toLowerCase().trim();
+      const tec = normTech(r['TECNICONOMBRE']);
       const pn = String(r['PN'] || '').toUpperCase().trim();
-      if (!tec || !pn) return;
+      if (!tec || !pn || !myTechMap.has(tec)) return;
 
       const key = `${tec}|${pn}`;
       if (!solicitudesPendientesMap.has(key)) {
@@ -171,25 +192,96 @@ if (fs.existsSync(fileSolicitudes)) {
   console.log(`📋 Solicitudes Pendientes cargadas: ${solicitudesPendientesMap.size} combinaciones Técnico-PN con pedidos abiertos.`);
 }
 
-// Helper: parsear tiempo excedido
+// Helper canónico: parsear flag Cumplio SLA TS / Cumplio SLA TR (0 = incumplido, 1 = cumplido)
+function parseSlaFlag(val) {
+  if (val === null || val === undefined || val === '') return null;
+  if (typeof val === 'number') return val === 0 ? 0 : 1;
+  const s = String(val).trim().toLowerCase();
+  if (!s) return null;
+  if (s === '0' || s === 'n' || s === 'no' || s === 'false') return 0;
+  if (s === '1' || s === 's' || s === 'si' || s === 'sí' || s === 'true') return 1;
+  const num = Number(s);
+  if (!isNaN(num)) return num === 0 ? 0 : 1;
+  return null;
+}
+
+// Helper canónico: parsear columna Tiempo SLA Exededido (negativos = dentro de SLA => 0 excedido; positivos = tiempo excedido real)
 function parseExceededTime(raw) {
-  if (!raw) return { str: '00:00', minutes: 0, hours: 0 };
-  const s = String(raw).trim();
-  const parts = s.split(':').map(Number);
-  if (parts.length >= 2) {
-    const h = parts[0] || 0;
-    const m = parts[1] || 0;
-    const sec = parts[2] || 0;
-    const totalMinutes = h * 60 + m + Math.round(sec / 60);
-    const totalHours = Number((totalMinutes / 60).toFixed(1));
-    return { str: s, minutes: totalMinutes, hours: totalHours };
+  if (raw === null || raw === undefined || raw === '' || raw === '-') {
+    return { str: '00:00', isExceeded: false, minutes: 0, exactMinutes: 0, hours: 0 };
   }
-  return { str: s, minutes: 0, hours: 0 };
+  if (typeof raw === 'number') {
+    if (raw <= 0) {
+      const absSec = Math.round(Math.abs(raw) * 86400);
+      const h = String(Math.floor(absSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((absSec % 3600) / 60)).padStart(2, '0');
+      const sec = String(absSec % 60).padStart(2, '0');
+      return { str: raw === 0 ? '00:00' : `-${h}:${m}:${sec}`, isExceeded: false, minutes: 0, exactMinutes: 0, hours: 0 };
+    }
+    const totalSec = Math.round(raw * 86400);
+    const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+    const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    const sec = String(totalSec % 60).padStart(2, '0');
+    const exactMinutes = totalSec / 60;
+    return {
+      str: `${h}:${m}:${sec}`,
+      isExceeded: exactMinutes > 0,
+      minutes: Math.round(exactMinutes),
+      exactMinutes,
+      hours: Number((exactMinutes / 60).toFixed(1))
+    };
+  }
+
+  const s = String(raw).trim();
+  const isNegative = s.startsWith('-');
+  const clean = s.replace(/^[+-]/, '').trim();
+  const parts = clean.split(':').map(Number);
+  if (parts.length >= 2 && parts.every(n => !isNaN(n))) {
+    const h = Math.abs(parts[0] || 0);
+    const m = Math.abs(parts[1] || 0);
+    const sec = parts.length >= 3 ? Math.abs(parts[2] || 0) : 0;
+    const exactMinutes = h * 60 + m + (sec / 60);
+    if (isNegative || exactMinutes <= 0) {
+      return { str: s, isExceeded: false, minutes: 0, exactMinutes: 0, hours: 0 };
+    }
+    return {
+      str: s,
+      isExceeded: true,
+      minutes: Math.round(exactMinutes),
+      exactMinutes,
+      hours: Number((exactMinutes / 60).toFixed(1))
+    };
+  }
+  return { str: s, isExceeded: false, minutes: 0, exactMinutes: 0, hours: 0 };
+}
+
+function buildOfficialSummary(acc) {
+  const total = acc.total;
+  const pctTs = total > 0 ? Number(((acc.tsCumplidos / total) * 100).toFixed(2)) : 0;
+  const pctTsFuera = total > 0 ? Number(((acc.tsVencidos / total) * 100).toFixed(2)) : 0;
+  const pctTr = total > 0 ? Number(((acc.trCumplidos / total) * 100).toFixed(2)) : 0;
+  const pctTrFuera = total > 0 ? Number(((acc.trVencidos / total) * 100).toFixed(2)) : 0;
+  const totalHorasExcedidas = Number((acc.exactMinutes / 60).toFixed(1));
+  return {
+    total,
+    tsCumplidos: acc.tsCumplidos,
+    tsVencidos: acc.tsVencidos,
+    pctTs,
+    pctTsFuera,
+    trCumplidos: acc.trCumplidos,
+    trVencidos: acc.trVencidos,
+    pctTr,
+    pctTrFuera,
+    pedidosConExceso: acc.pedidosConExceso,
+    totalMinutosExcedidos: Math.round(acc.exactMinutes),
+    totalHorasExcedidas,
+    promedioHorasPorVencidoTs: acc.tsVencidos > 0 ? Number((totalHorasExcedidas / acc.tsVencidos).toFixed(1)) : 0
+  };
 }
 
 // Helper: resolver Zona Local
 function resolveZonaLocal(zonaTecnica, tecnicoNombre) {
-  const normTec = (tecnicoNombre || '').toLowerCase().trim();
+  const normTec = normTech(tecnicoNombre);
   const ref = myTechMap.get(normTec);
   if (ref && ref.zonaLocal) return ref.zonaLocal;
 
@@ -209,42 +301,72 @@ const fileSlaPatagonia = path.resolve(projectRoot, 'Reportes/Reporte Sla Patagon
 const fileSlaSuroeste = path.resolve(projectRoot, 'Reportes/Reporte Sla Suroeste.xls');
 
 const allAuditedItems = [];
+const officialAcc = {
+  PATAGONIA: { total: 0, tsCumplidos: 0, tsVencidos: 0, trCumplidos: 0, trVencidos: 0, pedidosConExceso: 0, exactMinutes: 0 },
+  SUROESTE: { total: 0, tsCumplidos: 0, tsVencidos: 0, trCumplidos: 0, trVencidos: 0, pedidosConExceso: 0, exactMinutes: 0 }
+};
 
 function processSlaOrders(filePath, regionName, isSuroeste = false) {
   if (!fs.existsSync(filePath)) return;
   const wb = XLSX.readFile(filePath);
   const ws = wb.Sheets[wb.SheetNames[0]];
   const raw = XLSX.utils.sheet_to_json(ws, { range: 5, defval: '' });
+  const regAcc = officialAcc[regionName];
 
   raw.forEach(r => {
     const ped = String(r['Pedido'] || r['PEDIDO'] || '').trim();
     if (!ped || ped.toLowerCase().includes('total')) return;
-
-    // Solo procesar pedidos VENCIDOS (Cumplio SLA TS = 0)
-    const cumplioSla = Number(r['Cumplio SLA TS']);
-    if (cumplioSla !== 0) return;
 
     const zona = String(r['Zona'] || '').trim();
     if (isSuroeste && !mySuroesteZones.has(zona)) {
       return;
     }
 
-    const tecAsig = String(r['Tecnico Asig'] || r['Tecnico Zona'] || '').trim();
-    const tecZona = String(r['Tecnico Zona'] || '').trim();
+    const cumplioSlaTs = parseSlaFlag(r['Cumplio SLA TS']);
+    const cumplioSlaTr = parseSlaFlag(r['Cumplio SLA TR']);
+    if (cumplioSlaTs === null && cumplioSlaTr === null) return;
+
+    const tsVal = cumplioSlaTs !== null ? cumplioSlaTs : 1;
+    const trVal = cumplioSlaTr !== null ? cumplioSlaTr : tsVal;
+
+    const rawTiempoExcedido = r['Tiempo SLA Exededido'] !== undefined && r['Tiempo SLA Exededido'] !== ''
+      ? r['Tiempo SLA Exededido']
+      : (r['Tiempo SLA Excedido'] || '00:00');
+    const parsedTiempo = parseExceededTime(rawTiempoExcedido);
+
+    // Acumular métricas oficiales de la planilla regional (Patagonia = 90,66% TS / 84,59% TR exacto al Excel)
+    regAcc.total++;
+    if (tsVal === 1) regAcc.tsCumplidos++; else regAcc.tsVencidos++;
+    if (trVal === 1) regAcc.trCumplidos++; else regAcc.trVencidos++;
+    if (parsedTiempo.isExceeded && (tsVal === 0 || trVal === 0)) {
+      regAcc.pedidosConExceso++;
+      regAcc.exactMinutes += parsedTiempo.exactMinutes;
+    }
+
+    // Para el detalle causal de pedidos vencidos: solo Cumplio SLA TS = 0 y estrictamente técnicos supervisados
+    if (tsVal !== 0) return;
+
+    const rawTecAsig = String(r['Tecnico Asig'] || '').trim();
+    const rawTecZona = String(r['Tecnico Zona'] || '').trim();
+    const matchedTech = !isUnassignedTech(rawTecAsig)
+      ? myTechMap.get(normTech(rawTecAsig))
+      : myTechMap.get(normTech(rawTecZona));
+
+    // Filtrado estricto: excluir técnicos ajenos a la supervisión
+    if (!matchedTech) return;
+
+    const tecAsig = matchedTech.nombre;
+    const tecZona = myTechMap.get(normTech(rawTecZona))?.nombre || matchedTech.nombre;
     const cliente = String(r['Cliente'] || '').trim();
     const luno = String(r['ATM ID'] || r['ATM'] || '').trim();
     const equipoModelo = String(r['Modelo'] || '').trim();
     const localidad = String(r['Localidad'] || '').trim();
     const provincia = String(r['Provincia'] || '').trim();
-    const zonaLocal = resolveZonaLocal(zona, tecAsig || tecZona);
+    const zonaLocal = matchedTech.zonaLocal || resolveZonaLocal(zona, tecAsig);
 
     // Fechas
     const fechaAlta = r['Fecha Alta'] || '';
     const fechaFin = r['Fecha Fin'] || '';
-
-    // Tiempo Excedido
-    const rawTiempoExcedido = r['Tiempo SLA Exededido'] || r['Tiempo SLA Excedido'] || '00:00';
-    const parsedTiempo = parseExceededTime(rawTiempoExcedido);
 
     // Motivo COT
     const motivoCot = String(r['Motivo Fuera Sla'] || r['Motivo Fuera SLA'] || 'Sin motivo informado').trim();
@@ -276,7 +398,7 @@ function processSlaOrders(filePath, regionName, isSuroeste = false) {
     }
 
     // ─── 8. VERIFICAR SI PERTENECE AL STOCK FIJO ───
-    const tecLookupKey = (tecAsig || tecZona).toLowerCase().trim();
+    const tecLookupKey = normTech(tecAsig);
     const sfKey = `${tecLookupKey}|${pnInstalado.toUpperCase()}`;
     const esStockFijo = pnInstalado ? stockFijoSet.has(sfKey) : false;
 
@@ -427,6 +549,8 @@ function processSlaOrders(filePath, regionName, isSuroeste = false) {
       tiempoSlaExcedidoStr: parsedTiempo.str,
       tiempoSlaExcedidoMinutos: parsedTiempo.minutes,
       horasExcedidas: parsedTiempo.hours,
+      cumplioSlaTs: tsVal,
+      cumplioSlaTr: trVal,
       stockFlow: stockFlowNum,
       motivoCot,
       motivoCotDetalle,
@@ -611,13 +735,31 @@ const inconsistenciasCotList = allAuditedItems
     detalleConsistencia: i.detalleConsistencia
   }));
 
+const patOfficial = buildOfficialSummary(officialAcc.PATAGONIA);
+const surOfficial = buildOfficialSummary(officialAcc.SUROESTE);
+const consOfficial = buildOfficialSummary({
+  total: officialAcc.PATAGONIA.total + officialAcc.SUROESTE.total,
+  tsCumplidos: officialAcc.PATAGONIA.tsCumplidos + officialAcc.SUROESTE.tsCumplidos,
+  tsVencidos: officialAcc.PATAGONIA.tsVencidos + officialAcc.SUROESTE.tsVencidos,
+  trCumplidos: officialAcc.PATAGONIA.trCumplidos + officialAcc.SUROESTE.trCumplidos,
+  trVencidos: officialAcc.PATAGONIA.trVencidos + officialAcc.SUROESTE.trVencidos,
+  pedidosConExceso: officialAcc.PATAGONIA.pedidosConExceso + officialAcc.SUROESTE.pedidosConExceso,
+  exactMinutes: officialAcc.PATAGONIA.exactMinutes + officialAcc.SUROESTE.exactMinutes
+});
+
 const resumenPayload = {
-  fechaCorte: '18/10/2026',
+  fechaCorte: new Date().toLocaleDateString('es-AR'),
   totalVencidos: allAuditedItems.length,
+  totalVencidosTr: consOfficial.trVencidos,
   totalHorasSlaPerdidas: Number(totalHorasPerdidas.toFixed(1)),
   promedioHorasPorVencido: Number((totalHorasPerdidas / totalItems).toFixed(1)),
   pedidosConRepuestoEnBuzon: conRepuestoBuzonCount,
   porcentajeConRepuesto: Number(((conRepuestoBuzonCount / totalItems) * 100).toFixed(1)),
+  slaOficial: {
+    patagonia: patOfficial,
+    suroeste: surOfficial,
+    consolidado: consOfficial
+  },
   
   porCategoria: {
     catA_stockCentral: catCounts.CAT_A_STOCK_CENTRAL,
@@ -660,10 +802,12 @@ fs.writeFileSync(finalOutputFile, JSON.stringify({
 }, null, 2), 'utf-8');
 
 console.log(`🎉 Datos exportados con éxito a: ${finalOutputFile}`);
-console.log('📊 Resumen Operativo:');
-console.log(`   - Total pedidos fuera de SLA: ${resumenPayload.totalVencidos}`);
-console.log(`   - Horas SLA perdidas acumuladas: ${resumenPayload.totalHorasSlaPerdidas} hs`);
+console.log('📊 Resumen Oficial SLA Planilla Patagonia:');
+console.log(`   - Patagonia TS: ${patOfficial.pctTs}% (${patOfficial.tsCumplidos}/${patOfficial.total} en tiempo | ${patOfficial.tsVencidos} fuera) | TR: ${patOfficial.pctTr}% (${patOfficial.trCumplidos}/${patOfficial.total} en tiempo | ${patOfficial.trVencidos} fuera)`);
+console.log(`   - Suroeste (BAR/CIP/NQN) TS: ${surOfficial.pctTs}% (${surOfficial.tsCumplidos}/${surOfficial.total}) | TR: ${surOfficial.pctTr}%`);
+console.log('📊 Resumen Causal (Exclusivo Técnicos Supervisados):');
+console.log(`   - Total pedidos fuera de SLA TS (técnicos a cargo): ${resumenPayload.totalVencidos} (${tecMap.size} técnicos supervisados)`);
+console.log(`   - Horas SLA perdidas acumuladas (técnicos a cargo): ${resumenPayload.totalHorasSlaPerdidas} hs (Planilla total: ${consOfficial.totalHorasExcedidas} hs)`);
 console.log(`   - Imputable a Logística Central (Cat A + B): ${resumenPayload.responsabilidad.logisticaCentralCount} pedidos (${resumenPayload.responsabilidad.logisticaCentralPct}%)`);
 console.log(`   - Desvío operativo en campo (Cat C): ${resumenPayload.responsabilidad.desvioTecnicoCount} pedidos (${resumenPayload.responsabilidad.desvioTecnicoPct}%)`);
 console.log(`   - Inconsistencias de carga del COT detectadas: ${resumenPayload.responsabilidad.cotInconsistenciasCount} pedidos (${resumenPayload.responsabilidad.cotInconsistenciasPct}%)`);
-console.log(`     * COT culpó al técnico falsamente: ${resumenPayload.responsabilidad.cotCulpoTecnicoInjustamente} casos`);

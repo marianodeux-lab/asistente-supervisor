@@ -38,6 +38,8 @@ import type {
   CotConsistencia 
 } from '../types';
 import causalidadesDatasetRaw from '../data/analisisSlaCausalidadesData.json';
+import { SlaTsTrSummaryCards } from '../features/sla/SlaTsTrSummaryCards';
+import { filterCausalidadesToSupervised } from '../features/sla/slaRowHelpers';
 
 const causalidadesDataset = causalidadesDatasetRaw as {
   metadata: { generadoEl: string; fuente: string };
@@ -46,7 +48,11 @@ const causalidadesDataset = causalidadesDatasetRaw as {
 };
 
 export const SlaCausalidadesView: React.FC = () => {
-  const { resumen, items } = causalidadesDataset;
+  const { resumen } = causalidadesDataset;
+  const items = useMemo(
+    () => filterCausalidadesToSupervised(causalidadesDataset.items),
+    []
+  );
 
   // Selected item for deep modal audit
   const [selectedAuditItem, setSelectedAuditItem] = useState<SlaCausalidadAuditItem | null>(null);
@@ -277,7 +283,7 @@ export const SlaCausalidadesView: React.FC = () => {
               Análisis Causal de Pedidos Fuera de SLA
             </h1>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Determinación de causa raíz mediante cruce de evidencia objetiva (<span className="text-teal-700 font-semibold">Reporte SLA</span> $\times$ <span className="text-sky-700 font-semibold">Buzón de Movimientos</span> $\times$ <span className="text-purple-700 font-semibold">Stock Fijo</span> $\times$ <span className="text-emerald-700 font-semibold">Solicitudes Pendientes</span>). Validación y refutación de motivos declarados por el COT.
+              Determinación de causa raíz mediante cruce de evidencia objetiva (<span className="text-teal-700 font-semibold">Reporte SLA</span> × <span className="text-sky-700 font-semibold">Buzón de Movimientos</span> × <span className="text-purple-700 font-semibold">Stock Fijo</span> × <span className="text-emerald-700 font-semibold">Solicitudes Pendientes</span>). Validación y refutación de motivos declarados por el COT exclusivamente para técnicos a cargo.
             </p>
           </div>
 
@@ -330,8 +336,20 @@ export const SlaCausalidadesView: React.FC = () => {
           </div>
         </div>
 
-        {/* ─── 2. EXECUTIVE KPI STAT CARDS ─── */}
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 pt-6 border-t border-slate-200 mt-6">
+        {/* ─── 1B. RESUMEN OFICIAL TS (SOLUCIÓN) + TR (RESPUESTA) + TIEMPO EXCEDIDO ─── */}
+        <div className="pt-5 mt-5 border-t border-slate-200">
+          <SlaTsTrSummaryCards
+            etlBundle={{
+              patagonia: resumen.slaOficial?.patagonia,
+              suroeste: resumen.slaOficial?.suroeste,
+              consolidado: resumen.slaOficial?.consolidado,
+              fechaCorte: resumen.fechaCorte,
+            }}
+          />
+        </div>
+
+        {/* ─── 2. EXECUTIVE KPI STAT CARDS (TÉCNICOS A CARGO) ─── */}
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 pt-4 mt-4 border-t border-slate-200">
           
           {/* Total Vencidos */}
           <div className="bg-slate-200/80 border border-slate-300 rounded-2xl p-3.5 space-y-1">
@@ -906,10 +924,20 @@ export const SlaCausalidadesView: React.FC = () => {
 
                       {/* Tiempo Excedido */}
                       <td className="py-2.5 px-3 text-center whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1 font-mono font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
-                          <Clock className="w-3 h-3 text-rose-500" />
-                          +{item.tiempoSlaExcedidoStr}
-                        </span>
+                        <div className="inline-flex items-center gap-1.5">
+                          <span className="inline-flex items-center gap-1 font-mono font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200 tabular-nums">
+                            <Clock className="w-3 h-3 text-rose-500" />
+                            +{item.tiempoSlaExcedidoStr}
+                          </span>
+                          {item.cumplioSlaTr === 0 && (
+                            <span
+                              className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200"
+                              title="Incumplió también Tiempo de Respuesta (Cumplio SLA TR = 0)"
+                            >
+                              TR:0
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       {/* Motivo COT */}

@@ -1,31 +1,54 @@
 import * as XLSX from 'xlsx';
 import { 
   StockDeudaItem, 
+  StockFijoItem,
   StockTecnicoItem, 
   RetornoSemanalItem, 
   TecnicoStockAuditoria, 
-  StockAuditoriaState 
+  StockAuditoriaState,
+  ZonaTecnicoRef
 } from '../types';
 import zonasReferencia from '../data/zonasTecnicosReferencia.json';
 import stockFijoData from '../data/stockFijoData.json';
+import { normalizeTechName } from '../core/supervisedTechnicians';
 import { formatExcelDate } from '../utils/formatters';
 
-// Technicians reference map (Strictly Patagonia & Suroeste)
-const tecToZonaMap = new Map<string, typeof zonasReferencia[0]>();
+// Technicians reference map (Strictly Patagonia & Suroeste supervised roster)
+let activeZonasList: ZonaTecnicoRef[] = zonasReferencia as unknown as ZonaTecnicoRef[];
 const misTecsSet = new Set<string>();
 
-zonasReferencia.forEach(z => {
-  const norm = z.nombre.toLowerCase().trim();
-  tecToZonaMap.set(norm, z);
-  misTecsSet.add(norm);
-});
+function rebuildSupervisedRoster(list: ZonaTecnicoRef[]): void {
+  misTecsSet.clear();
+  list.forEach((z) => {
+    const norm = normalizeTechName(z.nombre || z.tecnico);
+    if (norm) misTecsSet.add(norm);
+  });
+}
+rebuildSupervisedRoster(activeZonasList);
 
-// Map Stock Fijo Quotas: tecNorm|PN -> cantMinima
+// Map Stock Fijo Quotas: tecNorm|PN -> cantMinima (Columns A-D only)
 const sfQuotaMap = new Map<string, number>();
-stockFijoData.forEach(item => {
-  const k = `${item.tecnico.toLowerCase().trim()}|${item.pn.toUpperCase().trim()}`;
-  sfQuotaMap.set(k, item.cantMinima);
-});
+function rebuildStockFijoQuotaMap(items: Array<{ tecnico: string; pn: string; cantMinima: number }>): void {
+  sfQuotaMap.clear();
+  items.forEach((item) => {
+    const tecNorm = normalizeTechName(item.tecnico);
+    const pnNorm = String(item.pn || '').toUpperCase().trim();
+    if (tecNorm && pnNorm && misTecsSet.has(tecNorm)) {
+      sfQuotaMap.set(`${tecNorm}|${pnNorm}`, Number(item.cantMinima) || 0);
+    }
+  });
+}
+rebuildStockFijoQuotaMap(stockFijoData);
+
+export function syncStockProcessorQuotas(items: StockFijoItem[]): void {
+  rebuildStockFijoQuotaMap(items);
+}
+
+export function syncStockProcessorZonas(zonas: ZonaTecnicoRef[]): void {
+  if (!Array.isArray(zonas) || zonas.length === 0) return;
+  activeZonasList = zonas;
+  rebuildSupervisedRoster(zonas);
+}
 
 function parseFileRows(file: File): Promise<any[]> {
   return new Promise((resolve, reject) => {
@@ -84,11 +107,13 @@ export async function processStockFiles(
 export function buildStockAuditoriaState(rawDeuda: any[], rawTecnico: any[], _rawConsumibles: any[] = []): StockAuditoriaState {
   const tecSummary = new Map<string, TecnicoStockAuditoria>();
 
-  // Initialize ALL assigned technicians from zonasTecnicosReferencia so none is missed
-  zonasReferencia.forEach(z => {
-    const norm = z.nombre.toLowerCase().trim();
+  // Initialize ALL assigned technicians from active supervised roster so none is missed
+  activeZonasList.forEach(z => {
+    const displayName = z.nombre || z.tecnico || '';
+    const norm = normalizeTechName(displayName);
+    if (!norm) return;
     tecSummary.set(norm, {
-      nombre: z.nombre,
+      nombre: displayName,
       norm,
       esMiTecnico: true,
       zonaTecnica: z.zonaTecnica,
@@ -113,7 +138,7 @@ export function buildStockAuditoriaState(rawDeuda: any[], rawTecnico: any[], _ra
   rawDeuda.forEach(r => {
     const tec = String(r['Base Stock'] || r['Tecnico Ret'] || '').trim();
     if (!tec) return;
-    const norm = tec.toLowerCase().trim();
+    const norm = normalizeTechName(tec);
 
     // FILTRADO ESTRICTO: Descartar técnicos foráneos
     if (!misTecsSet.has(norm)) return;
@@ -157,7 +182,7 @@ export function buildStockAuditoriaState(rawDeuda: any[], rawTecnico: any[], _ra
   rawTecnico.forEach(r => {
     const tec = String(r['Base Stock'] || '').trim();
     if (!tec) return;
-    const norm = tec.toLowerCase().trim();
+    const norm = normalizeTechName(tec);
 
     // FILTRADO ESTRICTO: Descartar técnicos foráneos
     if (!misTecsSet.has(norm)) return;

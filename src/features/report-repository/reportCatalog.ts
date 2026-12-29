@@ -92,7 +92,7 @@ export const OFFICIAL_REPORT_SLOTS: ReportSlotDefinition[] = [
   // 2. STOCK Y REPUESTOS (5)
   mkSlot('stock_deuda', 'Stock Deuda.xls', 'STOCK_REPUESTOS', 'Reportes/Repuestos/Stock Deuda.xls', 'LIVE_PANEL', [/base\s*stock|tecnico/i, /parte|pn|pieza|pedido/i], 'Deuda de recambios en mano y devoluciones en tránsito con OR.'),
   mkSlot('stock_tecnico', 'Stock Tecnico.xls', 'STOCK_REPUESTOS', 'Reportes/Repuestos/Stock Tecnico.xls', 'LIVE_PANEL', [/base\s*stock|tecnico/i], 'Inventario actual asignado al móvil de cada técnico supervisado.'),
-  mkSlot('stock_fijo_asignado', 'Stock Fijo Asignado.xls', 'STOCK_REPUESTOS', 'Reportes/Repuestos/Stock Fijo Asignado.xls', 'LIVE_PANEL', [/^pn$/i, /basestock/i, /cantminima/i], 'Dotación mínima por técnico (procesa exclusivamente columnas A a D).'),
+  mkSlot('stock_fijo_asignado', 'Stock Fijo Asignado.xls', 'STOCK_REPUESTOS', 'Reportes/Repuestos/Stock Fijo Asignado.xls', 'LIVE_PANEL', [/^pn$/i, /base\s*stock/i, /cant\s*minima/i], 'Dotación asignada por técnico supervisado (lee sólo columnas A a D; desestima E+).'),
   mkSlot('informe_stock_semanal', 'Informe Stock Fijo - Consumibles - Herramientas y S. regional.xlsx', 'STOCK_REPUESTOS', 'Reportes/Repuestos/Informe Stock Fijo - Consumibles - Herramientas y S. regional.xlsx', 'AUDIT_AND_ETL', [/pn|solicitud|parte|stock/i], 'Solicitudes pendientes de reposición, consumibles y Stock Regional Mar del Plata.'),
   mkSlot('buzon_movimientos', 'Reporte Buzon Movimientos.xlsx', 'STOCK_REPUESTOS', 'Reportes/Reporte Buzon Movimientos.xlsx', 'AUDIT_AND_ETL', [/pedido|movimiento|parte|pn|remito/i], 'Trazabilidad de despachos, remitos y repuestos asociados por pedido.'),
 
@@ -104,8 +104,8 @@ export const OFFICIAL_REPORT_SLOTS: ReportSlotDefinition[] = [
   mkSlot('mp_cerrados_suroeste', 'MP Cerrados Suroeste.xls', 'PREVENTIVOS_MP', 'Reportes/MP Cerrados Suroeste.xls', 'AUDIT_AND_ETL', [/pedido/i, /luno|atm|equipo/i], 'Historial de MP ejecutados en Suroeste (IN BAR, IN CIP, IN NQN).'),
 
   // 4. HISTÓRICOS SLA Y SUSPENDIDOS (4)
-  mkSlot('sla_patagonia', 'Reporte Sla Patagonia.xls', 'HISTORICOS_SLA_SUSP', 'Reportes/Reporte Sla Patagonia.xls', 'AUDIT_AND_ETL', [/pedido|orden|luno|atm|sla/i], 'Cumplimiento SLA y causalidades Patagonia (cierres CEF, CEFIC, COMPL).'),
-  mkSlot('sla_suroeste', 'Reporte Sla Suroeste.xls', 'HISTORICOS_SLA_SUSP', 'Reportes/Reporte Sla Suroeste.xls', 'AUDIT_AND_ETL', [/pedido|orden|luno|atm|sla/i], 'Cumplimiento SLA Suroeste acotado a IN BAR, IN CIP e IN NQN.'),
+  mkSlot('sla_patagonia', 'Reporte Sla Patagonia.xls', 'HISTORICOS_SLA_SUSP', 'Reportes/Reporte Sla Patagonia.xls', 'AUDIT_AND_ETL', [/pedido|orden/i, /cumplio\s*sla\s*ts/i, /cumplio\s*sla\s*tr/i], 'SLA TS (Tiempo de Solución), SLA TR (Tiempo de Respuesta) y Tiempo SLA Excedido Patagonia.'),
+  mkSlot('sla_suroeste', 'Reporte Sla Suroeste.xls', 'HISTORICOS_SLA_SUSP', 'Reportes/Reporte Sla Suroeste.xls', 'AUDIT_AND_ETL', [/pedido|orden/i, /cumplio\s*sla\s*ts/i, /cumplio\s*sla\s*tr/i], 'SLA TS, SLA TR y Tiempo SLA Excedido Suroeste (acotado a IN BAR, IN CIP e IN NQN).'),
   mkSlot('suspendidos_patagonia', 'Reporte Suspendidos Patagonia.xls', 'HISTORICOS_SLA_SUSP', 'Reportes/Reporte Suspendidos Patagonia.xls', 'AUDIT_AND_ETL', [/pedido|luno|atm|cierre|estado/i], 'Atenciones, reincidencias 30d y exclusión de TELCA*/MONITOREO/DERIV.'),
   mkSlot('suspendidos_suroeste', 'Reporte Suspendidos Suroeste.xls', 'HISTORICOS_SLA_SUSP', 'Reportes/Reporte Suspendidos Suroeste.xls', 'AUDIT_AND_ETL', [/pedido|luno|atm|cierre|estado/i], 'Atenciones y reincidencias presenciales Suroeste (IN BAR, IN CIP, IN NQN).'),
 

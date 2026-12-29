@@ -37,7 +37,14 @@ import {
   Bar,
   Cell
 } from 'recharts';
-import { AnalisisRow, StockFijoItem, ZonaTecnicoRef } from '../types';
+import { AnalisisMetadata, AnalisisRow, StockFijoItem, ZonaTecnicoRef } from '../types';
+import { isSupervisedTechnician } from '../core/supervisedTechnicians';
+import { SlaTsTrSummaryCards } from '../features/sla/SlaTsTrSummaryCards';
+import { formatSlaPct } from '../features/sla/slaMetricsEngine';
+import {
+  computeSummaryFromAnalisisRows,
+  filterAnalisisRowsToSupervised,
+} from '../features/sla/slaRowHelpers';
 import { getTechnicianAvatar, getInitials } from '../utils/avatarUtils';
 
 // Static / Metadata mappings
@@ -118,6 +125,8 @@ export const DashboardOperativoView: React.FC = () => {
 
   // Loaded Datasets
   const [rawData, setRawData] = useState<AnalisisRow[]>([]);
+  const [slaRawData, setSlaRawData] = useState<AnalisisRow[]>([]);
+  const [slaMetadata, setSlaMetadata] = useState<AnalisisMetadata | null>(null);
   const [baseInstalada, setBaseInstalada] = useState<BaseInstaladaItem[]>([]);
   const [stockFijo, setStockFijo] = useState<StockFijoItem[]>([]);
   const [zonasTecnicos, setZonasTecnicos] = useState<ZonaTecnicoRef[]>([]);
@@ -152,16 +161,28 @@ export const DashboardOperativoView: React.FC = () => {
     const loadAll = async () => {
       setIsLoading(true);
       try {
-        const [suspMod, baseMod, sfMod, ztMod] = await Promise.all([
+        const [suspMod, slaMod, metaMod, baseMod, sfMod, ztMod] = await Promise.all([
           import('../data/analisisSuspendidosData.json'),
+          import('../data/analisisSlaData.json'),
+          import('../data/analisisMetadata.json'),
           import('../data/baseInstaladaClientesData.json'),
           import('../data/stockFijoData.json'),
           import('../data/zonasTecnicosReferencia.json')
         ]);
         if (isMounted) {
-          setRawData(suspMod.default as unknown as AnalisisRow[]);
+          setRawData(
+            filterAnalisisRowsToSupervised(suspMod.default as unknown as AnalisisRow[], 'FIELD_OR_SLA')
+          );
+          setSlaRawData(
+            filterAnalisisRowsToSupervised(slaMod.default as unknown as AnalisisRow[], 'FIELD_OR_SLA')
+          );
+          setSlaMetadata(metaMod.default as unknown as AnalisisMetadata);
           setBaseInstalada(baseMod.default as unknown as BaseInstaladaItem[]);
-          setStockFijo(sfMod.default as unknown as StockFijoItem[]);
+          setStockFijo(
+            (sfMod.default as unknown as StockFijoItem[]).filter((s) =>
+              isSupervisedTechnician(s.tecnico)
+            )
+          );
           setZonasTecnicos(ztMod.default as unknown as ZonaTecnicoRef[]);
         }
       } catch (e) {
@@ -214,8 +235,8 @@ export const DashboardOperativoView: React.FC = () => {
       if (mpcr) mpcrs.add(mpcr);
 
       const zona = (r['ZONA LOCAL'] || r['Zona Local'] || '').trim();
-      const tec = (r['TECNICO ZONA'] || r['Tecnico Zona'] || '').trim();
-      if (tec && tec !== 'Sin Asignar') {
+      const tec = (r['TECNICO ASISTIO'] || r['TECNICO ZONA'] || r['Tecnico Zona'] || '').trim();
+      if (tec && tec !== 'Sin Asignar' && isSupervisedTechnician(tec)) {
         if (selectedZonaLocal === 'ALL' || zona.toLowerCase() === selectedZonaLocal.toLowerCase()) {
           tecnicos.add(tec);
         }
@@ -373,57 +394,96 @@ export const DashboardOperativoView: React.FC = () => {
   }, [baseInstalada, selectedNegocio, selectedZonaLocal, selectedTecnico, selectedFabricante, selectedMpcr, techToZonaMap]);
 
   // -------------------------------------------------------------
-  // Monthly SLA Evolution Curve (12 Months, Filtered ONLY by General Filters)
+  // Filtered SLA Dataset (Official Reporte SLA for TS, TR & Monthly Curve)
+  // -------------------------------------------------------------
+  const generalFilteredSlaData = useMemo(() => {
+    return slaRawData.filter(r => {
+      if (selectedYear !== 'ALL' && extractRowYear(r) !== selectedYear) return false;
+      if (selectedNegocio !== 'ALL') {
+        const val = (r.NEGOCIO || r.Negocio || '').trim().toLowerCase();
+        if (val !== selectedNegocio.toLowerCase()) return false;
+      }
+      if (selectedZonaLocal !== 'ALL') {
+        const val = (r['ZONA LOCAL'] || r['Zona Local'] || '').trim().toLowerCase();
+        if (val !== selectedZonaLocal.toLowerCase()) return false;
+      }
+      if (selectedTecnico !== 'ALL') {
+        const ta = (r['TECNICO ASISTIO'] || '').trim().toLowerCase();
+        const tz = (r['TECNICO ZONA'] || r['Tecnico Zona'] || '').trim().toLowerCase();
+        if (ta !== selectedTecnico.toLowerCase() && tz !== selectedTecnico.toLowerCase()) return false;
+      }
+      if (selectedMpcr !== 'ALL') {
+        const val = (r.MPCR || r.MODELO || '').trim().toLowerCase();
+        if (!val.includes(selectedMpcr.toLowerCase())) return false;
+      }
+      return true;
+    });
+  }, [slaRawData, selectedYear, selectedNegocio, selectedZonaLocal, selectedTecnico, selectedMpcr]);
+
+  const temporalFilteredSlaData = useMemo(() => {
+    return generalFilteredSlaData.filter(r => {
+      if (selectedMes !== 'ALL' && Number(r.Mes) !== Number(selectedMes)) return false;
+      if (selectedSemana !== 'ALL' && Number(r.Semana) !== Number(selectedSemana)) return false;
+      return true;
+    });
+  }, [generalFilteredSlaData, selectedMes, selectedSemana]);
+
+  const hasAnyDashboardFilter =
+    selectedYear !== 'ALL' ||
+    selectedNegocio !== 'ALL' ||
+    selectedZonaLocal !== 'ALL' ||
+    selectedTecnico !== 'ALL' ||
+    selectedFabricante !== 'ALL' ||
+    selectedMpcr !== 'ALL' ||
+    selectedMes !== 'ALL' ||
+    selectedSemana !== 'ALL';
+
+  // -------------------------------------------------------------
+  // Monthly SLA Evolution Curve (12 Months from Official Reporte SLA: TS & TR)
   // -------------------------------------------------------------
   const monthlySlaChartData = useMemo(() => {
-    const monthsMap = new Map<number, { total: number; cumplio: number }>();
+    const monthsMap = new Map<number, AnalisisRow[]>();
     for (let m = 1; m <= 12; m++) {
-      monthsMap.set(m, { total: 0, cumplio: 0 });
+      monthsMap.set(m, []);
     }
 
-    generalFilteredData.forEach(r => {
+    const sourceRows = generalFilteredSlaData.length > 0 ? generalFilteredSlaData : generalFilteredData;
+    sourceRows.forEach(r => {
       const mesNum = Number(r.Mes);
       if (mesNum >= 1 && mesNum <= 12) {
-        const item = monthsMap.get(mesNum)!;
-        item.total++;
-        const cumplio = Number(r['CUMPLIO SLA']) === 1 || Number(r['Cumplio SLA TS']) === 1;
-        if (cumplio) item.cumplio++;
+        monthsMap.get(mesNum)!.push(r);
       }
     });
 
     return Array.from(monthsMap.entries())
-      .filter(([_, data]) => data.total > 0) // Only show months with activity
-      .map(([mesNum, data]) => {
-        const pct = data.total > 0 ? (data.cumplio / data.total) * 100 : 0;
+      .filter(([_, list]) => list.length > 0)
+      .map(([mesNum, list]) => {
+        const sum = computeSummaryFromAnalisisRows(list);
         return {
           mesNum,
           mesNombre: MESES_NOMBRES[mesNum] || `Mes ${mesNum}`,
-          totalPedidos: data.total,
-          pedidosCumplio: data.cumplio,
-          pedidosFuera: data.total - data.cumplio,
-          pctSla: parseFloat(pct.toFixed(1)),
+          totalPedidos: sum.total,
+          pedidosCumplio: sum.tsCumplidos,
+          pedidosFuera: sum.tsVencidos,
+          pctSla: sum.pctTs,
+          pctSlaTr: sum.pctTr,
           metaSla: 95.0,
           isSelected: selectedMes !== 'ALL' && Number(selectedMes) === mesNum
         };
       });
-  }, [generalFilteredData, selectedMes]);
+  }, [generalFilteredSlaData, generalFilteredData, selectedMes]);
 
   // -------------------------------------------------------------
-  // KPI Metrics (Calculated from temporalFilteredData)
+  // KPI Metrics (Operational visits + Official SLA TS & TR)
   // -------------------------------------------------------------
   const kpis = useMemo(() => {
     const totalPedidos = temporalFilteredData.length;
-    let pedidosCumplioSla = 0;
     let pedidosConRepuesto = 0;
     let totalUnidadesRepuestos = 0;
     let preventivosCount = 0;
     let correctivosCount = 0;
 
     temporalFilteredData.forEach(r => {
-      // SLA
-      const cumplio = Number(r['CUMPLIO SLA']) === 1 || Number(r['Cumplio SLA TS']) === 1;
-      if (cumplio) pedidosCumplioSla++;
-
       // Repuesto
       const usaRep = (String(r['Utiliza Repuesto'] || '')).toLowerCase() === 'sí' || (String(r['Utiliza Repuesto'] || '')).toLowerCase() === 'si';
       const pnInstala = String(r['PN INSTALA'] || '').trim();
@@ -441,7 +501,15 @@ export const DashboardOperativoView: React.FC = () => {
       }
     });
 
-    const pctSla = totalPedidos > 0 ? (pedidosCumplioSla / totalPedidos) * 100 : 0;
+    const filteredSlaSummary = computeSummaryFromAnalisisRows(
+      temporalFilteredSlaData.length > 0 ? temporalFilteredSlaData : temporalFilteredData
+    );
+    const officialPatagonia = slaMetadata?.slaOficial?.patagonia;
+    const activeSlaSummary =
+      !hasAnyDashboardFilter && officialPatagonia && officialPatagonia.total > 0
+        ? officialPatagonia
+        : filteredSlaSummary;
+
     const pctConRepuesto = totalPedidos > 0 ? (pedidosConRepuesto / totalPedidos) * 100 : 0;
 
     // Call Rate vs Base Instalada
@@ -451,8 +519,12 @@ export const DashboardOperativoView: React.FC = () => {
 
     return {
       totalPedidos,
-      pedidosCumplioSla,
-      pctSla: parseFloat(pctSla.toFixed(1)),
+      pedidosCumplioSla: activeSlaSummary.tsCumplidos,
+      totalEvaluadosSla: activeSlaSummary.total,
+      pctSla: activeSlaSummary.pctTs,
+      pctSlaTr: activeSlaSummary.pctTr,
+      horasSlaExcedidas: activeSlaSummary.totalHorasExcedidas,
+      filteredSlaSummary,
       pedidosConRepuesto,
       pctConRepuesto: parseFloat(pctConRepuesto.toFixed(1)),
       totalUnidadesRepuestos,
@@ -462,7 +534,7 @@ export const DashboardOperativoView: React.FC = () => {
       preventivosCount,
       correctivosCount
     };
-  }, [temporalFilteredData, baseInstaladaFiltered]);
+  }, [temporalFilteredData, temporalFilteredSlaData, baseInstaladaFiltered, slaMetadata, hasAnyDashboardFilter]);
 
   // -------------------------------------------------------------
   // ATM Timeline Pre-computation for 60-Day MP Effectiveness
@@ -615,7 +687,7 @@ export const DashboardOperativoView: React.FC = () => {
 
     generalFilteredData.forEach(r => {
       const tec = String(r['TECNICO ASISTIO'] || r['TECNICO ZONA'] || 'Sin Asignar').trim();
-      if (!tec || tec === 'Sin Asignar') return;
+      if (!tec || tec === 'Sin Asignar' || !isSupervisedTechnician(tec)) return;
 
       if (!techMap.has(tec)) {
         techMap.set(tec, {
@@ -1051,6 +1123,16 @@ export const DashboardOperativoView: React.FC = () => {
       {/* ==================================================================== */}
       {activeSubTab === 'OPERACIONES_SLA' && (
         <div className="space-y-6">
+          <SlaTsTrSummaryCards
+            etlBundle={{
+              patagonia: slaMetadata?.slaOficial?.patagonia,
+              suroeste: slaMetadata?.slaOficial?.suroeste,
+              consolidado: slaMetadata?.slaOficial?.consolidado,
+              fechaCorte: slaMetadata?.fechaActualizacionSla,
+            }}
+            filteredSummary={hasAnyDashboardFilter ? kpis.filteredSlaSummary : null}
+            filteredLabel={`${kpis.filteredSlaSummary.total.toLocaleString('es-AR')} pedidos SLA filtrados`}
+          />
           
           {/* KPI Cards (Afectadas por Filtros Generales + Temporales) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1119,25 +1201,27 @@ export const DashboardOperativoView: React.FC = () => {
               </div>
             </div>
 
-            {/* KPI 4: Cumplimiento SLA del Período */}
+            {/* KPI 4: Cumplimiento SLA TS y TR */}
             <div className="relative overflow-hidden bg-[#f1f5f9] p-5 rounded-2xl border border-slate-300 shadow-xs hover:border-emerald-300 transition-all duration-300">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">SLA Período Activo</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                  {hasAnyDashboardFilter ? 'SLA TS / TR Filtrado' : 'SLA TS / TR Patagonia'}
+                </span>
                 <div className={`p-2 rounded-xl border ${
                   kpis.pctSla >= 90 ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-700'
                 }`}>
                   <ShieldCheck className="w-4 h-4" />
                 </div>
               </div>
-              <div className="mt-3 flex items-baseline gap-2">
+              <div className="mt-3 flex items-baseline gap-2 tabular-nums">
                 <p className={`text-3xl font-bold font-mono ${kpis.pctSla >= 90 ? 'text-emerald-700' : 'text-amber-700'}`}>
-                  {kpis.pctSla}%
+                  {formatSlaPct(kpis.pctSla)}
                 </p>
-                <span className="text-xs font-semibold text-slate-500">cumplimiento</span>
+                <span className="text-xs font-semibold text-slate-600">TS (Solución)</span>
               </div>
-              <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                <span>En SLA: <strong className="text-slate-700">{kpis.pedidosCumplioSla.toLocaleString()}</strong></span>
-                <span>Meta: <strong className="text-amber-700 font-bold">95.0%</strong></span>
+              <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600 tabular-nums">
+                <span>TR (Respuesta): <strong className="text-slate-800">{formatSlaPct(kpis.pctSlaTr)}</strong></span>
+                <span>Excedido: <strong className="text-rose-700 font-bold">{kpis.horasSlaExcedidas.toLocaleString('es-AR')} hs</strong></span>
               </div>
             </div>
 
@@ -1163,10 +1247,14 @@ export const DashboardOperativoView: React.FC = () => {
               </div>
 
               {/* Legend & Target */}
-              <div className="flex items-center gap-4 text-xs">
+              <div className="flex items-center gap-4 text-xs flex-wrap">
                 <div className="flex items-center gap-2">
                   <div className="w-3 h-3 rounded-full bg-teal-600 shadow-xs" />
-                  <span className="text-teal-800 font-semibold">% SLA Real</span>
+                  <span className="text-teal-800 font-semibold">% SLA TS (Solución)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-slate-500 shadow-xs" />
+                  <span className="text-slate-700 font-semibold">% SLA TR (Respuesta)</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="w-4 h-0.5 border-t-2 border-dashed border-amber-500" />
@@ -1209,9 +1297,15 @@ export const DashboardOperativoView: React.FC = () => {
                             </div>
                             <div className="space-y-1 text-xs">
                               <div className="flex justify-between text-slate-700">
-                                <span>Cumplimiento SLA:</span>
-                                <strong className={`font-mono text-sm ${d.pctSla >= 90 ? 'text-emerald-700' : 'text-amber-700'}`}>
-                                  {d.pctSla}%
+                                <span>SLA TS (Solución):</span>
+                                <strong className={`font-mono text-sm tabular-nums ${d.pctSla >= 90 ? 'text-emerald-700' : 'text-amber-700'}`}>
+                                  {formatSlaPct(d.pctSla)}
+                                </strong>
+                              </div>
+                              <div className="flex justify-between text-slate-600 text-[11px]">
+                                <span>SLA TR (Respuesta):</span>
+                                <strong className="font-mono text-slate-800 tabular-nums">
+                                  {formatSlaPct(d.pctSlaTr)}
                                 </strong>
                               </div>
                               <div className="flex justify-between text-slate-500 text-[11px]">
@@ -1263,6 +1357,15 @@ export const DashboardOperativoView: React.FC = () => {
                     }}
                     activeDot={{ r: 7, fill: '#0f766e', stroke: '#ffffff', strokeWidth: 2 }} 
                   />
+                  <Line
+                    type="monotone"
+                    dataKey="pctSlaTr"
+                    stroke="#64748b"
+                    strokeWidth={2}
+                    strokeDasharray="5 4"
+                    dot={{ r: 3, fill: '#64748b', stroke: '#ffffff', strokeWidth: 1.5 }}
+                    activeDot={{ r: 5, fill: '#475569', stroke: '#ffffff', strokeWidth: 2 }}
+                  />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -1290,15 +1393,28 @@ export const DashboardOperativoView: React.FC = () => {
                     ))}
                   </tr>
                   <tr>
-                    <td className="py-2 px-2 text-left font-sans text-slate-600 font-medium">% SLA Cumplido</td>
+                    <td className="py-2 px-2 text-left font-sans text-slate-600 font-medium">% SLA TS (Solución)</td>
                     {monthlySlaChartData.map(d => (
                       <td 
                         key={d.mesNum} 
-                        className={`py-2 px-2 font-bold ${
+                        className={`py-2 px-2 font-bold tabular-nums ${
                           d.pctSla >= 90 ? 'text-emerald-700' : 'text-amber-700'
                         } ${d.isSelected ? 'bg-teal-50 underline' : ''}`}
                       >
-                        {d.pctSla}%
+                        {formatSlaPct(d.pctSla)}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="py-2 px-2 text-left font-sans text-slate-600 font-medium">% SLA TR (Respuesta)</td>
+                    {monthlySlaChartData.map(d => (
+                      <td 
+                        key={d.mesNum} 
+                        className={`py-2 px-2 font-semibold text-slate-700 tabular-nums ${
+                          d.isSelected ? 'bg-teal-50' : ''
+                        }`}
+                      >
+                        {formatSlaPct(d.pctSlaTr)}
                       </td>
                     ))}
                   </tr>

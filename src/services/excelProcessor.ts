@@ -1,39 +1,16 @@
 import * as XLSX from 'xlsx';
-import { Ticket, EquipoCronico, MpPendienteDetalle, MovimientoStockItem, VisitaHistoricaLuno } from '../types';
-import zonasReferencia from '../data/zonasTecnicosReferencia.json';
+import { Ticket, EquipoCronico, MpPendienteDetalle, MovimientoStockItem } from '../types';
 import preventivosData from '../data/preventivosData.json';
 import buzonMovimientosData from '../data/buzonMovimientosData.json';
 import reincidenciasData from '../data/reincidenciasData.json';
 import mpCerradosMap from '../data/mpCerradosMap.json';
 import ultimasAtencionesMap from '../data/ultimasAtencionesMap.json';
+import {
+  findSupervisedTechnician,
+  isSupervisedTechnician,
+  isUnassignedTechLabel,
+} from '../core/supervisedTechnicians';
 import { formatTimeClean, ZONA_TECNICA_TO_LOCAL, extractRelevamientoClient } from '../utils/formatters';
-
-// 1. Map Technicians to Reference Zones & Regions
-const masterTecMap = new Map<string, typeof zonasReferencia[0]>();
-const misTecnicosNombres = new Set<string>();
-
-zonasReferencia.forEach(z => {
-  const normName = z.nombre.toLowerCase().trim();
-  masterTecMap.set(normName, z);
-  misTecnicosNombres.add(normName);
-});
-
-// Centro-Oeste technicians under Mariano Deus supervision
-const marianoCoTechs = new Set([
-  'xavier, hernan',
-  'bastias, carlos ignacio',
-  'ochoa, diego armando',
-  'fiorio, andres ezequiel',
-  'lorca biassi, enzo martin',
-  'olivencia, emmanuel matias',
-  'deus, mariano',
-  'gonzalez, elio fabian',
-  'lazzaro, leonardo',
-  'gonzalez, leonardo',
-  'torres, florencia',
-  'ibañez, pablo fernando',
-  'meneses, cristian'
-]);
 
 // 2. Map Stock Movements from Buzón de Movimientos by Clean Pedido
 const buzonMap = new Map<string, MovimientoStockItem[]>();
@@ -237,7 +214,8 @@ export function parseExcelFile(file: File): Promise<ProcessedExcelResult> {
               let zonaTecnica = rawZona;
               let zonaLocal = ZONA_TECNICA_TO_LOCAL[rawZona] || '';
 
-              const tecMaster = masterTecMap.get(tecAsignado.toLowerCase()) || masterTecMap.get(tecZona.toLowerCase());
+              const tecMaster =
+                findSupervisedTechnician(tecAsignado) || findSupervisedTechnician(tecZona);
               if (tecMaster) {
                 finalRegion = tecMaster.region;
                 zonaTecnica = tecMaster.zonaTecnica || rawZona;
@@ -259,19 +237,36 @@ export function parseExcelFile(file: File): Promise<ProcessedExcelResult> {
                 continue;
               }
 
-              // Filter Asignados: Only keep Mis Técnicos in Patagonia with M === 'S' (informados al móvil: 31 pedidos exactos)
+              // STRICT SUPERVISED TECHNICIAN FILTER:
+              // Si hay un técnico asignado explícito y NO pertenece a la nómina a cargo, se descarta.
+              const hasAssignedTech = !isUnassignedTechLabel(tecAsignado);
+              if (hasAssignedTech && !isSupervisedTechnician(tecAsignado)) {
+                continue;
+              }
+              if (!hasAssignedTech && !isUnassignedTechLabel(tecZona) && !isSupervisedTechnician(tecZona)) {
+                continue;
+              }
+
+              // Filter Asignados: Only keep Mis Técnicos Supervisados con M === 'S'
               if (isAsignadosFile) {
                 const isM_S = mVal === 'S';
-                const isMyPatTec = rawReg === 'PATAGONIA' || rawLid === 'Hernandez, Marcos Alberto' || misTecnicosNombres.has(tecAsignado.toLowerCase());
+                const isMyPatTec =
+                  isSupervisedTechnician(tecAsignado) || isSupervisedTechnician(tecZona);
                 if (!isM_S || !isMyPatTec) {
                   continue;
                 }
               }
 
-              // Filter Suroeste Pendientes: Strictly keep the 3 supervisor zones (IN BAR, IN CIP, IN NQN: 10 pedidos exactos)
-              if (isSuroesteFile || defaultFileZona === 'Suroeste') {
-                const isAllowedZone = allowedSuroesteZones.includes(rawZona) || 
-                                      allowedSuroesteZones.some(z => rawZona.toUpperCase().includes(z) || loc.toUpperCase().includes(z));
+              // Filter Suroeste Pendientes: Strictly keep the 3 supervisor zones (IN BAR, IN CIP, IN NQN)
+              if (isSuroesteFile || defaultFileZona === 'Suroeste' || finalRegion === 'SUROESTE') {
+                const isAllowedZone =
+                  allowedSuroesteZones.includes(rawZona) ||
+                  allowedSuroesteZones.some(
+                    (z) =>
+                      rawZona.toUpperCase().includes(z.toUpperCase()) ||
+                      loc.toUpperCase().includes(z.toUpperCase())
+                  ) ||
+                  Boolean(tecMaster && tecMaster.region.toUpperCase() === 'SUROESTE');
                 if (!isAllowedZone) continue;
               }
 

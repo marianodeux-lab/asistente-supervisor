@@ -68,8 +68,6 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
       shortLabel: 'Causales',
       category: 'OPERACIONES',
       icon: ShieldAlert,
-      badge: 664,
-      badgeType: 'warning'
     },
     {
       key: 'reincidencias',

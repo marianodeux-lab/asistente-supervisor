@@ -1,10 +1,10 @@
 {
-  "totalTelca": 15104,
-  "totalDerivados": 505,
-  "pctDerivados": 3.3,
-  "directCount": 34,
-  "otCount": 18,
-  "sameAtm24hCount": 453,
+  "totalTelca": 15974,
+  "totalDerivados": 591,
+  "pctDerivados": 3.7,
+  "directCount": 37,
+  "otCount": 27,
+  "sameAtm24hCount": 527,
   "derivaciones": {
     "101136979": {
       "isDerivado": true,
@@ -633,7 +633,7 @@
       "fechaCampo": "14/01/2026 10:35",
       "tecnicoCampo": "Aldayturriaga, Martin",
       "fallaCampo": "FALLA EN DISPENDADOR \r\n\r\nagrega falla teclado cliente",
-      "zonaCampo": "Atlántica",
+      "zonaCampo": "Oeste",
       "codCierreCampo": "COMPL"
     },
     "101155731": {
@@ -726,16 +726,6 @@
       "zonaCampo": "Atlántica",
       "codCierreCampo": "COMPL"
     },
-    "101156226": {
-      "isDerivado": true,
-      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
-      "pedidoCampo": "101156372",
-      "fechaCampo": "03/02/2026 10:22",
-      "tecnicoCampo": "Ruejas, Nelson",
-      "fallaCampo": "Mantenimiento Preventivo al 28/02/2026",
-      "zonaCampo": "Suroeste",
-      "codCierreCampo": "COMPL"
-    },
     "101157049": {
       "isDerivado": true,
       "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
@@ -813,7 +803,7 @@
       "fechaCampo": "09/02/2026 12:05",
       "tecnicoCampo": "Aldayturriaga, Martin",
       "fallaCampo": "cliente con error de bolsa ausente luego de la recaudación del día, equipo sin valores.\r\nIndica que desde el sector de recaudación le pidieron que solicite técnico por falla de sensores",
-      "zonaCampo": "Atlántica",
+      "zonaCampo": "Oeste",
       "codCierreCampo": "PCSI"
     },
     "101158286": {
@@ -1053,7 +1043,7 @@
       "fechaCampo": "18/02/2026 11:32",
       "tecnicoCampo": "Buratti, Fabian",
       "fallaCampo": "Cambio de Lata Bolsa",
-      "zonaCampo": "Centro",
+      "zonaCampo": "Atlántica",
       "codCierreCampo": "COMPL"
     },
     "101160278": {
@@ -1116,36 +1106,6 @@
       "zonaCampo": "Contratistas",
       "codCierreCampo": "COMPL"
     },
-    "101161165": {
-      "isDerivado": true,
-      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
-      "pedidoCampo": "101161399",
-      "fechaCampo": "23/02/2026 15:46",
-      "tecnicoCampo": "Ruejas, Nelson",
-      "fallaCampo": "falla en validador",
-      "zonaCampo": "Suroeste",
-      "codCierreCampo": "COMPL"
-    },
-    "101161178": {
-      "isDerivado": true,
-      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
-      "pedidoCampo": "101161399",
-      "fechaCampo": "23/02/2026 15:46",
-      "tecnicoCampo": "Ruejas, Nelson",
-      "fallaCampo": "falla en validador",
-      "zonaCampo": "Suroeste",
-      "codCierreCampo": "COMPL"
-    },
-    "101161348": {
-      "isDerivado": true,
-      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
-      "pedidoCampo": "101161399",
-      "fechaCampo": "23/02/2026 15:46",
-      "tecnicoCampo": "Ruejas, Nelson",
-      "fallaCampo": "falla en validador",
-      "zonaCampo": "Suroeste",
-      "codCierreCampo": "COMPL"
-    },
     "101161450": {
       "isDerivado": true,
       "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
@@ -1153,17 +1113,7 @@
       "fechaCampo": "23/02/2026 20:31",
       "tecnicoCampo": "Aldayturriaga, Martin",
       "fallaCampo": "Se solicita asistencia para el cliente de referencia ya que tiene error en sensor de bolsa. Equipo con valores 2%",
-      "zonaCampo": "Atlántica",
-      "codCierreCampo": "COMPL"
-    },
-    "101161658": {
-      "isDerivado": true,
-      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
-      "pedidoCampo": "101161765",
-      "fechaCampo": "25/02/2026 07:59",
-      "tecnicoCampo": "Ruejas, Nelson",
-      "fallaCampo": "Se solicita relevamiento del equipo, ya que presenta reiterados atascos a lo largo de los últimos 30 días.\r\nPor favor calibrar caída del dinero al tesoro.",
-      "zonaCampo": "Suroeste",
+      "zonaCampo": "Oeste",
       "codCierreCampo": "COMPL"
     },
     "101161746": {
@@ -1193,16 +1143,6 @@
       "fechaCampo": "25/02/2026 15:56",
       "tecnicoCampo": "Ibañez, Pablo Fernando",
       "fallaCampo": "El cliente se comunica porque le tira error de hardware cuando quiere reiniciar la contadora en el menu CIT",
-      "zonaCampo": "Suroeste",
-      "codCierreCampo": "COMPL"
-    },
-    "101162024": {
-      "isDerivado": true,
-      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
-      "pedidoCampo": "101162211",
-      "fechaCampo": "26/02/2026 14:37",
-      "tecnicoCampo": "Ruejas, Nelson",
-      "fallaCampo": "atasco",
       "zonaCampo": "Suroeste",
       "codCierreCampo": "COMPL"
     },
@@ -1273,16 +1213,6 @@
       "fechaCampo": "28/02/2026 06:07",
       "tecnicoCampo": "Ibañez, Pablo Fernando",
       "fallaCampo": "Se comunica cliente no emite comprobante, se aplica reset, se verifica posicion de rollo se reinicia dispositivo persiste fallo.",
-      "zonaCampo": "Suroeste",
-      "codCierreCampo": "COMPL"
-    },
-    "101162877": {
-      "isDerivado": true,
-      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
-      "pedidoCampo": "101162974",
-      "fechaCampo": "02/03/2026 08:00",
-      "tecnicoCampo": "Liptai, Federico",
-      "fallaCampo": "Revision",
       "zonaCampo": "Suroeste",
       "codCierreCampo": "COMPL"
     },
@@ -1553,7 +1483,7 @@
       "fechaCampo": "10/03/2026 22:42",
       "tecnicoCampo": "Godoy, Diego",
       "fallaCampo": "se comunica cliente por oc informando error de dispositivo, accedo al equipo y se visualiza atasco en escrow, no reconoce apertura de escrow, se logra abrir desde app BNE, cliente retira los billetes pero se vuelve a trabar en el deposito de prueba esto mismo sucede en varias ocasiones. Se solicita asistencia tecnica para revisar equipo.",
-      "zonaCampo": "Centro",
+      "zonaCampo": "Sur",
       "codCierreCampo": "COMPL"
     },
     "101166095": {
@@ -1593,7 +1523,7 @@
       "fechaCampo": "10/03/2026 22:42",
       "tecnicoCampo": "Godoy, Diego",
       "fallaCampo": "se comunica cliente por oc informando error de dispositivo, accedo al equipo y se visualiza atasco en escrow, no reconoce apertura de escrow, se logra abrir desde app BNE, cliente retira los billetes pero se vuelve a trabar en el deposito de prueba esto mismo sucede en varias ocasiones. Se solicita asistencia tecnica para revisar equipo.",
-      "zonaCampo": "Centro",
+      "zonaCampo": "Sur",
       "codCierreCampo": "COMPL"
     },
     "101166156": {
@@ -1786,16 +1716,6 @@
       "zonaCampo": "Suroeste",
       "codCierreCampo": "COMPL"
     },
-    "101169820": {
-      "isDerivado": true,
-      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
-      "pedidoCampo": "101171101",
-      "fechaCampo": "26/03/2026 15:30",
-      "tecnicoCampo": "Costanzo, Pablo",
-      "fallaCampo": "CTI UL CON FALLO EN RESOLUCIÓN",
-      "zonaCampo": "Suroeste",
-      "codCierreCampo": "COMPL"
-    },
     "101170246": {
       "isDerivado": true,
       "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
@@ -1803,16 +1723,6 @@
       "fechaCampo": "30/03/2026 11:08",
       "tecnicoCampo": "Lazzaro, Leonardo",
       "fallaCampo": "equipo no permite depositar",
-      "zonaCampo": "Suroeste",
-      "codCierreCampo": "COMPL"
-    },
-    "101170608": {
-      "isDerivado": true,
-      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
-      "pedidoCampo": "101170504",
-      "fechaCampo": "30/03/2026 13:33",
-      "tecnicoCampo": "Costanzo, Pablo",
-      "fallaCampo": "Estimados, favor de generar un pedido por mantenimiento preventivo, aprovechando la visita de @Pablo Daniel Costanzo a la zona.",
       "zonaCampo": "Suroeste",
       "codCierreCampo": "COMPL"
     },
@@ -1834,16 +1744,6 @@
       "tecnicoCampo": "Aldayturriaga, Martin",
       "fallaCampo": "SMC-ERROR RECONTADORA",
       "zonaCampo": "Oeste",
-      "codCierreCampo": "COMPL"
-    },
-    "101171102": {
-      "isDerivado": true,
-      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
-      "pedidoCampo": "101171101",
-      "fechaCampo": "26/03/2026 15:30",
-      "tecnicoCampo": "Costanzo, Pablo",
-      "fallaCampo": "CTI UL CON FALLO EN RESOLUCIÓN",
-      "zonaCampo": "Suroeste",
       "codCierreCampo": "COMPL"
     },
     "101171198": {
@@ -2344,16 +2244,6 @@
       "tecnicoCampo": "Godoy, Diego",
       "fallaCampo": "Se solicita asistencia tecnica por falla al migrar a NinjaOne, no es posible realizar la instalacion del PRDMLite de forma remota, remasterizar e instalar ultima version liberada de Aleph.",
       "zonaCampo": "Sur",
-      "codCierreCampo": "COMPL"
-    },
-    "101176581": {
-      "isDerivado": true,
-      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
-      "pedidoCampo": "101176775",
-      "fechaCampo": "22/04/2026 09:19",
-      "tecnicoCampo": "Deus, Mariano",
-      "fallaCampo": "reemplazo por rotura",
-      "zonaCampo": "Atlántica",
       "codCierreCampo": "COMPL"
     },
     "101176719": {
@@ -4036,16 +3926,6 @@
       "zonaCampo": "Suroeste",
       "codCierreCampo": "COMPL"
     },
-    "101201698": {
-      "isDerivado": true,
-      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
-      "pedidoCampo": "101201854",
-      "fechaCampo": "13/07/2026 12:46",
-      "tecnicoCampo": "Deus, Mariano",
-      "fallaCampo": "remasterización y migración a Ninja One para los equipos que se detallan a continuación.\r\nLos mismos deberán ser actualizados a la versión 4.43 de Aleph",
-      "zonaCampo": "Atlántica",
-      "codCierreCampo": "COMPL"
-    },
     "101201834": {
       "isDerivado": true,
       "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
@@ -4133,7 +4013,7 @@
       "fechaCampo": "16/07/2026 11:19",
       "tecnicoCampo": "Chiriello, Pablo Javier",
       "fallaCampo": "El cliente informa que es la 2da vez que realizan recaudación y no le toma bien la bolsa al personal de caudales, nos indican que le colocaron una cinta al sensor de la bolsa para que no marque bolsa ausente, el cliente solicita retirar la cinta del sensor para que el sensor funciona en forma correcta, solicita técnico para revisarlo.",
-      "zonaCampo": "Oeste",
+      "zonaCampo": "Atlántica",
       "codCierreCampo": "COMPL"
     },
     "101202717": {
@@ -4144,26 +4024,6 @@
       "tecnicoCampo": "Castaño, Matias",
       "fallaCampo": "Router no emite ping, cliente apaga router desconecta de la corriente espera unos segundos, lo vuelve a conectar, lo vuelve a encender sin éxito, se deriva a técnico para revisar.",
       "zonaCampo": "Atlántica",
-      "codCierreCampo": "COMPL"
-    },
-    "101203170": {
-      "isDerivado": true,
-      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
-      "pedidoCampo": "101203224",
-      "fechaCampo": "19/07/2026 15:13",
-      "tecnicoCampo": "Sassone, Walter",
-      "fallaCampo": "cliente solicita técnico por reiterados atascos, indica que es la tercera vez que el scrow se abre, rechaza el dinero y no cierra automaticamente impidiendo el deposito.",
-      "zonaCampo": "Centro",
-      "codCierreCampo": "COMPL"
-    },
-    "101203220": {
-      "isDerivado": true,
-      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
-      "pedidoCampo": "101203224",
-      "fechaCampo": "19/07/2026 15:13",
-      "tecnicoCampo": "Sassone, Walter",
-      "fallaCampo": "cliente solicita técnico por reiterados atascos, indica que es la tercera vez que el scrow se abre, rechaza el dinero y no cierra automaticamente impidiendo el deposito.",
-      "zonaCampo": "Centro",
       "codCierreCampo": "COMPL"
     },
     "101203581": {
@@ -4421,10 +4281,10 @@
       "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
       "pedidoCampo": "101209008",
       "fechaCampo": "12/08/2026 12:21",
-      "tecnicoCampo": "Sassone, Walter",
+      "tecnicoCampo": "Torres, Florencia",
       "fallaCampo": "cliente indica que el cierre contable imprime en negativo generando diferencias.\r\nSe  verifica version desactualizada de Aleph por lo que se solicita actualizar aplicacion.\r\nAdemas en device figura ingreso con ninja pero se ingresa mediante escritorio remoto",
       "zonaCampo": "Suroeste",
-      "codCierreCampo": "PCSI"
+      "codCierreCampo": "PCCV"
     },
     "101210145": {
       "isDerivado": true,
@@ -4495,6 +4355,16 @@
       "fallaCampo": "Cte reclama que la pantalla quedo azul con el mje sin señal. se realizó reinicio gral de la C2D y PC y continua el inconveniente. Se solicita asistencia.",
       "zonaCampo": "Sur",
       "codCierreCampo": "COMPL"
+    },
+    "101211266": {
+      "isDerivado": true,
+      "tipoMatch": "Nº Pedido Directo",
+      "pedidoCampo": "101211266",
+      "fechaCampo": "24/08/2026 15:19",
+      "tecnicoCampo": "Montiel, Juan Fernando",
+      "fallaCampo": "TIRA NO ENVIADA. PRO AGENT DESCONECTADO.\r\nAgente VV desconectado, el administrador debe de reiniciar el atm si no se reconecta a VV necesitara la visita del proveedor para reinstalar Jam.",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "PCCV"
     },
     "101211503": {
       "isDerivado": true,
@@ -4816,6 +4686,46 @@
       "zonaCampo": "Contratistas",
       "codCierreCampo": "COMPL"
     },
+    "101221704": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101222355",
+      "fechaCampo": "02/10/2026 08:24",
+      "tecnicoCampo": "Lazzaro, Leonardo",
+      "fallaCampo": "Mantenimiento Preventivo al 31/10/2026",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101221761": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101222355",
+      "fechaCampo": "02/10/2026 08:24",
+      "tecnicoCampo": "Lazzaro, Leonardo",
+      "fallaCampo": "Mantenimiento Preventivo al 31/10/2026",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101221870": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101222355",
+      "fechaCampo": "02/10/2026 08:24",
+      "tecnicoCampo": "Lazzaro, Leonardo",
+      "fallaCampo": "Mantenimiento Preventivo al 31/10/2026",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101221917": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101222270",
+      "fechaCampo": "02/10/2026 07:51",
+      "tecnicoCampo": "Lazzaro, Leonardo",
+      "fallaCampo": "Mantenimiento Preventivo al 31/10/2026",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
     "101221933": {
       "isDerivado": true,
       "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
@@ -4829,10 +4739,10 @@
     "101222402": {
       "isDerivado": true,
       "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
-      "pedidoCampo": "101222614",
-      "fechaCampo": "02/10/2026 11:07",
+      "pedidoCampo": "101222215",
+      "fechaCampo": "02/10/2026 07:48",
       "tecnicoCampo": "Godoy, Diego",
-      "fallaCampo": "no se pudo recaudar debido a que no se puede sacar la bolsa",
+      "fallaCampo": "Mantenimiento Preventivo al 31/10/2026",
       "zonaCampo": "Sur",
       "codCierreCampo": "COMPL"
     },
@@ -4996,16 +4906,6 @@
       "zonaCampo": "Sur",
       "codCierreCampo": "COMPL"
     },
-    "101224525": {
-      "isDerivado": true,
-      "tipoMatch": "Nº Pedido Directo",
-      "pedidoCampo": "101224525",
-      "fechaCampo": "12/10/2026 10:02",
-      "tecnicoCampo": "De Simone, Federico",
-      "fallaCampo": "El cliente nos contacta porque hicieron depósito y no generó tiquet, además de quedar largo rato en \"espere por favor\"",
-      "zonaCampo": "Suroeste",
-      "codCierreCampo": "COMPL"
-    },
     "101224731": {
       "isDerivado": true,
       "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
@@ -5036,6 +4936,16 @@
       "zonaCampo": "Atlántica",
       "codCierreCampo": "COMPL"
     },
+    "101225073": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101225101",
+      "fechaCampo": "14/10/2026 15:03",
+      "tecnicoCampo": "Foschi, Alejandro",
+      "fallaCampo": "El cliente se contacta por escrow trabado",
+      "zonaCampo": "Contratistas",
+      "codCierreCampo": "COMPL"
+    },
     "101225086": {
       "isDerivado": true,
       "tipoMatch": "OT Referenciada en Texto",
@@ -5054,6 +4964,956 @@
       "tecnicoCampo": "Lazzaro, Leonardo",
       "fallaCampo": "Se comunica el cliente por atasco en el escrow.",
       "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101225761": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101225747",
+      "fechaCampo": "18/10/2026 15:56",
+      "tecnicoCampo": "Vicente, Francisco Ariel",
+      "fallaCampo": "Cliente se comunica originalmente por un atasco el cual fue solventado de manera remota sin embargo al momento de reiniciar el equipo la aplicación aleph queda en un loop de espere por favor el cual no se puede solventar de manera remota, se solicita asistencia y se recomienda remasterizar el equipo.",
+      "zonaCampo": "Centro",
+      "codCierreCampo": "COMPL"
+    },
+    "101226068": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101226062",
+      "fechaCampo": "19/10/2026 22:12",
+      "tecnicoCampo": "Foschi, Alejandro",
+      "fallaCampo": "cliente se comunica por error en sensores se realiza ioboard pero la falla persiste se solicita tecnico",
+      "zonaCampo": "Contratistas",
+      "codCierreCampo": "COMPL"
+    },
+    "101226173": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101226161",
+      "fechaCampo": "20/10/2026 11:51",
+      "tecnicoCampo": "Foschi, Alejandro",
+      "fallaCampo": "al momento de la recaudación en saiep 198 (rio Gallegos) el porta me informa que no puede retirar la lata momentos mas tarde me avisa que retiro pero callo la traba de la misma. necesitamos que no envíen la cerradura que traba la lata realice el remplazo con una que tenemos en planta pero necesitamos dejarla armada nuevamente.",
+      "zonaCampo": "Contratistas",
+      "codCierreCampo": "COMPL"
+    },
+    "101226183": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101226191",
+      "fechaCampo": "20/10/2026 13:21",
+      "tecnicoCampo": "Hernandez, Marcos Alberto",
+      "fallaCampo": "SMC-ERROR E6 SCROW",
+      "zonaCampo": "La Pampa",
+      "codCierreCampo": "COMPL"
+    },
+    "101226256": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101226215",
+      "fechaCampo": "20/10/2026 14:20",
+      "tecnicoCampo": "Montiel, Juan Fernando",
+      "fallaCampo": "ESTA TOMANDO DEPÓSITOS LUEGO NO ENTREGA TICKETS Y TERMINA REVERSANDO LA OPERACIÓN Y RETENIENDO EL DINERO",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101227329": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101227326",
+      "fechaCampo": "26/10/2026 12:04",
+      "tecnicoCampo": "Montiel, Juan Fernando",
+      "fallaCampo": "cliente se autorrecauda e indica que no puede abrir la puerta del cajero, pone la clave y no gira la rueda. Se solicita técnico",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101228167": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101228279",
+      "fechaCampo": "29/10/2026 12:06",
+      "tecnicoCampo": "Gonzalez Cabrera, Antonio",
+      "fallaCampo": "Se contacta el cliente indicando que hoy asistió la delegación de la zona por error en el sensor de bolsa, no logró reestablecer el equipo. Actualizo placa pero la falla persiste.\r\nSe solicita técnico.\r\nContacto: Gisela Gonzalez\r\nTeléfono: +5492975378973\r\nHorario: 6 a 22hs",
+      "zonaCampo": "Sur",
+      "codCierreCampo": "COMPL"
+    },
+    "101228185": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101228327",
+      "fechaCampo": "29/10/2026 14:21",
+      "tecnicoCampo": "Martos, Jose Angel",
+      "fallaCampo": "Se contacta el cliente indicando que la Tapa de ticket rota las trabas de abajo, las de arriba por dónde salen los tickets traba bien pero no imprime nada. Se solicita técnico al tratarse de un daño físico",
+      "zonaCampo": "Oeste",
+      "codCierreCampo": "CEF"
+    },
+    "101228442": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101224595",
+      "fechaCampo": "13/10/2026 07:48",
+      "tecnicoCampo": "Hernandez, Marcos Alberto",
+      "fallaCampo": "Queda la pantalla de atrás en recinto de carga en blanco y fuera de línea. 09:00 a 17:00 - 9HS.\r\nFecha de vencimiento: mié., 14 de oct. de 2026 10:00",
+      "zonaCampo": "La Pampa",
+      "codCierreCampo": "COMPL"
+    },
+    "101228631": {
+      "isDerivado": true,
+      "tipoMatch": "OT Referenciada en Texto",
+      "pedidoCampo": "101228548",
+      "fechaCampo": "30/10/2026 11:49",
+      "tecnicoCampo": "Godoy, Diego",
+      "fallaCampo": "Se envía mail a central de operaciones para que asistan a verificar lata bolsa, ya que la misma quedo mal colocada. se verifica en sol que fue recaudado. por otro lado el equipo figura sin conectividad hace mas de 10 días, cliente reinicia el router mas de 2 veces y l falla persiste. se solicitas asistencia de técnico para verificar conectividad con el equipo. +5492804650501",
+      "zonaCampo": "Sur",
+      "codCierreCampo": "COMPL"
+    },
+    "101228746": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101228675",
+      "fechaCampo": "30/10/2026 17:15",
+      "tecnicoCampo": "Martos, Jose Angel",
+      "fallaCampo": "Se solicita asistencia para instalación EN SITIO de Aleph versión 4.48.8.13. Antes de Masterizar DEBE REALIZAR SHIPOUT manual desde la aplicación.",
+      "zonaCampo": "Oeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101228849": {
+      "isDerivado": true,
+      "tipoMatch": "Nº Pedido Directo",
+      "pedidoCampo": "101228849",
+      "fechaCampo": "31/10/2026 23:40",
+      "tecnicoCampo": "Chiriello, Pablo Javier",
+      "fallaCampo": "Cliente se comunica por mae con windows bloqueado tras reiniciar equipo desde UPS, se reinicia, pero el windows permanece bloqueado. se deriva para desbloqueo de usuario",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101229161": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101229103",
+      "fechaCampo": "02/11/2026 11:18",
+      "tecnicoCampo": "Aldayturriaga, Martin",
+      "fallaCampo": "atasco",
+      "zonaCampo": "Oeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101229338": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101229860",
+      "fechaCampo": "03/11/2026 14:00",
+      "tecnicoCampo": "Gonzalez Cabrera, Antonio",
+      "fallaCampo": "Mantenimiento Preventivo al 30/11/2026",
+      "zonaCampo": "Sur",
+      "codCierreCampo": "COMPL"
+    },
+    "101229432": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101229686",
+      "fechaCampo": "03/11/2026 12:07",
+      "tecnicoCampo": "Chiriello, Pablo Javier",
+      "fallaCampo": "Mantenimiento Preventivo al 30/11/2026",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101229798": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101230179",
+      "fechaCampo": "03/11/2026 22:40",
+      "tecnicoCampo": "Lazzaro, Leonardo",
+      "fallaCampo": "Mantenimiento Preventivo al 30/11/2026",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101230012": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101230067",
+      "fechaCampo": "03/11/2026 20:47",
+      "tecnicoCampo": "Gonzalez Cabrera, Antonio",
+      "fallaCampo": "Mantenimiento Preventivo al 30/11/2026",
+      "zonaCampo": "Sur",
+      "codCierreCampo": "COMPL"
+    },
+    "101230381": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101230384",
+      "fechaCampo": "04/11/2026 12:27",
+      "tecnicoCampo": "Ibañez, Pablo Fernando",
+      "fallaCampo": "El cliente se contacta porque dice que le sale el ticket de vaciado de bolsa y lo que le salió esa todo el importe de los valores en negativo",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101230521": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101230523",
+      "fechaCampo": "04/11/2026 22:00",
+      "tecnicoCampo": "Ibañez, Pablo Fernando",
+      "fallaCampo": "Falla, Máquina 2 -presenta falla de comunicación y un sobre atascado en el escrow. Luego de retirar el sobre, el equipo continuó con error de dispositivo e imposibilidad de realizar depósitos.\r\n\r\nAsistencia, Se realizaron verificaciones remotas y se logró abrir el escrow de la máquina 2 para retirar el sobre. También se cerró el shutter de la máquina 1, que había quedado abierto. Debido a la falta de comunicación y a que la máquina 2 continúa sin permitir depósitos, se solicitará asistencia técnica presencial.",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101230608": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101230727",
+      "fechaCampo": "05/11/2026 20:16",
+      "tecnicoCampo": "Foschi, Alejandro",
+      "fallaCampo": "se acomodo lata quedo operativa. Pero continuamente vuelve a saltar la falla, por lo menos en estos 3 últimos días. \r\nSe solicita asistencia técnica.",
+      "zonaCampo": "Contratistas",
+      "codCierreCampo": "COMPL"
+    },
+    "101230754": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101230934",
+      "fechaCampo": "06/11/2026 22:50",
+      "tecnicoCampo": "Gonzalez Cabrera, Antonio",
+      "fallaCampo": "Cliente se comunica indicando que hace dias viene teniendo problema en el equipo de \"placa deshabilitada\"",
+      "zonaCampo": "Sur",
+      "codCierreCampo": "COMPL"
+    },
+    "101230784": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101230782",
+      "fechaCampo": "06/11/2026 09:36",
+      "tecnicoCampo": "Aldayturriaga, Martin",
+      "fallaCampo": "No toma la lata, los sensores están flojos. No queda operativa.",
+      "zonaCampo": "Oeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101230791": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101230782",
+      "fechaCampo": "06/11/2026 09:36",
+      "tecnicoCampo": "Aldayturriaga, Martin",
+      "fallaCampo": "No toma la lata, los sensores están flojos. No queda operativa.",
+      "zonaCampo": "Oeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101230794": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101230782",
+      "fechaCampo": "06/11/2026 09:36",
+      "tecnicoCampo": "Aldayturriaga, Martin",
+      "fallaCampo": "No toma la lata, los sensores están flojos. No queda operativa.",
+      "zonaCampo": "Oeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101230866": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101230864",
+      "fechaCampo": "06/11/2026 14:10",
+      "tecnicoCampo": "Pavon, Diego Emanuel",
+      "fallaCampo": "Mudanza de equipo",
+      "zonaCampo": "Centro",
+      "codCierreCampo": "COMPL"
+    },
+    "101231016": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101231102",
+      "fechaCampo": "08/11/2026 21:42",
+      "tecnicoCampo": "Montiel, Juan Fernando",
+      "fallaCampo": "Falla, Equipo presenta atascos reiterados durante el ingreso de billetes.\r\nAsistencia, Se solicitará asistencia técnica presencial para realizar una limpieza y verificar el mecanismo, debido a la recurrencia de los atascos. De 8:00hs a 21:30 todos los dias",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101231226": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101231228",
+      "fechaCampo": "10/11/2026 11:08",
+      "tecnicoCampo": "Godoy, Diego",
+      "fallaCampo": "Se comunica el usuario indicando que el equipo arroja error de sensores.",
+      "zonaCampo": "Sur",
+      "codCierreCampo": "COMPL"
+    },
+    "101231282": {
+      "isDerivado": true,
+      "tipoMatch": "OT Referenciada en Texto",
+      "pedidoCampo": "101230799",
+      "fechaCampo": "06/11/2026 10:32",
+      "tecnicoCampo": "Corti Victor",
+      "fallaCampo": "Equipo arrojo bolsa ausente luego de ser recaudado, asistio caudales nuevamente lo dejo operativo, realizaron algunos depositos y luego volvio a arrojar bolsa ausente.",
+      "zonaCampo": "Contratistas",
+      "codCierreCampo": "COMPL"
+    },
+    "101231756": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101232009",
+      "fechaCampo": "13/11/2026 21:33",
+      "tecnicoCampo": "Foschi, Alejandro",
+      "fallaCampo": "Se comunica cliente por bolsa ausente.",
+      "zonaCampo": "Contratistas",
+      "codCierreCampo": "COMPL"
+    },
+    "101231868": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101231869",
+      "fechaCampo": "13/11/2026 12:12",
+      "tecnicoCampo": "Martos, Jose Angel",
+      "fallaCampo": "Router emite ping pero no llega al CPU del equipo, Se le indica al cliente que desconecte de ambos extremos el cable de red y los vuelva a conectar y reinicie el router, persiste la falla no logramos conectarnos, se deriva a técnico para revisar.",
+      "zonaCampo": "Oeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101231887": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101231917",
+      "fechaCampo": "13/11/2026 14:11",
+      "tecnicoCampo": "Castaño, Matias",
+      "fallaCampo": "El cliente se contacta por que se sale deposito lleno",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101231915": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101232009",
+      "fechaCampo": "13/11/2026 21:33",
+      "tecnicoCampo": "Foschi, Alejandro",
+      "fallaCampo": "Se comunica cliente por bolsa ausente.",
+      "zonaCampo": "Contratistas",
+      "codCierreCampo": "COMPL"
+    },
+    "101231943": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101231988",
+      "fechaCampo": "13/11/2026 18:10",
+      "tecnicoCampo": "Castaño, Matias",
+      "fallaCampo": "Cliente se comunica por error de fallo al depositar, se realiza verificaciones en compartimentos, correciones en BNE, reinstalacion de SP y apagado completo sin lograr solventar el inconveniente. \r\nSe solicita asistencia.\r\nHorarios: 7:30hs a 1:00hs\r\nContacto: +5492233412770",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101231983": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101231988",
+      "fechaCampo": "13/11/2026 18:10",
+      "tecnicoCampo": "Castaño, Matias",
+      "fallaCampo": "Cliente se comunica por error de fallo al depositar, se realiza verificaciones en compartimentos, correciones en BNE, reinstalacion de SP y apagado completo sin lograr solventar el inconveniente. \r\nSe solicita asistencia.\r\nHorarios: 7:30hs a 1:00hs\r\nContacto: +5492233412770",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101232068": {
+      "isDerivado": true,
+      "tipoMatch": "OT Referenciada en Texto",
+      "pedidoCampo": "101232050",
+      "fechaCampo": "14/11/2026 13:52",
+      "tecnicoCampo": "Godoy, Diego",
+      "fallaCampo": "Cliente se comunica para indicar que posee un error en el equipo que figura como \"fallo al depositar\" se probo reiniciar el equipo y la contadora desde su perilla sin exito, debido a la intermitencia de la conexion tampoco fue posible seguir verificando. Se solicita asistencia.\r\nNombre y apellido: Bayon Celeste\r\nTelefono: 2804600159\r\nhorarios:8 a 21 hs",
+      "zonaCampo": "Sur",
+      "codCierreCampo": "PPR"
+    },
+    "101232075": {
+      "isDerivado": true,
+      "tipoMatch": "Nº Pedido Directo",
+      "pedidoCampo": "101232075",
+      "fechaCampo": "14/11/2026 19:45",
+      "tecnicoCampo": "Ibañez, Pablo Fernando",
+      "fallaCampo": "SMC-ERROR E8",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "PCSI"
+    },
+    "101232131": {
+      "isDerivado": true,
+      "tipoMatch": "OT Referenciada en Texto",
+      "pedidoCampo": "101231988",
+      "fechaCampo": "13/11/2026 18:10",
+      "tecnicoCampo": "Castaño, Matias",
+      "fallaCampo": "Cliente se comunica por error de fallo al depositar, se realiza verificaciones en compartimentos, correciones en BNE, reinstalacion de SP y apagado completo sin lograr solventar el inconveniente. \r\nSe solicita asistencia.\r\nHorarios: 7:30hs a 1:00hs\r\nContacto: +5492233412770",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "PPR"
+    },
+    "101232170": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101229656",
+      "fechaCampo": "03/11/2026 11:41",
+      "tecnicoCampo": "Castaño, Matias",
+      "fallaCampo": "Correa suelta, se solicita asistencia",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101232179": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101232202",
+      "fechaCampo": "16/11/2026 09:54",
+      "tecnicoCampo": "Gonzalez Cabrera, Antonio",
+      "fallaCampo": "Presenta billetes trabados en el escrow y problemas con el sensor - reclamo a comercial",
+      "zonaCampo": "Sur",
+      "codCierreCampo": "COMPL"
+    },
+    "101232381": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101232401",
+      "fechaCampo": "16/11/2026 20:55",
+      "tecnicoCampo": "Godoy, Diego",
+      "fallaCampo": "no transmite a genkin",
+      "zonaCampo": "Sur",
+      "codCierreCampo": "COMPL"
+    },
+    "101232620": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101232680",
+      "fechaCampo": "18/11/2026 09:23",
+      "tecnicoCampo": "Ibañez, Pablo Fernando",
+      "fallaCampo": "Se solicita revisar equipo dado que presenta atascos que luego provocan diferencias, el cliente está molesto.",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101232779": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101232523",
+      "fechaCampo": "17/11/2026 12:21",
+      "tecnicoCampo": "Gonzalez Cabrera, Antonio",
+      "fallaCampo": "Cliente reclama El equipo realiza el conteo de 200 billetes, pide esperar y luego muestra el mensaje \"Error de sensores\". Se ejecutó el diagnóstico y se reinició el equipo; funciona momentáneamente, pero la falla vuelve a repetirse.",
+      "zonaCampo": "Sur",
+      "codCierreCampo": "COMPL"
+    },
+    "101232818": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101232810",
+      "fechaCampo": "18/11/2026 14:42",
+      "tecnicoCampo": "Aldayturriaga, Martin",
+      "fallaCampo": "Agradeceríamos se generara un incidente para realizar la visita técnica y proceder al reemplazo preventivo del cabezal, siendo que nos reclaman que todas las semanas deben llamar para destrabar el Escrow provocando demoras en sus procesos.",
+      "zonaCampo": "Oeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101232945": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101233061",
+      "fechaCampo": "19/11/2026 11:45",
+      "tecnicoCampo": "Montiel, Juan Fernando",
+      "fallaCampo": "El cliente se contacta por escrow trabado",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101232957": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101233103",
+      "fechaCampo": "19/11/2026 13:05",
+      "tecnicoCampo": "Foschi, Alejandro",
+      "fallaCampo": "Cliente se contacta vía oc indicando que la pantalla del equipo se encuentra tildada, no es posible ingresar al equipo, el router emite ping. se le indica al cliente reiniciar el equipo. el mismo indica que no tuvieron cortes de luz, la UPS y CPU se encuentran prendidas. se solicita asistencia de técnico para verificar equipo. fuera de servicio. Miguel gallardo +5492966674174",
+      "zonaCampo": "Contratistas",
+      "codCierreCampo": "COMPL"
+    },
+    "101232958": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101232988",
+      "fechaCampo": "19/11/2026 08:48",
+      "tecnicoCampo": "Montiel, Juan Fernando",
+      "fallaCampo": "Se solicita relevar equipo ya que genera atascos y no arroja ticket, generando constantes diferencias.",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101232965": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101233103",
+      "fechaCampo": "19/11/2026 13:05",
+      "tecnicoCampo": "Foschi, Alejandro",
+      "fallaCampo": "Cliente se contacta vía oc indicando que la pantalla del equipo se encuentra tildada, no es posible ingresar al equipo, el router emite ping. se le indica al cliente reiniciar el equipo. el mismo indica que no tuvieron cortes de luz, la UPS y CPU se encuentran prendidas. se solicita asistencia de técnico para verificar equipo. fuera de servicio. Miguel gallardo +5492966674174",
+      "zonaCampo": "Contratistas",
+      "codCierreCampo": "COMPL"
+    },
+    "101233093": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101233103",
+      "fechaCampo": "19/11/2026 13:05",
+      "tecnicoCampo": "Foschi, Alejandro",
+      "fallaCampo": "Cliente se contacta vía oc indicando que la pantalla del equipo se encuentra tildada, no es posible ingresar al equipo, el router emite ping. se le indica al cliente reiniciar el equipo. el mismo indica que no tuvieron cortes de luz, la UPS y CPU se encuentran prendidas. se solicita asistencia de técnico para verificar equipo. fuera de servicio. Miguel gallardo +5492966674174",
+      "zonaCampo": "Contratistas",
+      "codCierreCampo": "COMPL"
+    },
+    "101233240": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101233230",
+      "fechaCampo": "20/11/2026 08:47",
+      "tecnicoCampo": "Montiel, Juan Fernando",
+      "fallaCampo": "EQUIPO FECHA VALOR\r\nEquipo arroja estar lleno sin estarlo, tiene 4.333 billetes, el error viene siendo reiterativo se debe verificar sensor",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101233256": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101233230",
+      "fechaCampo": "20/11/2026 08:47",
+      "tecnicoCampo": "Montiel, Juan Fernando",
+      "fallaCampo": "EQUIPO FECHA VALOR\r\nEquipo arroja estar lleno sin estarlo, tiene 4.333 billetes, el error viene siendo reiterativo se debe verificar sensor",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101233273": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101233230",
+      "fechaCampo": "20/11/2026 08:47",
+      "tecnicoCampo": "Montiel, Juan Fernando",
+      "fallaCampo": "EQUIPO FECHA VALOR\r\nEquipo arroja estar lleno sin estarlo, tiene 4.333 billetes, el error viene siendo reiterativo se debe verificar sensor",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101233514": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101233513",
+      "fechaCampo": "21/11/2026 21:32",
+      "tecnicoCampo": "Buratti, Fabian",
+      "fallaCampo": "SMC-BILLETE ATASCADO",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101233533": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101233534",
+      "fechaCampo": "22/11/2026 09:53",
+      "tecnicoCampo": "Montiel, Juan Fernando",
+      "fallaCampo": "Equipo con error de booteo, se guia al cliente como proceder con el teclado, pero la falla persiste. Se solicita asistencia para configuración del sistema.\r\nContacto: +5491161351903 (Carolina Romero)\r\nHorario: De 8:00 a 22:00hs",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101233541": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101233545",
+      "fechaCampo": "22/11/2026 11:07",
+      "tecnicoCampo": "Buratti, Fabian",
+      "fallaCampo": "Cliente solicita mantenimiento preventivo ya que el equipo atasca todos los billetes, generando dificultad para depositar.\r\nContacto: + 5492235394721 (Ana silva)",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101233591": {
+      "isDerivado": true,
+      "tipoMatch": "OT Referenciada en Texto",
+      "pedidoCampo": "101230727",
+      "fechaCampo": "05/11/2026 20:16",
+      "tecnicoCampo": "Foschi, Alejandro",
+      "fallaCampo": "se acomodo lata quedo operativa. Pero continuamente vuelve a saltar la falla, por lo menos en estos 3 últimos días. \r\nSe solicita asistencia técnica.",
+      "zonaCampo": "Contratistas",
+      "codCierreCampo": "COMPL"
+    },
+    "101233630": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101233620",
+      "fechaCampo": "23/11/2026 14:55",
+      "tecnicoCampo": "Montiel, Juan Fernando",
+      "fallaCampo": "Cliente con error de puerto, se le pide revisar conexiones de la recontadora y de la cpu. Se realiza apagado general pero la falla continua. Se solicita técnico",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101233806": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101233840",
+      "fechaCampo": "24/11/2026 15:04",
+      "tecnicoCampo": "Lazzaro, Leonardo",
+      "fallaCampo": "Se contacta el cliente por error de bolsa ausente. Asisitó delegación sin poder darle solución al problema. Se requiere técnico",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101233894": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101233904",
+      "fechaCampo": "24/11/2026 20:28",
+      "tecnicoCampo": "Chiriello, Pablo Javier",
+      "fallaCampo": "SMC-ACTUALIZACION TEMPLATE",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101233910": {
+      "isDerivado": true,
+      "tipoMatch": "Nº Pedido Directo",
+      "pedidoCampo": "101233910",
+      "fechaCampo": "24/11/2026 21:11",
+      "tecnicoCampo": "Hernandez, Marcos Alberto",
+      "fallaCampo": "Cliente se comunica por mae con windows bloqueado, se reinicia CPU sin exito, se deriva para desbloquear usuario de windows",
+      "zonaCampo": "La Pampa",
+      "codCierreCampo": "COMPL"
+    },
+    "101233991": {
+      "isDerivado": true,
+      "tipoMatch": "OT Referenciada en Texto",
+      "pedidoCampo": "101233984",
+      "fechaCampo": "25/11/2026 08:57",
+      "tecnicoCampo": "Montiel, Juan Fernando",
+      "fallaCampo": "Reitera falla del pedido 101233230, indica en pantalla intervencion cit requerida y por sistema indica estar lleno sin estarlo, tiene actualmente 16% en bolsa",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101234288": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101234379",
+      "fechaCampo": "26/11/2026 16:53",
+      "tecnicoCampo": "Allende, Martin Leandro",
+      "fallaCampo": "Cliente se comunica por fallo en scrow. Se resuelve con exito. Sin embargo se solicita remasterizacion por Aleph 4.25. \r\nHorarios: 12hs a 16hs\r\nContacto: +5492954319684",
+      "zonaCampo": "La Pampa",
+      "codCierreCampo": "COMPL"
+    },
+    "101234320": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101234332",
+      "fechaCampo": "26/11/2026 14:19",
+      "tecnicoCampo": "Aldayturriaga, Martin",
+      "fallaCampo": "Falla: depósitos - problemas en sistema de depósitos\r\n\r\nSe continua ticket: 101234007  [26/11/2026] Se realizo extraccion de logs para ser analizados por especialista. Se suspende pedido por solicitud de repuesto de chasis de upper unit.",
+      "zonaCampo": "Oeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101234377": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101234379",
+      "fechaCampo": "26/11/2026 16:53",
+      "tecnicoCampo": "Allende, Martin Leandro",
+      "fallaCampo": "Cliente se comunica por fallo en scrow. Se resuelve con exito. Sin embargo se solicita remasterizacion por Aleph 4.25. \r\nHorarios: 12hs a 16hs\r\nContacto: +5492954319684",
+      "zonaCampo": "La Pampa",
+      "codCierreCampo": "COMPL"
+    },
+    "101234392": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101234393",
+      "fechaCampo": "26/11/2026 18:25",
+      "tecnicoCampo": "Montiel, Juan Fernando",
+      "fallaCampo": "Cliente se vuelve a contactar, el equipo no está operando/Se reinstala SP y Fw de billetes pero sigue en falla/Adicional se solicita asistencia para remasterizar equipo, tiene versión de Aleph 4.29.",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101234890": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101234489",
+      "fechaCampo": "27/11/2026 12:14",
+      "tecnicoCampo": "Lazzaro, Leonardo",
+      "fallaCampo": "para configuración de equipo",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101234917": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101234820",
+      "fechaCampo": "30/11/2026 09:48",
+      "tecnicoCampo": "Castaño, Matias",
+      "fallaCampo": "Instalación 010177002270\r\nVerificar y tomar imagen del precinto \t\r\n25184284/25184285",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101235168": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101235968",
+      "fechaCampo": "01/12/2026 18:10",
+      "tecnicoCampo": "Godoy, Diego",
+      "fallaCampo": "Relevar Nro. de Parte de Router y numero de SIM (No el Teléfono), colocar solo eso en cierre\r\n              SC-000162-000A / MERAKI MX67 ROUTER/SEC. APPL MODEL: MX67-HW\r\n              SC-000431-000A / ROUTER 4G D-LINK G403\r\n              SC-RS123W-000A / ROUTER TELDAT SWITCH 4 PUERTOS 4G/LTE PN RCRSH123W4GLQAM\r\n              SC-RSH013-000A / ROUTER TELDAT SWITCH ML10L 4 PUERTOS 4G/LTE (AM) PN RCTM10SH013\r\n              SC-TLDPM1-0A1A / ROUTER C/FUENTE-TELDAT TLDPM10A1 4G PN RCTVH110G\r\n              SC-TLDPV0-6A1A / ROUTER C/FUENTE-TELDAT TLDPV06A1 VIEJO-3G PN RCTVH110G",
+      "zonaCampo": "Sur",
+      "codCierreCampo": "COMPL"
+    },
+    "101235366": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101235364",
+      "fechaCampo": "30/11/2026 23:23",
+      "tecnicoCampo": "Aldayturriaga, Martin",
+      "fallaCampo": "Se solicita actualizar aleph de equipo, el actual es la version 4.26.\r\nHorario de 8:30 a 22hs\r\nContacto: +5492235055556",
+      "zonaCampo": "Oeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101235454": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101236005",
+      "fechaCampo": "01/12/2026 18:11",
+      "tecnicoCampo": "Vicente, Francisco Ariel",
+      "fallaCampo": "Relevar Nro. de Parte de Router y numero de SIM (No el Teléfono), colocar solo eso en cierre\r\n              SC-000162-000A / MERAKI MX67 ROUTER/SEC. APPL MODEL: MX67-HW\r\n              SC-000431-000A / ROUTER 4G D-LINK G403\r\n              SC-RS123W-000A / ROUTER TELDAT SWITCH 4 PUERTOS 4G/LTE PN RCRSH123W4GLQAM\r\n              SC-RSH013-000A / ROUTER TELDAT SWITCH ML10L 4 PUERTOS 4G/LTE (AM) PN RCTM10SH013\r\n              SC-TLDPM1-0A1A / ROUTER C/FUENTE-TELDAT TLDPM10A1 4G PN RCTVH110G\r\n              SC-TLDPV0-6A1A / ROUTER C/FUENTE-TELDAT TLDPV06A1 VIEJO-3G PN RCTVH110G",
+      "zonaCampo": "Centro",
+      "codCierreCampo": "COMPL"
+    },
+    "101235553": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101237611",
+      "fechaCampo": "01/12/2026 22:47",
+      "tecnicoCampo": "Gonzalez Cabrera, Antonio",
+      "fallaCampo": "Mantenimiento Preventivo al 31/12/2026",
+      "zonaCampo": "Sur",
+      "codCierreCampo": "COMPL"
+    },
+    "101237214": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101235884",
+      "fechaCampo": "01/12/2026 17:55",
+      "tecnicoCampo": "Castaño, Matias",
+      "fallaCampo": "Relevar Nro. de Parte de Router y numero de SIM (No el Teléfono), colocar solo eso en cierre\r\n              SC-000162-000A / MERAKI MX67 ROUTER/SEC. APPL MODEL: MX67-HW\r\n              SC-000431-000A / ROUTER 4G D-LINK G403\r\n              SC-RS123W-000A / ROUTER TELDAT SWITCH 4 PUERTOS 4G/LTE PN RCRSH123W4GLQAM\r\n              SC-RSH013-000A / ROUTER TELDAT SWITCH ML10L 4 PUERTOS 4G/LTE (AM) PN RCTM10SH013\r\n              SC-TLDPM1-0A1A / ROUTER C/FUENTE-TELDAT TLDPM10A1 4G PN RCTVH110G\r\n              SC-TLDPV0-6A1A / ROUTER C/FUENTE-TELDAT TLDPV06A1 VIEJO-3G PN RCTVH110G",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101237732": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101237357",
+      "fechaCampo": "01/12/2026 22:23",
+      "tecnicoCampo": "Castaño, Matias",
+      "fallaCampo": "Mantenimiento Preventivo al 31/12/2026",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101238179": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101238264",
+      "fechaCampo": "03/12/2026 07:52",
+      "tecnicoCampo": "Pavon, Diego Emanuel",
+      "fallaCampo": "Observaciones: Relevar Nro. de Parte de Router y numero de SIM (No el Teléfono), colocar solo eso en cierre\r\n              SC-000162-000A / MERAKI MX67 ROUTER/SEC. APPL MODEL: MX67-HW\r\n              SC-000431-000A / ROUTER 4G D-LINK G403\r\n              SC-RS123W-000A / ROUTER TELDAT SWITCH 4 PUERTOS 4G/LTE PN RCRSH123W4GLQAM\r\n              SC-RSH013-000A / ROUTER TELDAT SWITCH ML10L 4 PUERTOS 4G/LTE (AM) PN RCTM10SH013\r\n              SC-TLDPM1-0A1A / ROUTER C/FUENTE-TELDAT TLDPM10A1 4G PN RCTVH110G\r\n              SC-TLDPV0-6A1A / ROUTER C/FUENTE-TELDAT TLDPV06A1 VIEJO-3G PN RCTVH110G",
+      "zonaCampo": "Centro",
+      "codCierreCampo": "COMPL"
+    },
+    "101239094": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101229900",
+      "fechaCampo": "03/11/2026 14:50",
+      "tecnicoCampo": "Allende, Martin Leandro",
+      "fallaCampo": "La mayoría de los fines de semana se queda sin entregar plata, con la pantalla de atrás en blanco, los lunes hay que reiniciarlo para poder ponerlo en servicio nuevamente. 09:00 a 17:00 - 9HS.\r\nFecha de vencimiento: mié., 4 de nov. de 2026 15:46",
+      "zonaCampo": "La Pampa",
+      "codCierreCampo": "COMPL"
+    },
+    "101239178": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101239377",
+      "fechaCampo": "04/12/2026 10:34",
+      "tecnicoCampo": "Lazzaro, Leonardo",
+      "fallaCampo": "Cliente reclama revisión de equipo:  solicito por favor una limpieza de la mae y servis ya que en esta semana que paso se ha trabado varias veces y dificulta el trabajo de los supervisores. \r\nAdemás tambien la mae presenta un problema cuando supera el monto de los veinte millones ($ 20.000.000) al tirar el reporte de lo recontado figura un valor que no corresponde. \r\n\r\nPor favor revisar lo mencionado.",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101239461": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101239464",
+      "fechaCampo": "04/12/2026 15:19",
+      "tecnicoCampo": "Montiel, Juan Fernando",
+      "fallaCampo": "Cliente se comunica via OC informando que la maquina no le permite acceder, se ingresa al equipo encontrando el Windows bloqueado, se requiere asistencia en sitio.",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101239868": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101239464",
+      "fechaCampo": "04/12/2026 15:19",
+      "tecnicoCampo": "Montiel, Juan Fernando",
+      "fallaCampo": "Cliente se comunica via OC informando que la maquina no le permite acceder, se ingresa al equipo encontrando el Windows bloqueado, se requiere asistencia en sitio.",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101240606": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101240717",
+      "fechaCampo": "11/12/2026 16:15",
+      "tecnicoCampo": "Hernandez, Marcos Alberto",
+      "fallaCampo": "Cliente se contacta por equipo con fallo al depositar. Se ingresa al bne y se verifica sin atascos en scrow y con falla de thickness error. Se formatea disco d, se reinstalan SP y Firmware. El fallo persiste, se solicita asistencia. Hay que remasterizar, tiene Aleph 4.29.\r\nContacto: Ivana +5492954571004\r\nHorario: lun a sab 8 a 21hs",
+      "zonaCampo": "La Pampa",
+      "codCierreCampo": "COMPL"
+    },
+    "101240860": {
+      "isDerivado": true,
+      "tipoMatch": "OT Referenciada en Texto",
+      "pedidoCampo": "101240745",
+      "fechaCampo": "11/12/2026 17:13",
+      "tecnicoCampo": "Chiriello, Pablo Javier",
+      "fallaCampo": "Se solicita asistencia tecnica, el equipo no tiene transacciones desde el dia 03/12 ya que el equipo tiene atascos constantes con error en dispositivo, se solicitar verificar cabezal, el mismo fue cambiado hace 1 mes pero esta con fallas continuas y no permite depositar al cliente.",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101240955": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101240957",
+      "fechaCampo": "13/12/2026 16:24",
+      "tecnicoCampo": "Gonzalez Cabrera, Antonio",
+      "fallaCampo": "Cliente se comunica vía OC informando que la máquina permite realizar depósitos de manera intermitente, presentando atascos y emitiendo un ruido fuerte e inusual durante las consignaciones, como si algún componente estuviera por romperse. Se requiere asistencia técnica en sitio para realizar una revisión exhaustiva del equipo.",
+      "zonaCampo": "Sur",
+      "codCierreCampo": "COMPL"
+    },
+    "101241028": {
+      "isDerivado": true,
+      "tipoMatch": "OT Referenciada en Texto",
+      "pedidoCampo": "101240901",
+      "fechaCampo": "12/12/2026 21:53",
+      "tecnicoCampo": "Pavon, Diego Emanuel",
+      "fallaCampo": "cliente se comunica por atasco , se intenta abrir por aplicación el shuter pero no responde, se realiza apagado y encendido completo no abre, se reinicia remotamente pero la falla persiste se solicita asistencia +5492914042884 Melisa horarios: De lunes a sábado de 8 a 21 hs\r\nDomingos y feriados de 8:30 hs a 21 hs",
+      "zonaCampo": "Centro",
+      "codCierreCampo": "COMPL"
+    },
+    "101241418": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101241304",
+      "fechaCampo": "15/12/2026 09:27",
+      "tecnicoCampo": "Garcia, Alejandro Javier",
+      "fallaCampo": "- Falla : rompieron el teclado de atención del cliente.",
+      "zonaCampo": "Oeste",
+      "codCierreCampo": "CEF"
+    },
+    "101241578": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101241624",
+      "fechaCampo": "16/12/2026 11:18",
+      "tecnicoCampo": "Lazzaro, Leonardo",
+      "fallaCampo": "Luego de cada deposito queda fuera de servicio por favor dar asistencia.",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101241579": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101241624",
+      "fechaCampo": "16/12/2026 11:18",
+      "tecnicoCampo": "Lazzaro, Leonardo",
+      "fallaCampo": "Luego de cada deposito queda fuera de servicio por favor dar asistencia.",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101241584": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101241624",
+      "fechaCampo": "16/12/2026 11:18",
+      "tecnicoCampo": "Lazzaro, Leonardo",
+      "fallaCampo": "Luego de cada deposito queda fuera de servicio por favor dar asistencia.",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101241735": {
+      "isDerivado": true,
+      "tipoMatch": "OT Referenciada en Texto",
+      "pedidoCampo": "101241730",
+      "fechaCampo": "16/12/2026 16:38",
+      "tecnicoCampo": "Gonzalez Cabrera, Antonio",
+      "fallaCampo": "Verifica conectividad y transmision con personal de monitoreo // Cliente se contacta por equipo con bolsa ausente, se solicita asistencia con UV a la delegación vía mail. Pero no tiene conexión al equipo para poder revisar el error. Figura en Ninja hace más de una hora sin señal. Se solicita asistencia para verificar router y comunicaciones del equipo. \r\nAdemás el cliente se queja que el equipo tiene fallas reiteradas desde que se instalo el 4/12. Por favor revisar y coordinar con UV. \r\nContacto: Lautaro +5491122548844\r\nHorario: Lun a Vie 7am a 2am",
+      "zonaCampo": "Sur",
+      "codCierreCampo": "COMPL"
+    },
+    "101242091": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101242017",
+      "fechaCampo": "18/12/2026 08:21",
+      "tecnicoCampo": "Godoy, Diego",
+      "fallaCampo": "por favor verificar conexión, no es posible conectarse al equipo",
+      "zonaCampo": "Sur",
+      "codCierreCampo": "COMPL"
+    },
+    "101242193": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101242270",
+      "fechaCampo": "18/12/2026 21:29",
+      "tecnicoCampo": "Lazzaro, Leonardo",
+      "fallaCampo": "Cliente se comunica por error en transacciones no disponibles. No se logra reinstalacion de firmware debido a la inestabilidad de la conexion. Se solicita asistencia. Horario: 8:30 a 21:30\r\nContacto:2994523520",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101242219": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101242017",
+      "fechaCampo": "18/12/2026 08:21",
+      "tecnicoCampo": "Godoy, Diego",
+      "fallaCampo": "por favor verificar conexión, no es posible conectarse al equipo",
+      "zonaCampo": "Sur",
+      "codCierreCampo": "COMPL"
+    },
+    "101242934": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101242966",
+      "fechaCampo": "22/12/2026 23:01",
+      "tecnicoCampo": "Lazzaro, Leonardo",
+      "fallaCampo": "Cliente se contacta vía llamada informando atasco en escrow, se ingreso a remoto se realizo correct, se realizo SP, se realizo reinicio general revisión de validador, el escrow permanece abierto, cliente no observa atascos visibles, se solicita asistencia 2996749098 romina",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101242944": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101243213",
+      "fechaCampo": "23/12/2026 15:58",
+      "tecnicoCampo": "Foschi, Alejandro",
+      "fallaCampo": "las ultimas 3 recaudaciones los porta nos informan que la lata esta bien puesta y trabada! no es un error de bolsa mal colocada\r\n\r\nya asistimos varias veces en conjunto con el técnico y siempre vuelve a tener la misma falla!\r\nFavor de habilitar al cliente a depositar ya que la bolsa esta bien colocada y coordinar una asistencia técnica con repuestos si es necesario para poder darle una solución definitiva.",
+      "zonaCampo": "Contratistas",
+      "codCierreCampo": "COMPL"
+    },
+    "101242972": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101242966",
+      "fechaCampo": "22/12/2026 23:01",
+      "tecnicoCampo": "Lazzaro, Leonardo",
+      "fallaCampo": "Cliente se contacta vía llamada informando atasco en escrow, se ingreso a remoto se realizo correct, se realizo SP, se realizo reinicio general revisión de validador, el escrow permanece abierto, cliente no observa atascos visibles, se solicita asistencia 2996749098 romina",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101243092": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101239464",
+      "fechaCampo": "04/12/2026 15:19",
+      "tecnicoCampo": "Montiel, Juan Fernando",
+      "fallaCampo": "Cliente se comunica via OC informando que la maquina no le permite acceder, se ingresa al equipo encontrando el Windows bloqueado, se requiere asistencia en sitio.",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "COMPL"
+    },
+    "101243771": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101243360",
+      "fechaCampo": "24/12/2026 09:34",
+      "tecnicoCampo": "Ibañez, Pablo Fernando",
+      "fallaCampo": "billetes trabados",
+      "zonaCampo": "Suroeste",
+      "codCierreCampo": "COMPL"
+    },
+    "101244041": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101240679",
+      "fechaCampo": "11/12/2026 13:53",
+      "tecnicoCampo": "Garcia, Alejandro Javier",
+      "fallaCampo": "El cliente se contacta por que le sale error en dispositivo",
+      "zonaCampo": "Oeste",
       "codCierreCampo": "COMPL"
     }
   }

@@ -7,15 +7,31 @@ const outDir = path.resolve(projectRoot, 'src/data');
 
 console.log('🚀 Procesando Reportes de Análisis Atenciones (Patagonia & Suroeste)...');
 
-// Cargar técnicos de referencia de la supervisión
+// Cargar nómina estricta de técnicos a cargo de la supervisión (sin agregados foráneos)
+function normTech(val) {
+  return String(val || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isUnassignedTech(val) {
+  const n = normTech(val);
+  return !n || n === '-' || n === '0' || n.includes('sin asignar');
+}
+
 const misTecnicosData = require(path.resolve(projectRoot, 'src/data/zonasTecnicosReferencia.json'));
-const myTechSet = new Set(misTecnicosData.map(t => (t.nombre || '').toLowerCase().trim()));
-myTechSet.add('deus, mariano');
-myTechSet.add('hernandez, marcos alberto');
-myTechSet.add('lazzaro, leonardo');
-myTechSet.add('ibañez, pablo fernando');
-myTechSet.add('torres, florencia');
-myTechSet.add('costanzo, pablo');
+const myTechSet = new Set();
+const myTechCanonicalMap = new Map();
+misTecnicosData.forEach(t => {
+  const n = normTech(t.nombre);
+  if (n) {
+    myTechSet.add(n);
+    myTechCanonicalMap.set(n, t);
+  }
+});
 
 const mySuroesteZones = new Set(['IN BAR', 'IN CIP', 'IN NQN']);
 
@@ -150,23 +166,15 @@ const ZONA_TECNICA_TO_LOCAL = {
   'IN RGA': 'Contratistas'
 };
 
-const myTechMap = new Map();
-misTecnicosData.forEach(z => {
-  myTechMap.set(z.nombre.toLowerCase().trim(), z);
-});
+const myTechMap = myTechCanonicalMap;
 
 function resolveZonaLocal(rawZona, tecName) {
+  const tNorm = normTech(tecName);
+  if (tNorm && myTechMap.has(tNorm)) {
+    return myTechMap.get(tNorm).zonaLocal;
+  }
   if (rawZona && ZONA_TECNICA_TO_LOCAL[rawZona.trim()]) {
     return ZONA_TECNICA_TO_LOCAL[rawZona.trim()];
-  }
-  if (tecName) {
-    const tNorm = tecName.toLowerCase().trim();
-    if (myTechMap.has(tNorm)) {
-      return myTechMap.get(tNorm).zonaLocal;
-    }
-    for (const [k, v] of myTechMap.entries()) {
-      if (k.includes(tNorm) || tNorm.includes(k)) return v.zonaLocal;
-    }
   }
   return 'General';
 }
@@ -196,16 +204,90 @@ console.log('⚙️ Procesando Reportes de SLA...');
 const fSlaPat = path.resolve(projectRoot, 'Reportes/Reporte Sla Patagonia.xls');
 const fSlaSur = path.resolve(projectRoot, 'Reportes/Reporte Sla Suroeste.xls');
 
+function parseSlaFlag(val) {
+  if (val === null || val === undefined || val === '') return null;
+  if (typeof val === 'number') return val === 0 ? 0 : 1;
+  const s = String(val).trim().toLowerCase();
+  if (!s) return null;
+  if (s === '0' || s === 'n' || s === 'no' || s === 'false') return 0;
+  if (s === '1' || s === 's' || s === 'si' || s === 'sí' || s === 'true') return 1;
+  const num = Number(s);
+  if (!isNaN(num)) return num === 0 ? 0 : 1;
+  return null;
+}
+
+function parseTiempoExcedido(raw) {
+  if (raw === null || raw === undefined || raw === '' || raw === '-') {
+    return { str: '00:00', isExceeded: false, exactMinutes: 0, hours: 0 };
+  }
+  if (typeof raw === 'number') {
+    if (raw <= 0) {
+      const absSec = Math.round(Math.abs(raw) * 86400);
+      const h = String(Math.floor(absSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((absSec % 3600) / 60)).padStart(2, '0');
+      const sec = String(absSec % 60).padStart(2, '0');
+      return { str: raw === 0 ? '00:00' : `-${h}:${m}:${sec}`, isExceeded: false, exactMinutes: 0, hours: 0 };
+    }
+    const totalSec = Math.round(raw * 86400);
+    const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+    const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    const sec = String(totalSec % 60).padStart(2, '0');
+    const exactMinutes = totalSec / 60;
+    return { str: `${h}:${m}:${sec}`, isExceeded: exactMinutes > 0, exactMinutes, hours: Number((exactMinutes / 60).toFixed(2)) };
+  }
+  const s = String(raw).trim();
+  const isNegative = s.startsWith('-');
+  const clean = s.replace(/^[+-]/, '').trim();
+  const parts = clean.split(':').map(Number);
+  if (parts.length >= 2 && parts.every(n => !isNaN(n))) {
+    const h = Math.abs(parts[0] || 0);
+    const m = Math.abs(parts[1] || 0);
+    const sec = parts.length >= 3 ? Math.abs(parts[2] || 0) : 0;
+    const exactMinutes = h * 60 + m + sec / 60;
+    if (isNegative || exactMinutes <= 0) {
+      return { str: s, isExceeded: false, exactMinutes: 0, hours: 0 };
+    }
+    return { str: s, isExceeded: true, exactMinutes, hours: Number((exactMinutes / 60).toFixed(2)) };
+  }
+  return { str: s, isExceeded: false, exactMinutes: 0, hours: 0 };
+}
+
+function summarizeOfficialAcc(acc) {
+  const total = acc.total;
+  const totalHorasExcedidas = Number((acc.exactMinutes / 60).toFixed(1));
+  return {
+    total,
+    tsCumplidos: acc.tsCumplidos,
+    tsVencidos: acc.tsVencidos,
+    pctTs: total > 0 ? Number(((acc.tsCumplidos / total) * 100).toFixed(2)) : 0,
+    pctTsFuera: total > 0 ? Number(((acc.tsVencidos / total) * 100).toFixed(2)) : 0,
+    trCumplidos: acc.trCumplidos,
+    trVencidos: acc.trVencidos,
+    pctTr: total > 0 ? Number(((acc.trCumplidos / total) * 100).toFixed(2)) : 0,
+    pctTrFuera: total > 0 ? Number(((acc.trVencidos / total) * 100).toFixed(2)) : 0,
+    pedidosConExceso: acc.pedidosConExceso,
+    totalMinutosExcedidos: Math.round(acc.exactMinutes),
+    totalHorasExcedidas,
+    promedioHorasPorVencidoTs: acc.tsVencidos > 0 ? Number((totalHorasExcedidas / acc.tsVencidos).toFixed(1)) : 0
+  };
+}
+
 let slaData = [];
 let maxFechaFinSlaTs = 0;
 let maxFechaFinSlaStr = '13/09/2026';
 const ordersWithStockInSla = new Set();
+const officialSlaAcc = {
+  PATAGONIA: { total: 0, tsCumplidos: 0, tsVencidos: 0, trCumplidos: 0, trVencidos: 0, pedidosConExceso: 0, exactMinutes: 0 },
+  SUROESTE: { total: 0, tsCumplidos: 0, tsVencidos: 0, trCumplidos: 0, trVencidos: 0, pedidosConExceso: 0, exactMinutes: 0 }
+};
 
 function processSlaFile(filePath, isSuroeste = false) {
   if (!fs.existsSync(filePath)) return [];
   const wb = XLSX.readFile(filePath);
   const ws = wb.Sheets[wb.SheetNames[0]];
   const raw = XLSX.utils.sheet_to_json(ws, { range: 5, defval: '' });
+  const regionKey = isSuroeste ? 'SUROESTE' : 'PATAGONIA';
+  const regAcc = officialSlaAcc[regionKey];
 
   const result = [];
   raw.forEach((r) => {
@@ -217,10 +299,25 @@ function processSlaFile(filePath, isSuroeste = false) {
       return;
     }
 
-    // Regla: En el Reporte SLA solo deben aparecer los cierres CEF, CEFIC y COMPL. El resto debe ser excluido.
-    const codCierre = String(r['Cod Cierre'] || r['CODIGOCIERRE'] || '').trim().toUpperCase();
-    if (codCierre !== 'CEF' && codCierre !== 'CEFIC' && codCierre !== 'COMPL') {
-      return;
+    const tsFlag = parseSlaFlag(r['Cumplio SLA TS']);
+    const trFlag = parseSlaFlag(r['Cumplio SLA TR']);
+    if (tsFlag === null && trFlag === null) return;
+
+    const cumplioSlaTs = tsFlag !== null ? tsFlag : 1;
+    const cumplioSlaTr = trFlag !== null ? trFlag : cumplioSlaTs;
+
+    const rawTiempoExcedido = r['Tiempo SLA Exededido'] !== undefined && r['Tiempo SLA Exededido'] !== ''
+      ? r['Tiempo SLA Exededido']
+      : (r['Tiempo SLA Excedido'] || '00:00');
+    const parsedExc = parseTiempoExcedido(rawTiempoExcedido);
+
+    // 1. Acumular resumen oficial exacto de la planilla (Patagonia: 90,66% TS y 84,59% TR sobre las 6.030 filas del Excel)
+    regAcc.total++;
+    if (cumplioSlaTs === 1) regAcc.tsCumplidos++; else regAcc.tsVencidos++;
+    if (cumplioSlaTr === 1) regAcc.trCumplidos++; else regAcc.trVencidos++;
+    if (parsedExc.isExceeded && (cumplioSlaTs === 0 || cumplioSlaTr === 0)) {
+      regAcc.pedidosConExceso++;
+      regAcc.exactMinutes += parsedExc.exactMinutes;
     }
 
     const rawFechaFin = r['Fecha Fin'] || r['FECHA FIN'] || r['Marca Fin'];
@@ -240,11 +337,18 @@ function processSlaFile(filePath, isSuroeste = false) {
       ordersWithStockInSla.add(ped);
     }
 
-    const cumplioSlaVal = Number(r['Cumplio SLA TS']) === 1 || String(r['Cumplio SLA TS']).toUpperCase() === 'S' ? 1 : 0;
+    // 2. Filtrado estricto de técnicos para filas individuales: sólo técnicos a cargo de la supervisión
+    const rawTecAsig = String(r['Tecnico Asig'] || '').trim();
+    const rawTecZona = String(r['Tecnico Zona'] || '').trim();
+    const matchedTech = !isUnassignedTech(rawTecAsig)
+      ? myTechMap.get(normTech(rawTecAsig))
+      : myTechMap.get(normTech(rawTecZona));
+    if (!matchedTech) return;
+
+    const tecAsistio = matchedTech.nombre;
+    const tecZona = myTechMap.get(normTech(rawTecZona))?.nombre || matchedTech.nombre;
     const negocio = getNegocio(r);
-    const tecAsistio = String(r['Tecnico Asig'] || r['Tecnico Zona'] || '').trim();
-    const tecZona = String(r['Tecnico Zona'] || '').trim();
-    const zonaLocal = resolveZonaLocal(rawZona, tecAsistio || tecZona);
+    const zonaLocal = matchedTech.zonaLocal || resolveZonaLocal(rawZona, tecAsistio);
 
     const rawFechaAlta = r['Fecha Alta'] || r['FECHA ALTA'] || r['Fecha Cita'];
     const rawHoraAlta = r['Hora Alta'] || r['HORA ALTA'] || '';
@@ -259,10 +363,12 @@ function processSlaFile(filePath, isSuroeste = false) {
     const detalleFalla = String(r['Falla Informada'] || r['Falla Encontrada'] || r['FALLA INFORMADA'] || '').trim();
     const modelo = String(r['Modelo'] || r['MODELO'] || '').trim();
     const obsControl = String(r['Observaciones'] || r['OBSERVACIONES'] || '').trim();
+    const codCierre = String(r['Cod Cierre'] || r['CODIGOCIERRE'] || 'COMPL').trim().toUpperCase();
 
     const row = {
       id: `sla_${ped}`,
       PEDIDO: ped,
+      REGION: regionKey,
       CLIENTE: String(r['Cliente'] || r['CLIENTE'] || '').trim(),
       ATM: String(r['ATM ID'] || r['ATM'] || '').trim(),
       DIRECCION: String(r['Direccion'] || r['DIRECCION'] || '').trim(),
@@ -277,13 +383,20 @@ function processSlaFile(filePath, isSuroeste = false) {
       'FECHA FIN': fechaFinStr,
       'MARCA FIN': marcaFinStr,
       'TIEMPO DE ASISTENCIA': tiempoLabor || '-',
+      'Tiempo SLA Exededido': parsedExc.str,
+      'TIEMPO SLA EXCEDIDO': parsedExc.str,
+      'MINUTOS SLA EXCEDIDO': Math.round(parsedExc.exactMinutes),
+      'HORAS SLA EXCEDIDAS': parsedExc.hours,
       'Dif sincro': difSincro,
       'DETALLE FALLA': detalleFalla || 'Falla Informada SLA',
       MODELO: modelo || 'ATM',
       MPCR: modelo || 'ATM',
       'OBSERVACIONES CONTROL': obsControl || '-',
-      'CODIGO CIERRE': String(r['Cod Cierre'] || r['CODIGOCIERRE'] || 'COMPL').trim(),
-      'CUMPLIO SLA': cumplioSlaVal,
+      'CODIGO CIERRE': codCierre || 'COMPL',
+      'CUMPLIO SLA': cumplioSlaTs,
+      'Cumplio SLA TS': cumplioSlaTs,
+      'CUMPLIO SLA TR': cumplioSlaTr,
+      'Cumplio SLA TR': cumplioSlaTr,
       'FALLA RECURRENTE': String(r['Falla Recurrente'] || 'N').trim().toUpperCase() === 'S' ? 'S' : 'N',
       NEGOCIO: negocio,
       'CONCEPTO LLAMADA': String(r['Tipo'] || 'SERVICE CALL').trim(),
@@ -418,16 +531,14 @@ function processSuspendidosFile(filePath, isSuroeste = false) {
       return;
     }
 
-    // 2. Pedidos presenciales con visita a campo
-    if (!tecFinal || tecFinal.toUpperCase() === 'SIN ASIGNAR') {
+    // 2. Pedidos presenciales con visita a campo: EXCLUSIVAMENTE técnicos a cargo del supervisor
+    const activeFieldTech = !isUnassignedTech(tecAsistio) ? tecAsistio : tecAsignado;
+    if (isUnassignedTech(activeFieldTech)) {
       return;
     }
 
-    const isMyTech = myTechSet.has(tecFinal.toLowerCase()) ||
-                     (tecAsistio && myTechSet.has(tecAsistio.toLowerCase())) ||
-                     (tecAsignado && myTechSet.has(tecAsignado.toLowerCase()));
-
-    if (!isMyTech && !isMyZone) {
+    const matchedTech = myTechMap.get(normTech(activeFieldTech));
+    if (!matchedTech) {
       return;
     }
 
@@ -437,6 +548,7 @@ function processSuspendidosFile(filePath, isSuroeste = false) {
     }
 
     const usedPartInSla = ordersWithStockInSla.has(ped);
+    const canonicalZonaTech = myTechMap.get(normTech(tecZona))?.nombre || matchedTech.nombre;
 
     const row = {
       id: `susp_${ped}`,
@@ -447,9 +559,9 @@ function processSuspendidosFile(filePath, isSuroeste = false) {
       LOCALIDAD: String(r['LOCALIDAD'] || r['Localidad'] || '').trim(),
       PROVINCIA: String(r['PROVINCIA'] || r['Provincia'] || '').trim(),
       ZONA: rawZona,
-      'ZONA LOCAL': zonaLocal,
-      'TECNICO ASISTIO': tecAsistio || tecAsignado,
-      'TECNICO ZONA': tecZona,
+      'ZONA LOCAL': matchedTech.zonaLocal || zonaLocal,
+      'TECNICO ASISTIO': matchedTech.nombre,
+      'TECNICO ZONA': canonicalZonaTech,
       'MARCA ALTA': marcaAltaStr || fechaFinStr,
       FECHAALTA: excelDateToString(rawFechaAlta, false),
       'MARCA INICIO': marcaInicioStr || '-',
@@ -519,34 +631,60 @@ extractedTelcaRows.forEach(r => {
 });
 telcaData = Array.from(telcaMap.values()).filter(r => !String(r.PEDIDO || '').toLowerCase().includes('total'));
 
-// Guardar archivos JSON
+// Guardar archivos JSON (sincronizando también public/data si existe)
+const publicDataDir = path.resolve(projectRoot, 'public/data');
+function writeSyncedJson(fileName, payload, pretty = false) {
+  const str = pretty ? JSON.stringify(payload, null, 2) : JSON.stringify(payload);
+  fs.writeFileSync(path.join(outDir, fileName), str);
+  if (fs.existsSync(publicDataDir)) {
+    fs.writeFileSync(path.join(publicDataDir, fileName), str);
+  }
+}
+
 if (suspendidosData.length > 0) {
-  fs.writeFileSync(path.join(outDir, 'analisisSuspendidosData.json'), JSON.stringify(suspendidosData));
+  writeSyncedJson('analisisSuspendidosData.json', suspendidosData);
 }
 if (slaData.length > 0) {
-  fs.writeFileSync(path.join(outDir, 'analisisSlaData.json'), JSON.stringify(slaData));
+  writeSyncedJson('analisisSlaData.json', slaData);
 }
 if (telcaData.length > 0) {
-  fs.writeFileSync(path.join(outDir, 'analisisTelcaData.json'), JSON.stringify(telcaData));
+  writeSyncedJson('analisisTelcaData.json', telcaData);
   console.log(`✅ Archivo analisisTelcaData.json guardado con éxito (${telcaData.length} registros totales)`);
 }
 
-// Guardar metadata
+const patOficial = summarizeOfficialAcc(officialSlaAcc.PATAGONIA);
+const surOficial = summarizeOfficialAcc(officialSlaAcc.SUROESTE);
+const consOficial = summarizeOfficialAcc({
+  total: officialSlaAcc.PATAGONIA.total + officialSlaAcc.SUROESTE.total,
+  tsCumplidos: officialSlaAcc.PATAGONIA.tsCumplidos + officialSlaAcc.SUROESTE.tsCumplidos,
+  tsVencidos: officialSlaAcc.PATAGONIA.tsVencidos + officialSlaAcc.SUROESTE.tsVencidos,
+  trCumplidos: officialSlaAcc.PATAGONIA.trCumplidos + officialSlaAcc.SUROESTE.trCumplidos,
+  trVencidos: officialSlaAcc.PATAGONIA.trVencidos + officialSlaAcc.SUROESTE.trVencidos,
+  pedidosConExceso: officialSlaAcc.PATAGONIA.pedidosConExceso + officialSlaAcc.SUROESTE.pedidosConExceso,
+  exactMinutes: officialSlaAcc.PATAGONIA.exactMinutes + officialSlaAcc.SUROESTE.exactMinutes
+});
+
+// Guardar metadata con métricas oficiales TS y TR de la planilla SLA
 const summary = {
   fechaActualizacion: maxFechaFinSuspendidosStr || '18/10/2026',
   fechaActualizacionSuspendidos: maxFechaFinSuspendidosStr || '18/10/2026',
   fechaActualizacionSla: maxFechaFinSlaStr || '18/10/2026',
   fechaActualizacionTelca: maxFechaFinTelcaStr || '18/10/2026',
-  fuente: 'Reportes Activos (Patagonia & Suroeste)',
+  fuente: 'Reportes Activos (Patagonia & Suroeste - Técnicos Supervisados)',
   totalSuspendidos: suspendidosData.length,
   totalSla: slaData.length,
   totalTelca: telcaData.length,
   repuestosUtilizadosSla: ordersWithStockInSla.size,
   pctRepuestosSla: Number(((ordersWithStockInSla.size / (slaData.length || 1)) * 100).toFixed(1)),
-  totalGeneral: suspendidosData.length + slaData.length + telcaData.length
+  totalGeneral: suspendidosData.length + slaData.length + telcaData.length,
+  slaOficial: {
+    patagonia: patOficial,
+    suroeste: surOficial,
+    consolidado: consOficial
+  }
 };
 fs.writeFileSync(path.join(outDir, 'analisisMetadata.json'), JSON.stringify(summary, null, 2));
 
 console.log('🎉 Extracción y normalización de Análisis Atenciones completada con éxito!');
-console.log(summary);
-console.log(summary);
+console.log(`📊 SLA Oficial Patagonia -> TS: ${patOficial.pctTs}% (${patOficial.tsCumplidos}/${patOficial.total}) | TR: ${patOficial.pctTr}% (${patOficial.trCumplidos}/${patOficial.total}) | Excedido: ${patOficial.totalHorasExcedidas} hs`);
+console.log(`📊 SLA Oficial Suroeste  -> TS: ${surOficial.pctTs}% (${surOficial.tsCumplidos}/${surOficial.total}) | TR: ${surOficial.pctTr}% (${surOficial.trCumplidos}/${surOficial.total}) | Excedido: ${surOficial.totalHorasExcedidas} hs`);

@@ -770,7 +770,13 @@ export interface AnalisisRow {
   Tipo?: string;
   'SOLICITUD REPUESTO'?: string;
   'CUMPLIO SLA'?: number;
+  'CUMPLIO SLA TR'?: number;
   'Cumplio SLA TS'?: number;
+  'Cumplio SLA TR'?: number;
+  'TIEMPO SLA EXCEDIDO'?: string;
+  'MINUTOS SLA EXCEDIDO'?: number;
+  'HORAS SLA EXCEDIDAS'?: number;
+  REGION?: string;
   'FALLA RECURRENTE'?: string;
   'Falla Recurrente'?: string;
   NEGOCIO?: string;
@@ -794,6 +800,22 @@ export interface AnalisisRow {
   [key: string]: any;
 }
 
+export interface SlaOfficialSheetSummary {
+  total: number;
+  tsCumplidos: number;
+  tsVencidos: number;
+  pctTs: number;
+  pctTsFuera: number;
+  trCumplidos: number;
+  trVencidos: number;
+  pctTr: number;
+  pctTrFuera: number;
+  pedidosConExceso: number;
+  totalMinutosExcedidos: number;
+  totalHorasExcedidas: number;
+  promedioHorasPorVencidoTs: number;
+}
+
 export interface AnalisisMetadata {
   fechaActualizacion: string;
   fechaActualizacionSuspendidos?: string;
@@ -804,6 +826,11 @@ export interface AnalisisMetadata {
   totalSla: number;
   totalTelca: number;
   totalGeneral: number;
+  slaOficial?: {
+    patagonia?: SlaOfficialSheetSummary;
+    suroeste?: SlaOfficialSheetSummary;
+    consolidado?: SlaOfficialSheetSummary;
+  };
 }
 
 // ==========================================
@@ -844,6 +871,8 @@ export interface SlaCausalidadAuditItem {
   tiempoSlaExcedidoStr: string;
   tiempoSlaExcedidoMinutos: number;
   horasExcedidas: number;
+  cumplioSlaTs?: 0 | 1;
+  cumplioSlaTr?: 0 | 1;
   stockFlow: number;
   motivoCot: string;
   motivoCotDetalle: string;
@@ -882,10 +911,16 @@ export interface SlaCausalidadAuditItem {
 export interface SlaCausalidadesResumen {
   fechaCorte: string;
   totalVencidos: number;
+  totalVencidosTr?: number;
   totalHorasSlaPerdidas: number;
   promedioHorasPorVencido: number;
   pedidosConRepuestoEnBuzon: number;
   porcentajeConRepuesto: number;
+  slaOficial?: {
+    patagonia?: SlaOfficialSheetSummary;
+    suroeste?: SlaOfficialSheetSummary;
+    consolidado?: SlaOfficialSheetSummary;
+  };
   
   porCategoria: {
     catA_stockCentral: { count: number; horas: number; pct: number };
