@@ -1,3 +1,4 @@
+2026-12-29 | Carga Laboral: filtro Técnico dependiente de Zona + solo nómina supervisada | src/components/CargaLaboralView.tsx, src/features/carga-laboral/supervisedWeeklyFilter.ts | tsc --noEmit OK
 2026-12-29 | Reglas Relevamientos/Instalación/TAD-PROSEGUR | orderClassification.ts, browserSuspendidosProcessor.ts, browserSlaCausalProcessor.ts, hallAiService.ts | tsc --noEmit OK
 2026-12-29 | HAL IA lee reportes vivos | src/features/hall-ai/hallLiveReports.ts, src/services/hallAiService.ts | build vite
 # SESSIONS_LOG.md â€” BitÃ¡cora Compacta de Sesiones (`< 12 KB` mÃ¡x.)

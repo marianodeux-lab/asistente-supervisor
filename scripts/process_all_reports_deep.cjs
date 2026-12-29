@@ -576,7 +576,7 @@ if (fs.existsSync(fileAdicionalesSur)) {
   const adSurWb = XLSX.readFile(fileAdicionalesSur);
   const adSurData = XLSX.utils.sheet_to_json(adSurWb.Sheets[adSurWb.SheetNames[0]]);
   const allowedZonesStrict = new Set(['IN BAR', 'IN CIP', 'IN NQN']);
-  const allowedSuroesteTechs = new Set(['torres, florencia', 'ibañez, pablo fernando', 'lazzaro, leonardo']);
+  const allowedSuroesteTechs = new Set(['de simone, federico', 'torres, florencia', 'ibañez, pablo fernando', 'lazzaro, leonardo']);
   let countSurValidos = 0;
 
   adSurData.forEach(r => {

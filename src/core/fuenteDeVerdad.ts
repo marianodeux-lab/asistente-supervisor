@@ -861,7 +861,7 @@ export const NOMINA_TECNICOS_SUPERVISION: TecnicoSupervisionNode[] = [
     subTotal: 84
   },
   {
-    nombre: 'Torres, Florencia',
+    nombre: 'De Simone, Federico',
     region: 'CENTRO-OESTE',
     zonaLocal: 'Suroeste / Centro-Oeste',
     zonaTecnica: 'IN BAR',

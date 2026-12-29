@@ -36,6 +36,14 @@ export function isUnassignedTechLabel(name?: string | null): boolean {
 let activeZonasList: ZonaTecnicoRef[] = zonasReferenciaRaw as unknown as ZonaTecnicoRef[];
 let activeTechMap = buildTechMap(activeZonasList);
 
+/**
+ * Alias históricos: técnico que ya no está → titular actual de la zona.
+ * Conserva el historial de atenciones del anterior, atribuido a la zona del actual.
+ */
+const TECH_ALIASES: Record<string, string> = {
+  'torres, florencia': 'de simone, federico',
+};
+
 function buildTechMap(list: ZonaTecnicoRef[]): Map<string, ZonaTecnicoRef> {
   const map = new Map<string, ZonaTecnicoRef>();
   list.forEach((z) => {
@@ -44,6 +52,10 @@ function buildTechMap(list: ZonaTecnicoRef[]): Map<string, ZonaTecnicoRef> {
     if (norm && norm !== 'total') {
       map.set(norm, z);
     }
+  });
+  Object.entries(TECH_ALIASES).forEach(([old, current]) => {
+    const target = map.get(normalizeTechName(current));
+    if (target && !map.has(normalizeTechName(old))) map.set(normalizeTechName(old), target);
   });
   return map;
 }

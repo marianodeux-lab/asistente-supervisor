@@ -37,6 +37,7 @@ import {
   CargaLaboralDia, 
   PedidoDiaItem 
 } from '../types';
+import { getTecnicosSupervisados, getZonasSupervisadas } from '../features/carga-laboral/supervisedWeeklyFilter';
 import cargaLaboralSemanalRaw from '../data/cargaLaboralSemanalData.json';
 
 const cargaSemanalData = cargaLaboralSemanalRaw as unknown as CargaLaboralSemanalPayload;
@@ -68,14 +69,10 @@ export const CargaLaboralView: React.FC<CargaLaboralViewProps> = ({ data, zonas 
 
   // Available technicians filtered by weekly zone
   const tecnicosPorZonaSemanal = useMemo(() => {
-    const tecsSet = new Set<string>();
-    cargaSemanalData.resumenSemanas.forEach(item => {
-      if (zonaSemanal === 'ALL' || item.zonaLocal.toLowerCase() === zonaSemanal.toLowerCase()) {
-        tecsSet.add(item.tecnico);
-      }
-    });
-    return Array.from(tecsSet).sort();
+    return getTecnicosSupervisados(cargaSemanalData.resumenSemanas, zonaSemanal);
   }, [zonaSemanal]);
+
+  const zonasSemanales = useMemo(() => getZonasSupervisadas(), []);
 
   // Current weekly item for the selected technician and week
   const cargaSemanalActual = useMemo<CargaLaboralSemanalItem | null>(() => {
@@ -116,16 +113,9 @@ export const CargaLaboralView: React.FC<CargaLaboralViewProps> = ({ data, zonas 
   // Handler to update zone and auto-select first tech
   const handleZonaSemanalChange = (newZona: string) => {
     setZonaSemanal(newZona);
-    const tecs = Array.from(new Set(
-      cargaSemanalData.resumenSemanas
-        .filter(s => newZona === 'ALL' || s.zonaLocal.toLowerCase() === newZona.toLowerCase())
-        .map(s => s.tecnico)
-    )).sort();
-
-    if (tecs.length > 0) {
-      if (!tecs.includes(tecnicoSeleccionado)) {
-        setTecnicoSeleccionado(tecs[0]);
-      }
+    const tecs = getTecnicosSupervisados(cargaSemanalData.resumenSemanas, newZona);
+    if (tecs.length > 0 && !tecs.includes(tecnicoSeleccionado)) {
+      setTecnicoSeleccionado(tecs[0]);
     }
   };
 
@@ -253,9 +243,9 @@ export const CargaLaboralView: React.FC<CargaLaboralViewProps> = ({ data, zonas 
                   className="bg-transparent text-white font-bold text-xs focus:outline-none cursor-pointer"
                 >
                   <option value="ALL" className="bg-slate-950 text-white">Todas las Zonas</option>
-                  {zonas.map(z => (
-                    <option key={z.id} value={z.id} className="bg-slate-950 text-white">
-                      {z.nombre}
+                  {zonasSemanales.map(z => (
+                    <option key={z} value={z} className="bg-slate-950 text-white">
+                      Zona {z}
                     </option>
                   ))}
                 </select>
