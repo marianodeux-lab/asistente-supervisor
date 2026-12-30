@@ -18,6 +18,7 @@ import {
 import { Ticket } from '../types';
 import zonasReferencia from '../data/zonasTecnicosReferencia.json';
 import { formatTimeClean } from '../utils/formatters';
+import { isTicketCoordinatedForTech } from '../features/agenda/controlInicioEngine';
 
 interface TechnicianDailyAgendaModalProps {
   isOpen: boolean;
@@ -58,15 +59,10 @@ export const TechnicianDailyAgendaModal: React.FC<TechnicianDailyAgendaModalProp
 
   const isContractor = techInfo?.zonaLocal === 'Contratistas';
 
-  // All tickets assigned to this technician
+  // All tickets strictly assigned/coordinated to this technician (Tec Asignado only)
   const techAllTickets = useMemo(() => {
     if (!tecnicoNombre) return [];
-    const norm = tecnicoNombre.toLowerCase().trim();
-    return tickets.filter(t => {
-      const tec = (t.tecnico || '').toLowerCase().trim();
-      const tecZ = (t.tecnicoZona || '').toLowerCase().trim();
-      return tec === norm || tecZ === norm || tec.includes(norm) || norm.includes(tec);
-    });
+    return tickets.filter((t) => isTicketCoordinatedForTech(t, tecnicoNombre));
   }, [tickets, tecnicoNombre]);
 
   // Counts for Day Tabs

@@ -901,8 +901,9 @@ function parseAgendaSheet(filePath, tipoOrigen, defaultZona) {
 
     const luno = String(r['Luno'] || r['LUNO'] || r['ATM'] || '').trim();
     const cliente = String(r['Cliente'] || r['CLIENTE'] || 'Cliente').trim();
-    const tecAsignado = String(r['Tec Asignado'] || r['Tecnico'] || r['TECNICO'] || r['Tec Zona'] || 'Sin Asignar').trim();
-    const tecZona = String(r['Tec Zona'] || tecAsignado).trim();
+    const rawTecAsignado = String(r['Tec Asignado'] || r['Tecnico'] || r['TECNICO'] || '').trim();
+    const tecAsignado = rawTecAsignado || 'SIN ASIGNAR';
+    const tecZona = String(r['Tec Zona'] || rawTecAsignado || 'SIN ASIGNAR').trim();
     const loc = String(r['Localidad'] || r['LOCALIDAD'] || 'Patagonia').trim();
     const dir = String(r['Direccion'] || r['DIRECCION'] || '').trim();
     const rawZona = String(r['Zona'] || r['Zona Local'] || defaultZona || 'Patagonia').trim();
@@ -956,10 +957,10 @@ function parseAgendaSheet(filePath, tipoOrigen, defaultZona) {
       return null;
     }
 
-    // Filter Asignados: Only keep Mis Técnicos in Patagonia/Suroeste with M === 'S' in year 2026
+    // Filter Asignados: estrictamente Tec Asignado perteneciente a la supervisión con M === 'S'
     if (tipoOrigen === 'Asignados') {
       const isM_S = mValue === 'S';
-      const isMyPatTec = misTecnicosNombres.has(normTech(tecAsignado)) || misTecnicosNombres.has(normTech(tecZona));
+      const isMyPatTec = !isUnassignedTech(tecAsignado) && misTecnicosNombres.has(normTech(tecAsignado));
       const isYear2026 = fCoorDate.includes('2026') || (r['Fecha Vto'] && String(r['Fecha Vto']).includes('2026'));
       if (!isM_S || !isMyPatTec || !isYear2026) {
         return null;
@@ -1263,11 +1264,10 @@ console.log(`✅ Agenda Diaria Unificada: ${unifiedAgenda.length} pedidos totale
 const controlInicioList = zonasListRef.map(tec => {
   const tecNorm = tec.nombre.toLowerCase().trim();
 
-  // Filtrar todos los pedidos de este técnico en la agenda diaria unificada
+  // Filtrar únicamente los pedidos asignados a este técnico (Tec Asignado, nunca Tec Zona ni SIN ASIGNAR)
   const techTickets = unifiedAgenda.filter(t => {
-    const tTec = (t.tecnico || '').toLowerCase().trim();
-    const tTecZ = (t.tecnicoZona || '').toLowerCase().trim();
-    return tTec === tecNorm || tTecZ === tecNorm || tTec.includes(tecNorm) || tecNorm.includes(tTec);
+    if (isUnassignedTech(t.tecnico)) return false;
+    return normTech(t.tecnico) === normTech(tec.nombre);
   });
 
   // Ordenar cronológicamente: fecha y hora coordinada

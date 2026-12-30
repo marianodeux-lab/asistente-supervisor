@@ -4,6 +4,7 @@ import { parseExcelFile } from '../../services/excelProcessor';
 import { ReportSyncService } from '../../services/reportSyncService';
 import { processStockFiles, syncStockProcessorQuotas, syncStockProcessorZonas } from '../../services/stockProcessor';
 import { MpPendienteDetalle, StockFijoItem, Ticket, ZonaTecnicoRef } from '../../types';
+import { mergeAgendaSlotTickets } from '../agenda/controlInicioEngine';
 import { processSlaWorkbookFullInBrowser, rebuildLiveCausalidadesIfAvailable } from '../sla/browserSlaCausalProcessor';
 import { formatSlaPct } from '../sla/slaMetricsEngine';
 import {
@@ -21,7 +22,6 @@ export type { ReportSlotStatus, SlotProcessOutcome } from './slotWorkbookUtils';
 export { loadPersistedSlotStatuses } from './slotWorkbookUtils';
 
 const sessionStockFiles = new Map<string, File>();
-const sessionAgendaBySlot = new Map<string, Ticket[]>();
 const sessionMpBySlot = new Map<string, MpPendienteDetalle[]>();
 
 export async function processReportSlotUpload(params: {
@@ -47,15 +47,14 @@ export async function processReportSlotUpload(params: {
     return st;
   };
 
-  // 1. AGENDA DIARIA (Live merge + Multi-PC Sync)
+  // 1. AGENDA DIARIA (Deterministic Slot Replacement + Multi-PC Sync)
   if (slot.group === 'AGENDA_DIARIA') {
     const parsed = await parseExcelFile(new File([file], slot.canonicalFileHint, { type: file.type }));
-    sessionAgendaBySlot.set(slot.id, parsed.tickets);
-    const mergedMap = new Map<string, Ticket>();
-    currentTickets.forEach((t) => mergedMap.set(t.pedido, t));
-    sessionAgendaBySlot.forEach((list) => list.forEach((t) => mergedMap.set(t.pedido, mergedMap.has(t.pedido) ? { ...mergedMap.get(t.pedido)!, ...t } : t)));
-
-    const unified = Array.from(mergedMap.values());
+    const unified = mergeAgendaSlotTickets({
+      slotId: slot.id,
+      incomingTickets: parsed.tickets,
+      currentTickets,
+    });
     const sync = await ReportSyncService.upsertReportDataset('agenda_activa', unified, {
       updated_by: authorName, archivos_origen: [slot.reportName], total_registros: unified.length, tamaño_kb: sizeKb,
     });

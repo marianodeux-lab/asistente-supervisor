@@ -36,13 +36,14 @@ import {
   CalendarDays,
   ExternalLink
 } from 'lucide-react';
-import { Ticket, TecnicoInfo, ZonaInfo, EquipoCronico, ControlInicioItem } from '../types';
+import { Ticket, TecnicoInfo, ZonaInfo, EquipoCronico } from '../types';
 import zonasReferencia from '../data/zonasTecnicosReferencia.json';
-import controlInicioRaw from '../data/controlInicioData.json';
 import agendaDataRaw from '../data/agendaData.json';
 import { formatTimeClean, ZONA_TECNICA_TO_LOCAL, getZonaLabelWithLocal } from '../utils/formatters';
 import { TechnicianDailyAgendaModal } from './TechnicianDailyAgendaModal';
 import { MapaAgendaDiaria } from './MapaAgendaDiaria';
+import { ControlInicioJornadaPanel } from '../features/agenda/ControlInicioJornadaPanel';
+import { buildDynamicControlInicioList, sanitizeLiveAgendaTickets } from '../features/agenda/controlInicioEngine';
 
 interface SlaMonitorProps {
   tickets: Ticket[];
@@ -61,17 +62,11 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
   onSelectTicket,
   onOpenCronicoDetail
 }) => {
-  // Canonical daily agenda dataset: prioritize canonical agendaData.json (updated from reports)
-  // Rejects any old historical bulk dump (> 200 items) or obsolete dates (e.g. from previous months)
+  // Dataset activo de Agenda Diaria: prioriza siempre la carga web/Supabase (`propTickets`, hasta 2.500 pedidos)
+  // y purga automáticamente fantasmas heredados del snapshot estático cuando se subió un nuevo `Asignados.xls`.
   const tickets = useMemo(() => {
-    if (propTickets && propTickets.length > 0 && propTickets.length <= 200) {
-      const isStale = propTickets.every((t: any) => {
-        const f = t.fCoorDate || t.fechaCoordinada || '';
-        return !f.includes('/10/2026') && !f.includes('2026-10');
-      });
-      if (!isStale) {
-        return propTickets;
-      }
+    if (propTickets && propTickets.length > 0 && propTickets.length <= 2500) {
+      return sanitizeLiveAgendaTickets(propTickets);
     }
     return agendaDataRaw as unknown as Ticket[];
   }, [propTickets]);
@@ -101,12 +96,12 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
   const [sortBy, setSortBy] = useState<'sla_desc' | 'sla_asc' | 'pedido' | 'cliente' | 'fecha'>('sla_desc');
   const [agendaDisplayMode, setAgendaDisplayMode] = useState<'TABLA' | 'MAPA'>('TABLA');
 
-  // Control Inicio Sector Filter, View Mode & Floating Agenda Modal
-  const [showControlInicio, setShowControlInicio] = useState<boolean>(true);
-  const [viewModeControlInicio, setViewModeControlInicio] = useState<'TABLE' | 'GRID'>('TABLE');
-  const [ciSectorFilter, setCiSectorFilter] = useState<string>('ALL');
+  // Floating Agenda Modal & Dynamic Control de Inicio Rows (strictly by Tec Asignado)
   const [selectedTechAgenda, setSelectedTechAgenda] = useState<string | null>(null);
-  const controlInicioList = controlInicioRaw as unknown as ControlInicioItem[];
+  const controlInicioRows = useMemo(
+    () => buildDynamicControlInicioList(tickets, todayStr, tomorrowStr),
+    [tickets, todayStr, tomorrowStr]
+  );
 
   // Pagination state (20, 40, 100, 200)
   const [pageSize, setPageSize] = useState<number>(40);
@@ -187,12 +182,6 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
     });
     return Array.from(set).sort();
   }, [tickets, selectedRegion, selectedZonaLocal, selectedZona, masterTecMap]);
-
-  // Filtered Control de Inicio Technicians
-  const filteredControlInicio = useMemo(() => {
-    if (ciSectorFilter === 'ALL') return controlInicioList;
-    return controlInicioList.filter(item => item.zonaLocal === ciSectorFilter);
-  }, [controlInicioList, ciSectorFilter]);
 
   // Handle Region Change: reset dependent filters
   const handleRegionChange = (newRegion: string) => {
@@ -309,10 +298,6 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
       (t.fechaCoordinada && (t.fechaCoordinada.includes(todayStr) || t.fechaCoordinada.includes(tomorrowStr)))
     ).length;
   }, [tickets, todayStr, tomorrowStr]);
-
-  const okCount = useMemo(() => controlInicioList.filter(i => i.estadoMarcaje === 'ASISTENCIA_OK').length, [controlInicioList]);
-  const pendCount = useMemo(() => controlInicioList.filter(i => i.estadoMarcaje === 'PENDIENTE_INICIO').length, [controlInicioList]);
-  const sinPedidosCount = useMemo(() => controlInicioList.filter(i => i.estadoMarcaje === 'SIN_PEDIDOS').length, [controlInicioList]);
 
   // Coordinated vs Uncoordinated Breakdown (Total en Agenda)
   const coordinadosCount = useMemo(() => {
@@ -808,494 +793,7 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
       </div>
 
       {/* CONTROL DE INICIO DE JORNADA (MARCAJE DE ASISTENCIA 07:00 - 10:00 HS) */}
-      <div className="bg-[#f1f5f9] border border-slate-300 rounded-2xl p-5 shadow-xs space-y-4">
-        
-        {/* Header with Title & Summary Badges */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-slate-200">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 bg-teal-50 border border-teal-200 rounded-xl text-teal-700">
-                <Activity className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-base font-bold text-slate-900 tracking-wide">
-                    Control de Inicio de Jornada &bull; Marcaje de Asistencia
-                  </h3>
-                  <span className="px-2 py-0.5 bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-bold rounded-full">
-                    1° Pedido 07:00 a 10:00 hs
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500">
-                  Verificación de puntualidad de primer horario en estado <strong className="text-teal-700 font-mono">SEG Asistencia</strong> (homónimo a marcar tarjeta de asistencia).
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Metric KPI Chips & Collapse Toggle */}
-          <div className="flex items-center flex-wrap gap-2">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs font-semibold shadow-xs">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-              <span>{okCount} Presentes en Horario</span>
-            </div>
-
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs font-semibold shadow-xs">
-              <Clock className="w-3.5 h-3.5 text-amber-600" />
-              <span>{pendCount} Pendientes de Inicio</span>
-            </div>
-
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-200/80 border border-slate-300 rounded-xl text-slate-700 text-xs font-medium">
-              <UserX className="w-3.5 h-3.5 text-slate-500" />
-              <span>{sinPedidosCount} Sin Servicios Hoy</span>
-            </div>
-
-            <div className="flex items-center bg-slate-200/90 p-1 rounded-xl border border-slate-300 ml-1">
-              <button
-                onClick={() => setViewModeControlInicio('TABLE')}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition ${
-                  viewModeControlInicio === 'TABLE'
-                    ? 'bg-[#f1f5f9] text-teal-950 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-                title="Vista Tabla de Técnicos y Contratistas"
-              >
-                <TableIcon className="w-3.5 h-3.5" />
-                <span>Tabla</span>
-              </button>
-              <button
-                onClick={() => setViewModeControlInicio('GRID')}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition ${
-                  viewModeControlInicio === 'GRID'
-                    ? 'bg-[#f1f5f9] text-teal-950 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-                title="Vista Cuadrícula de Tarjetas"
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                <span>Cuadrícula</span>
-              </button>
-            </div>
-
-            <button
-              onClick={() => setShowControlInicio(prev => !prev)}
-              className="flex items-center gap-1 px-3 py-1.5 bg-slate-200/80 hover:bg-slate-300/80 border border-slate-300 text-slate-800 text-xs font-semibold rounded-xl transition"
-            >
-              <span>{showControlInicio ? 'Ocultar Sección' : 'Ver 20 Técnicos'}</span>
-              {showControlInicio ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Sector Filter Bar (Zona Local) */}
-        {showControlInicio && (
-          <div className="flex items-center gap-1.5 flex-wrap pt-1 pb-1">
-            <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider mr-1 flex items-center gap-1">
-              <Compass className="w-3 h-3 text-teal-600" /> Sector / Zona Local:
-            </span>
-            {['ALL', 'Atlántica', 'La Pampa', 'Oeste', 'Centro', 'Sur', 'Suroeste', 'Contratistas'].map(sec => {
-              const count = sec === 'ALL' 
-                ? controlInicioList.length 
-                : controlInicioList.filter(i => i.zonaLocal === sec).length;
-              const isSelected = ciSectorFilter === sec;
-              
-              return (
-                <button
-                  key={sec}
-                  onClick={() => setCiSectorFilter(sec)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
-                    isSelected
-                      ? 'bg-teal-700 text-white shadow-xs'
-                      : 'bg-slate-200/80 border border-slate-300 text-slate-700 hover:text-slate-900 hover:bg-slate-300/80'
-                  }`}
-                >
-                  <span>{sec === 'ALL' ? 'Todos los Sectores' : sec}</span>
-                  <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                    isSelected ? 'bg-teal-900 text-teal-100' : 'bg-slate-300 text-slate-700'
-                  }`}>
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {/* VISTA 1: TABLA COMPLETA DE TÉCNICOS Y CONTRATISTAS (PREDETERMINADA) */}
-        {showControlInicio && viewModeControlInicio === 'TABLE' && (
-          <div className="border border-slate-300 rounded-xl overflow-hidden shadow-xs bg-[#f1f5f9] animate-fadeIn">
-            <div className="overflow-x-auto scrollbar-thin">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="bg-slate-600 text-[#FFD300] border-b border-slate-500 font-bold uppercase tracking-wider text-[10px]">
-                    <th className="py-3 px-3 text-[#FFD300]">Técnico / Contratista</th>
-                    <th className="py-3 px-3 text-[#FFD300]">Marcaje (07-10 hs)</th>
-                    <th className="py-3 px-3 text-[#FFD300]">1° Horario</th>
-                    <th className="py-3 px-3 text-[#FFD300]">1° Pedido & Concepto</th>
-                    <th className="py-3 px-3 text-[#FFD300]">Cliente & Luno (ATM)</th>
-                    <th className="py-3 px-3 text-[#FFD300]">Dirección & Localidad</th>
-                    <th className="py-3 px-3 min-w-[180px] text-[#FFD300]">Detalle Falla / Motivo</th>
-                    <th className="py-3 px-3 text-[#FFD300]">Estado & SLA</th>
-                    <th className="py-3 px-3 text-center text-[#FFD300]">Agenda Hoy</th>
-                    <th className="py-3 px-3 text-right text-[#FFD300]">Acción</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 font-sans">
-                  {filteredControlInicio.map((item, idx) => {
-                    const normTec = item.tecnico.toLowerCase().trim();
-
-                    // All tickets assigned to this technician
-                    const techAllTickets = tickets.filter(t => {
-                      const tec = (t.tecnico || '').toLowerCase().trim();
-                      const tecZ = (t.tecnicoZona || '').toLowerCase().trim();
-                      return tec === normTec || tecZ === normTec || tec.includes(normTec) || normTec.includes(tec);
-                    }).sort((a, b) => {
-                      const timeA = a.hCoor || a.fechaCoordinada || '99:99';
-                      const timeB = b.hCoor || b.fechaCoordinada || '99:99';
-                      return timeA.localeCompare(timeB);
-                    });
-
-                    const techTodayTickets = techAllTickets.filter(t => 
-                      t.fCoorDate === todayStr || (t.fechaCoordinada && t.fechaCoordinada.includes(todayStr))
-                    );
-
-                    const techTomorrowTickets = techAllTickets.filter(t => 
-                      t.fCoorDate === tomorrowStr || (t.fechaCoordinada && t.fechaCoordinada.includes(tomorrowStr))
-                    );
-
-                    // Match first ticket: priority today > tomorrow > next in agenda > item.primerPedido
-                    const firstOrder = techTodayTickets[0] || techTomorrowTickets[0] || techAllTickets[0];
-                    const hasOrders = techAllTickets.length > 0;
-                    const hasTodayOrder = techTodayTickets.length > 0;
-
-                    // Operational details
-                    const horaCoord = firstOrder ? (firstOrder.hCoor || formatTimeClean(firstOrder.fechaCoordinada)) : (item.primerPedido ? formatTimeClean(item.primerPedido.horaCoordinada) : null);
-                    const pedidoNum = firstOrder ? firstOrder.pedido : (item.primerPedido ? item.primerPedido.pedido : null);
-                    const concepto = firstOrder ? (firstOrder.concepto || (firstOrder.esAdicional ? 'AIEC' : 'SC')) : (item.primerPedido ? item.primerPedido.concepto : 'SC');
-                    const clienteName = firstOrder ? firstOrder.cliente : (item.primerPedido ? item.primerPedido.cliente : '-');
-                    const clienteReal = firstOrder?.clienteReal || firstOrder?.sucursalRelevamiento || item.primerPedido?.clienteReal;
-                    const lunoAtm = firstOrder ? firstOrder.luno : (item.primerPedido ? item.primerPedido.luno : '-');
-                    const direccion = firstOrder ? firstOrder.direccion : (item.primerPedido ? item.primerPedido.direccion : '-');
-                    const localidad = firstOrder ? firstOrder.localidad : (item.primerPedido ? item.primerPedido.localidad : '-');
-                    const detalleFalla = firstOrder?.detalleFalla || '-';
-                    const estado = firstOrder ? firstOrder.estado : (item.primerPedido ? item.primerPedido.estado : 'Sin Pedidos');
-                    const slaPorcentaje = firstOrder ? firstOrder.slaPorcentaje : 0;
-                    const hsSla = firstOrder ? firstOrder.hsSla : 0;
-
-                    const isAiec = concepto === 'AIEC' || firstOrder?.esAdicional;
-                    const isMp = concepto === 'MP' || concepto === 'MTM';
-                    const isContractor = item.zonaLocal === 'Contratistas';
-
-                    const isOk = item.estadoMarcaje === 'ASISTENCIA_OK' || (hasTodayOrder && (estado.toUpperCase().includes('ASISTENCIA') || estado.toUpperCase().includes('CONTROL FINAL')));
-                    const isSin = !hasOrders;
-                    const isPend = hasOrders && !isOk;
-
-                    return (
-                      <tr 
-                        key={`ci-row-${item.tecnico}-${idx}`}
-                        className="hover:bg-teal-50/30 transition-colors group cursor-pointer text-slate-800"
-                        onClick={() => setSelectedTechAgenda(item.tecnico)}
-                      >
-                        {/* 1. Técnico / Contratista */}
-                        <td className="py-2.5 px-3">
-                          <div className="flex items-center gap-2">
-                            <div className="w-7 h-7 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700 font-bold text-xs group-hover:border-teal-400 transition">
-                              {item.tecnico.slice(0, 1)}
-                            </div>
-                            <div>
-                              <div className="font-bold text-slate-900 group-hover:text-teal-700 transition flex items-center gap-1.5">
-                                <span>{item.tecnico}</span>
-                                {isContractor && (
-                                  <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-purple-50 text-purple-700 border border-purple-200 uppercase">
-                                    Contratista
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-[10px] text-slate-500 flex items-center gap-1">
-                                <span className="text-teal-700 font-mono font-semibold">{item.zonaTecnica}</span>
-                                <span>•</span>
-                                <span>{item.zonaLocal}</span>
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-
-                        {/* 2. Marcaje Asistencia */}
-                        <td className="py-2.5 px-3 whitespace-nowrap">
-                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 ${
-                            isOk
-                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                              : isPend
-                              ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                              : 'bg-slate-100 text-slate-600 border border-slate-200'
-                          }`}>
-                            {isOk && <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />}
-                            {isPend && <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />}
-                            {isOk ? 'OK 07-10hs' : isPend ? (hasTodayOrder ? 'Pend. Hoy' : techTomorrowTickets.length > 0 ? 'Prog. Mañana' : 'En Agenda') : 'Sin Servicios'}
-                          </span>
-                        </td>
-
-                        {/* 3. 1° Horario */}
-                        <td className="py-2.5 px-3 whitespace-nowrap">
-                          {horaCoord ? (
-                            <div className="flex items-center gap-1 text-slate-700 font-mono font-bold bg-slate-50 px-2 py-1 rounded border border-slate-200 w-fit">
-                              <Clock className="w-3 h-3 text-teal-600" />
-                              <span>{horaCoord} hs</span>
-                            </div>
-                          ) : (
-                            <span className="text-slate-400 italic">--:--</span>
-                          )}
-                        </td>
-
-                        {/* 4. 1° Pedido & Concepto */}
-                        <td className="py-2.5 px-3 whitespace-nowrap">
-                          {pedidoNum ? (
-                            <div className="space-y-0.5">
-                              <div className="flex items-center gap-1.5">
-                                <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold uppercase ${
-                                  isAiec ? 'bg-sky-50 text-sky-800 border border-sky-200' :
-                                  isMp ? 'bg-purple-50 text-purple-800 border border-purple-200' :
-                                  'bg-teal-50 text-teal-800 border border-teal-200'
-                                }`}>
-                                  {concepto}
-                                </span>
-                                <span className="font-mono font-bold text-slate-900 text-xs">
-                                  #{pedidoNum}
-                                </span>
-                              </div>
-                            </div>
-                          ) : (
-                            <span className="text-slate-400 text-xs">-</span>
-                          )}
-                        </td>
-
-                        {/* 5. Cliente & Luno (ATM) */}
-                        <td className="py-2.5 px-3 max-w-[170px]">
-                          {firstOrder || item.primerPedido ? (
-                            <div className="space-y-0.5 truncate">
-                              <p className="font-semibold text-slate-900 truncate" title={clienteName}>
-                                {clienteName}
-                              </p>
-                              <p className="text-[10px] text-teal-700 font-mono">
-                                ATM {lunoAtm}
-                              </p>
-                              {clienteReal && (
-                                <p className="text-[10px] text-slate-600 truncate" title={`Sitio: ${clienteReal}`}>
-                                  📍 {clienteReal}
-                                </p>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-slate-400 italic">Sin asignar</span>
-                          )}
-                        </td>
-
-                        {/* 6. Dirección & Localidad */}
-                        <td className="py-2.5 px-3 max-w-[180px]">
-                          {firstOrder || item.primerPedido ? (
-                            <div className="space-y-0.5 truncate text-slate-600">
-                              <p className="font-medium truncate flex items-center gap-1 text-slate-800" title={localidad}>
-                                <MapPin className="w-3 h-3 text-slate-400 flex-shrink-0" />
-                                <span>{localidad}</span>
-                              </p>
-                              <p className="text-[10px] text-slate-500 truncate" title={direccion}>
-                                {direccion}
-                              </p>
-                            </div>
-                          ) : (
-                            <span className="text-slate-400 italic">-</span>
-                          )}
-                        </td>
-
-                        {/* 7. Detalle Falla / Motivo */}
-                        <td className="py-2.5 px-3 max-w-[200px]">
-                          {detalleFalla && detalleFalla !== '-' ? (
-                            <div className="bg-slate-50 border border-slate-200 px-2 py-1 rounded text-slate-700 text-[11px] italic truncate" title={detalleFalla}>
-                              "{detalleFalla}"
-                            </div>
-                          ) : (
-                            <span className="text-slate-400 italic text-[11px]">Sin detalle registrado</span>
-                          )}
-                        </td>
-
-                        {/* 8. Estado & SLA */}
-                        <td className="py-2.5 px-3 whitespace-nowrap">
-                          {firstOrder || item.primerPedido ? (
-                            <div className="space-y-1">
-                              <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 border border-slate-200 text-slate-700 block w-fit">
-                                {estado}
-                              </span>
-                              {!isAiec && slaPorcentaje > 0 && (
-                                <span className={`text-[10px] font-mono font-bold block ${
-                                  slaPorcentaje >= 85 ? 'text-rose-700' : 'text-slate-600'
-                                }`}>
-                                  SLA: {slaPorcentaje}% ({hsSla}h rest.)
-                                </span>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-slate-400">-</span>
-                          )}
-                        </td>
-
-                        {/* 9. Agenda Hoy */}
-                        <td className="py-2.5 px-3 text-center whitespace-nowrap">
-                          <span className={`px-2 py-1 rounded-lg text-xs font-mono font-bold ${
-                            techTodayTickets.length > 0 
-                              ? 'bg-teal-50 border border-teal-200 text-teal-800'
-                              : techTomorrowTickets.length > 0
-                              ? 'bg-sky-50 border border-sky-200 text-sky-800'
-                              : techAllTickets.length > 0
-                              ? 'bg-slate-100 border border-slate-200 text-slate-700'
-                              : 'bg-slate-50 border border-slate-200 text-slate-400'
-                          }`}>
-                            {techTodayTickets.length > 0 
-                              ? `${techTodayTickets.length} hoy (${techAllTickets.length} tot.)`
-                              : techTomorrowTickets.length > 0
-                              ? `${techTomorrowTickets.length} mañ. (${techAllTickets.length} tot.)`
-                              : techAllTickets.length > 0
-                              ? `${techAllTickets.length} en agenda`
-                              : '0 pedidos'}
-                          </span>
-                        </td>
-
-                        {/* 10. Acción */}
-                        <td className="py-2.5 px-3 text-right whitespace-nowrap">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedTechAgenda(item.tecnico);
-                            }}
-                            className="px-2.5 py-1 bg-slate-100 hover:bg-teal-700 hover:text-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition inline-flex items-center gap-1 shadow-xs"
-                            title="Abrir agenda flotante del día"
-                          >
-                            <span>Ver Agenda</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* VISTA 2: CUADRÍCULA DE TARJETAS (OPCIONAL) */}
-        {showControlInicio && viewModeControlInicio === 'GRID' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 pt-1 animate-fadeIn">
-            {filteredControlInicio.map((item, idx) => {
-              const isOk = item.estadoMarcaje === 'ASISTENCIA_OK';
-              const isPend = item.estadoMarcaje === 'PENDIENTE_INICIO';
-              const isSin = item.estadoMarcaje === 'SIN_PEDIDOS';
-
-              // Find matching full ticket from dataset for rich operational details
-              const matchingTicket = tickets.find(t => 
-                t.tecnico && t.tecnico.toLowerCase() === item.tecnico.toLowerCase() &&
-                (t.luno === item.primerPedido?.luno || (t.hCoor && item.primerPedido?.horaCoordinada && t.hCoor.startsWith(item.primerPedido.horaCoordinada)))
-              ) || tickets.find(t => t.tecnico && t.tecnico.toLowerCase() === item.tecnico.toLowerCase());
-
-              const concept = matchingTicket?.concepto || (matchingTicket?.esAdicional ? 'AIEC' : 'SC');
-              const isAiec = concept === 'AIEC' || matchingTicket?.esAdicional;
-              const isMp = concept === 'MP' || concept === 'MTM';
-
-              return (
-                <div
-                  key={`${item.tecnico}-${idx}`}
-                  onClick={() => setSelectedTechAgenda(item.tecnico)}
-                  className={`p-3.5 rounded-xl border bg-[#f1f5f9] transition-all cursor-pointer group relative overflow-visible shadow-xs ${
-                    isOk
-                      ? 'border-emerald-300 hover:border-emerald-500 hover:bg-emerald-50/40'
-                      : isPend
-                      ? 'border-amber-300 hover:border-amber-500 hover:bg-amber-50/40'
-                      : 'border-slate-300 hover:border-slate-400 opacity-80'
-                  }`}
-                  title={`Clic para ver agenda completa de ${item.tecnico}`}
-                >
-                  {/* Top: Tech Name + Status Badge */}
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <div>
-                      <h4 className="text-xs font-bold text-slate-900 group-hover:text-teal-700 transition truncate max-w-[150px]">
-                        {item.tecnico}
-                      </h4>
-                      <div className="flex items-center gap-1 text-[10px] text-slate-500">
-                        <span className="text-teal-700 font-mono font-semibold">{item.zonaTecnica}</span>
-                        <span>•</span>
-                        <span className="text-slate-600">{item.zonaLocal}</span>
-                      </div>
-                    </div>
-
-                    {/* Status badge */}
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 flex-shrink-0 ${
-                      isOk
-                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                        : isPend
-                        ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                        : 'bg-slate-100 text-slate-600 border border-slate-200'
-                    }`}>
-                      {isOk && <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />}
-                      {isPend && <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />}
-                      {isOk ? 'OK 07-10hs' : isPend ? 'Pendiente' : 'Sin Agenda'}
-                    </span>
-                  </div>
-
-                  {/* Body: First Scheduled Ticket Details */}
-                  {item.primerPedido ? (
-                    <div className="space-y-1 text-[11px] bg-slate-50 p-2 rounded-lg border border-slate-200">
-                      <div className="flex items-center justify-between text-slate-700">
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-bold flex items-center gap-1 text-teal-800">
-                            <Clock className="w-3 h-3 text-teal-600" />
-                            1° Coord: {formatTimeClean(item.primerPedido.horaCoordinada)}
-                          </span>
-                          <span className={`px-1 py-0.2 rounded font-bold text-[9px] uppercase ${
-                            isAiec ? 'bg-sky-50 text-sky-800 border border-sky-200' :
-                            isMp ? 'bg-purple-50 text-purple-800 border border-purple-200' :
-                            'bg-teal-50 text-teal-800 border border-teal-200'
-                          }`}>
-                            {concept}
-                          </span>
-                        </div>
-                        <span className="font-mono text-[10px] px-1.5 py-0.2 rounded font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                          {item.primerPedido.estado}
-                        </span>
-                      </div>
-
-                      <p className="font-medium text-slate-900 truncate" title={`${item.primerPedido.cliente} - LUNO: ${item.primerPedido.luno}`}>
-                        {item.primerPedido.cliente} <span className="text-slate-500 font-mono">({item.primerPedido.luno})</span>
-                      </p>
-
-                      {(item.primerPedido.clienteReal || matchingTicket?.clienteReal) && (
-                        <p className="text-[10px] text-teal-800 font-bold truncate flex items-center gap-1" title={`Sitio Real: ${item.primerPedido.clienteReal || matchingTicket?.clienteReal}`}>
-                          <Store className="w-2.5 h-2.5 text-teal-600 flex-shrink-0" />
-                          <span>Sitio: {item.primerPedido.clienteReal || matchingTicket?.clienteReal}</span>
-                        </p>
-                      )}
-                      
-                      <p className="text-[10px] text-slate-500 truncate flex items-center gap-1">
-                        <MapPin className="w-2.5 h-2.5 text-slate-400 flex-shrink-0" />
-                        {item.primerPedido.localidad} - {item.primerPedido.direccion}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="py-2 text-center text-[11px] text-slate-400 italic bg-slate-50 rounded-lg border border-slate-200">
-                      Sin primer servicio registrado hoy
-                    </div>
-                  )}
-
-                  {/* Hover indicator */}
-                  <div className="mt-2 text-[10px] text-slate-500 group-hover:text-teal-700 flex items-center justify-end gap-0.5 transition">
-                    <span>Ver agenda del día</span>
-                    <ChevronRight className="w-3 h-3" />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-      </div>
+      <ControlInicioJornadaPanel rows={controlInicioRows} onSelectTechAgenda={setSelectedTechAgenda} />
 
       {/* Filter Toolbar */}
       <div className="bg-[#f1f5f9] border border-slate-300 p-4 rounded-xl space-y-4 shadow-xs">

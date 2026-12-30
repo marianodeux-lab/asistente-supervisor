@@ -148,8 +148,11 @@ export function parseExcelFile(file: File): Promise<ProcessedExcelResult> {
             const pedIdx = headers.findIndex(h => /pedido/i.test(h));
             const cliIdx = headers.findIndex(h => /cliente/i.test(h));
             const lunoIdx = headers.findIndex(h => /luno|atm|equipo/i.test(h));
-            const tecIdx = headers.findIndex(h => /tec\s*asignado|tecnico|asistio/i.test(h));
-            const tecZonaIdx = headers.findIndex(h => /tec\s*zona/i.test(h));
+            const tecAsignadoExactIdx = headers.findIndex(h => /^tec(nico)?\s*asignado$/i.test(h));
+            const tecIdx = tecAsignadoExactIdx !== -1
+              ? tecAsignadoExactIdx
+              : headers.findIndex(h => /^(tecnico|asistio|tecnico\s*asistio)$/i.test(h));
+            const tecZonaIdx = headers.findIndex(h => /^tec(nico)?\s*zona$/i.test(h));
             const estIdx = headers.findIndex(h => /^estado/i.test(h));
             const slaIdx = headers.findIndex(h => /%?\s*sla/i.test(h));
             const dirIdx = headers.findIndex(h => /direccion/i.test(h));
@@ -172,18 +175,20 @@ export function parseExcelFile(file: File): Promise<ProcessedExcelResult> {
               const row = rawData[i];
               if (!row || !row[pedIdx]) continue;
 
-              // Check if row is hidden by Excel autofilter
-              const rowMeta = (ws as any)['!rows'] && (ws as any)['!rows'][i];
-              if (rowMeta && (rowMeta.hidden === true || rowMeta.hidden === 1)) {
-                continue;
-              }
-
               const fullPed = String(row[pedIdx]).trim();
               const cleanPed = fullPed.split('-')[0].trim();
               const luno = lunoIdx !== -1 && row[lunoIdx] ? String(row[lunoIdx]).trim() : '';
               const cliente = cliIdx !== -1 && row[cliIdx] ? String(row[cliIdx]).trim() : 'Cliente';
-              const tecAsignado = tecIdx !== -1 && row[tecIdx] ? String(row[tecIdx]).trim() : 'Sin Asignar';
-              const tecZona = tecZonaIdx !== -1 && row[tecZonaIdx] ? String(row[tecZonaIdx]).trim() : tecAsignado;
+              const rawTecAsignado = tecIdx !== -1 && row[tecIdx] ? String(row[tecIdx]).trim() : 'SIN ASIGNAR';
+              const matchedAssignedTech = isUnassignedTechLabel(rawTecAsignado) ? undefined : findSupervisedTechnician(rawTecAsignado);
+              const tecAsignado = isUnassignedTechLabel(rawTecAsignado)
+                ? 'SIN ASIGNAR'
+                : (matchedAssignedTech?.nombre || rawTecAsignado);
+              const rawTecZona = tecZonaIdx !== -1 && row[tecZonaIdx] ? String(row[tecZonaIdx]).trim() : '';
+              const matchedZonaTech = isUnassignedTechLabel(rawTecZona) ? undefined : findSupervisedTechnician(rawTecZona);
+              const tecZona = !isUnassignedTechLabel(rawTecZona)
+                ? (matchedZonaTech?.nombre || rawTecZona)
+                : tecAsignado;
               const rawZona = zonaIdx !== -1 && row[zonaIdx] ? String(row[zonaIdx]).trim() : defaultFileZona;
               const rawReg = regIdx !== -1 && row[regIdx] ? String(row[regIdx]).trim().toUpperCase() : defaultFileZona.toUpperCase();
               const rawLid = lidIdx !== -1 && row[lidIdx] ? String(row[lidIdx]).trim() : '';
@@ -247,12 +252,11 @@ export function parseExcelFile(file: File): Promise<ProcessedExcelResult> {
                 continue;
               }
 
-              // Filter Asignados: Only keep Mis Técnicos Supervisados con M === 'S'
+              // Filter Asignados: estrictamente por Tec Asignado perteneciente a la supervisión con móvil notificado (M === 'S')
               if (isAsignadosFile) {
                 const isM_S = mVal === 'S';
-                const isMyPatTec =
-                  isSupervisedTechnician(tecAsignado) || isSupervisedTechnician(tecZona);
-                if (!isM_S || !isMyPatTec) {
+                const isMyAssignedTec = !isUnassignedTechLabel(tecAsignado) && isSupervisedTechnician(tecAsignado);
+                if (!isM_S || !isMyAssignedTec) {
                   continue;
                 }
               }

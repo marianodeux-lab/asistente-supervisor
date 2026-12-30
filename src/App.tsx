@@ -10,6 +10,7 @@ import { HallAiAssistantModal } from './components/HallAiAssistantModal';
 import { AuthService } from './services/authService';
 import { ReportSyncService } from './services/reportSyncService';
 import { setActiveSupervisedZonas } from './core/supervisedTechnicians';
+import { sanitizeLiveAgendaTickets } from './features/agenda/controlInicioEngine';
 import { syncStockProcessorQuotas, syncStockProcessorZonas } from './services/stockProcessor';
 import { LIVE_SLA_UPDATED_EVENT } from './features/sla/liveSlaStore';
 import type { ReportItem } from './components/ReportRepository';
@@ -264,16 +265,17 @@ export function App() {
           ('id' in cloudTickets[0] || 'pedido' in cloudTickets[0]);
 
         if (isValid) {
-          setTickets(cloudTickets);
+          const cleanCloudTickets = sanitizeLiveAgendaTickets(cloudTickets);
+          setTickets(cleanCloudTickets);
           const cloudReportItem: ReportItem = {
             id: 'rep_cloud_active',
             name: agendaRes.data.archivos_origen.length > 0 ? agendaRes.data.archivos_origen.join(' + ') : 'Agenda Nube Supabase',
-            size: `${(JSON.stringify(cloudTickets).length / (1024 * 1024)).toFixed(2)} MB`,
+            size: `${(JSON.stringify(cleanCloudTickets).length / (1024 * 1024)).toFixed(2)} MB`,
             uploadDate: new Date(agendaRes.data.updated_at).toLocaleString('es-AR'),
             rowCount: agendaRes.data.total_registros,
             isActive: true,
-            ticketsCount: cloudTickets.length,
-            data: cloudTickets,
+            ticketsCount: cleanCloudTickets.length,
+            data: cleanCloudTickets,
             author: agendaRes.data.updated_by,
             isCloudSynced: agendaRes.source === 'supabase',
           };
