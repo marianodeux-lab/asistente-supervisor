@@ -1,6 +1,6 @@
 # CONTEXT.md â€” Memoria Caliente del Proyecto (`< 8 KB` estricto)
 
-> **Ãšltima sincronizaciÃ³n**: 2026-12-29 | **Fase**: OperaciÃ³n 100% Web Multi-PC (`IndexedDB` + `Supabase`) y SLA TS/TR Oficial | **PrÃ³xima Etapa**: `Etapa 3` en `Agent/PLAN_ACTIVO.md`
+> **Ãšltima sincronizaciÃ³n**: 2026-12-30 | **Fase**: OperaciÃ³n 100% Web Multi-PC (`IndexedDB` + `Supabase`), SLA TS/TR Oficial y Blindaje Anti-Blank-Screen | **PrÃ³xima Etapa**: `Etapa 3` en `Agent/PLAN_ACTIVO.md`
 
 ## 1. Resumen y Stack Vigente
 Portal ejecutivo de supervisiÃ³n tÃ©cnica regional (**Flow Pro â€” Patagonia & Suroeste**) para monitoreo de SLA (TS y TR), agenda diaria, reincidencias de campo, preventivos (MP), call rate, carga laboral, base instalada y auditorÃ­a de stock.
@@ -20,15 +20,16 @@ d:\Asistente Supervisor\
 â”œâ”€â”€ ACTUALIZAR_PORTAL.bat            # Pipeline ETL offline opcional (sin bloques else con %ERRORLEVEL%)
 â”œâ”€â”€ scripts/                         # ETL CommonJS (.cjs) para snapshots estÃ¡ticos iniciales
 â””â”€â”€ src/
-    â”œâ”€â”€ App.tsx                      # [543L] Shell raÃ­z e hidrataciÃ³n multi-PC de los 22 datasets activos
+    â”œâ”€â”€ main.tsx                     # [16L] Bootstrap raÃ­z con AppErrorBoundary + auto-recovery vite:preloadError
+    â”œâ”€â”€ App.tsx                      # [544L] Shell raÃ­z e hidrataciÃ³n multi-PC de los 22 datasets activos
     â”œâ”€â”€ index.css                    # [154L] Tokens WCAG AA Slate/Teal, tabular-nums global, cero glows
     â”œâ”€â”€ core/                        # Reglas canÃ³nicas de dominio
     â”‚   â”œâ”€â”€ reportRules.ts           # [155L] SINGLE SOURCE OF TRUTH: cierres, zonas, reincidencias, MP
-    â”‚   â”œâ”€â”€ supervisedTechnicians.ts # [99L] NÃ³mina estricta de tÃ©cnicos a cargo (Zonas TÃ©cnicos)
+    â”‚   â”œâ”€â”€ supervisedTechnicians.ts # [113L] NÃ³mina estricta + TECH_ALIASES inicializado antes de buildTechMap
     â”‚   â”œâ”€â”€ modelRules.ts            # [129L] NormalizaciÃ³n de modelos ATM/terminales
     â”‚   â””â”€â”€ fuenteDeVerdad.ts        # [910L - MONOLITO] CatÃ¡logo maestro consolidado
     â”œâ”€â”€ types/index.ts               # [988L - MONOLITO] Contratos TS globales (a particionar en Etapa 7)
-    â”œâ”€â”€ components/ui/               # Primitivos UI Sobria (< 150L c/u): SurfaceCard, KpiStatCard, StatusBadge, FilterToolbar, EmptyState
+    â”œâ”€â”€ components/ui/               # Primitivos UI Sobria (< 150L c/u): SurfaceCard, KpiStatCard, StatusBadge, FilterToolbar, EmptyState, AppErrorBoundary
     â”œâ”€â”€ features/
     â”‚   â”œâ”€â”€ report-repository/       # Ingesta 100% web de los 22 reportes (< 235L c/u):
     â”‚   â”‚   â””â”€â”€ reportCatalog (116L), slotWorkbookUtils (141L), reportSlotProcessor (216L), browserSuspendidosProcessor (198L), browserAuxReportsProcessor (196L), ReportUploadGrid (228L), RepositoryHistoryPanel (180L), SupabaseConfigModal (186L)

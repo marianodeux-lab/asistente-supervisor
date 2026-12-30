@@ -1,3 +1,4 @@
+2026-12-30 | Hotfix pantalla oscura en producción (TDZ TECH_ALIASES en Vite 8/Rolldown + auto-recovery de chunks obsoletos post-deploy) | src/core/supervisedTechnicians.ts, src/components/ui/AppErrorBoundary.tsx, src/main.tsx, index.html, vite.config.ts | npm run build OK + 41/41 chunks evaluados sin errores
 2026-12-29 | Carga Laboral: filtro Técnico dependiente de Zona + solo nómina supervisada | src/components/CargaLaboralView.tsx, src/features/carga-laboral/supervisedWeeklyFilter.ts | tsc --noEmit OK
 2026-12-29 | Reglas Relevamientos/Instalación/TAD-PROSEGUR | orderClassification.ts, browserSuspendidosProcessor.ts, browserSlaCausalProcessor.ts, hallAiService.ts | tsc --noEmit OK
 2026-12-29 | HAL IA lee reportes vivos | src/features/hall-ai/hallLiveReports.ts, src/services/hallAiService.ts | build vite

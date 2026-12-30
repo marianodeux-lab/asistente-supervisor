@@ -33,12 +33,11 @@ export function isUnassignedTechLabel(name?: string | null): boolean {
   return UNASSIGNED_TOKENS.has(norm) || norm.includes('sin asignar');
 }
 
-let activeZonasList: ZonaTecnicoRef[] = zonasReferenciaRaw as unknown as ZonaTecnicoRef[];
-let activeTechMap = buildTechMap(activeZonasList);
-
 /**
  * Alias históricos: técnico que ya no está → titular actual de la zona.
  * Conserva el historial de atenciones del anterior, atribuido a la zona del actual.
+ * IMPORTANTE: debe declararse ANTES de invocar buildTechMap() en top-level para evitar
+ * TDZ / undefined cuando Vite 8 (Rolldown) transpila el módulo de producción.
  */
 const TECH_ALIASES: Record<string, string> = {
   'torres, florencia': 'de simone, federico',
@@ -46,19 +45,22 @@ const TECH_ALIASES: Record<string, string> = {
 
 function buildTechMap(list: ZonaTecnicoRef[]): Map<string, ZonaTecnicoRef> {
   const map = new Map<string, ZonaTecnicoRef>();
-  list.forEach((z) => {
+  (Array.isArray(list) ? list : []).forEach((z) => {
     const rawName = z.nombre || z.tecnico || '';
     const norm = normalizeTechName(rawName);
     if (norm && norm !== 'total') {
       map.set(norm, z);
     }
   });
-  Object.entries(TECH_ALIASES).forEach(([old, current]) => {
+  Object.entries(TECH_ALIASES || {}).forEach(([old, current]) => {
     const target = map.get(normalizeTechName(current));
     if (target && !map.has(normalizeTechName(old))) map.set(normalizeTechName(old), target);
   });
   return map;
 }
+
+let activeZonasList: ZonaTecnicoRef[] = zonasReferenciaRaw as unknown as ZonaTecnicoRef[];
+let activeTechMap = buildTechMap(activeZonasList);
 
 export function setActiveSupervisedZonas(zonas: ZonaTecnicoRef[]): void {
   if (!Array.isArray(zonas) || zonas.length === 0) return;
