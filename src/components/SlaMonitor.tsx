@@ -40,10 +40,23 @@ import { Ticket, TecnicoInfo, ZonaInfo, EquipoCronico } from '../types';
 import zonasReferencia from '../data/zonasTecnicosReferencia.json';
 import agendaDataRaw from '../data/agendaData.json';
 import { formatTimeClean, ZONA_TECNICA_TO_LOCAL, getZonaLabelWithLocal } from '../utils/formatters';
+import {
+  getActiveSupervisedZonas,
+  isSupervisedTechnician,
+  isUnassignedTechLabel,
+  normalizeTechName,
+} from '../core/supervisedTechnicians';
 import { TechnicianDailyAgendaModal } from './TechnicianDailyAgendaModal';
 import { MapaAgendaDiaria } from './MapaAgendaDiaria';
 import { ControlInicioJornadaPanel } from '../features/agenda/ControlInicioJornadaPanel';
+import { AgendaKpiSummaryGrid, AgendaReconciledStats } from '../features/agenda/AgendaKpiSummaryGrid';
+import {
+  isAiecTicket,
+  ResolvedTicketSla,
+  resolveTicketSlaExpiration,
+} from '../features/agenda/agendaSlaAndScope';
 import { buildDynamicControlInicioList, sanitizeLiveAgendaTickets } from '../features/agenda/controlInicioEngine';
+import { matchesDedicatedAtmSearch } from '../features/analisis-atenciones/atencionesDurationAndAtm';
 
 interface SlaMonitorProps {
   tickets: Ticket[];
@@ -65,24 +78,28 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
   // Dataset activo de Agenda Diaria: prioriza siempre la carga web/Supabase (`propTickets`, hasta 2.500 pedidos)
   // y purga automáticamente fantasmas heredados del snapshot estático cuando se subió un nuevo `Asignados.xls`.
   const tickets = useMemo(() => {
-    if (propTickets && propTickets.length > 0 && propTickets.length <= 2500) {
-      return sanitizeLiveAgendaTickets(propTickets);
-    }
-    return agendaDataRaw as unknown as Ticket[];
+    const raw =
+      propTickets && propTickets.length > 0 && propTickets.length <= 2500
+        ? propTickets
+        : (agendaDataRaw as unknown as Ticket[]);
+    return sanitizeLiveAgendaTickets(raw);
   }, [propTickets]);
-  // Dynamic Current Dates (Hoy y Día Posterior)
-  const { todayStr, tomorrowStr } = useMemo(() => {
+  // Dynamic Current Dates (Hoy y Día Posterior) + Regla horaria (<15 hs = Hoy | >=15 hs = Hoy + Mañana)
+  const { todayStr, tomorrowStr, isAfter15Hs } = useMemo(() => {
     const now = new Date();
     const pad = (n: number) => String(n).padStart(2, '0');
     const today = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
     const tmrw = new Date(now);
     tmrw.setDate(tmrw.getDate() + 1);
     const tomorrow = `${pad(tmrw.getDate())}/${pad(tmrw.getMonth() + 1)}/${tmrw.getFullYear()}`;
-    return { todayStr: today, tomorrowStr: tomorrow };
+    return { todayStr: today, tomorrowStr: tomorrow, isAfter15Hs: now.getHours() >= 15 };
   }, []);
 
   const [search, setSearch] = useState('');
-  const [dateFilter, setDateFilter] = useState<'HOY' | 'MANANA' | 'HOY_Y_MANANA' | 'TODOS'>('HOY_Y_MANANA');
+  const [atmSearch, setAtmSearch] = useState('');
+  const [dateFilter, setDateFilter] = useState<'HOY' | 'MANANA' | 'HOY_Y_MANANA' | 'TODOS'>(() =>
+    new Date().getHours() < 15 ? 'HOY' : 'HOY_Y_MANANA'
+  );
   
   const [selectedRegion, setSelectedRegion] = useState<string>('ALL');
   const [selectedZonaLocal, setSelectedZonaLocal] = useState<string>('ALL');
@@ -91,7 +108,7 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
   const [selectedCliente, setSelectedCliente] = useState<string>('ALL');
   const [selectedEstado, setSelectedEstado] = useState<string>('ALL');
   const [selectedYear, setSelectedYear] = useState<string>('ALL');
-  const [specialFilter, setSpecialFilter] = useState<'ALL' | 'SC_PENDIENTES' | 'SC_SIN_ASIGNAR' | 'SC_PENDIENTES_ASIGNADOS' | 'MP_DEFICIENTE' | 'REINCIDENTE' | 'ASIGNADO_COT' | 'MOVIL_S' | 'MP_PENDIENTE' | 'ADICIONAL_PENDIENTE' | 'AIEC'>('ALL');
+  const [specialFilter, setSpecialFilter] = useState<'ALL' | 'SC_PENDIENTES' | 'SC_SIN_ASIGNAR' | 'SC_PENDIENTES_ASIGNADOS' | 'MP_DEFICIENTE' | 'REINCIDENTE' | 'ASIGNADO_COT' | 'MOVIL_S' | 'MP_PENDIENTE' | 'ADICIONAL_PENDIENTE' | 'AIEC' | 'PPR_SUSPENDIDOS' | 'DESVIO_COT'>('ALL');
   const [slaFilter, setSlaFilter] = useState<'ALL' | 'CRITICAL' | 'WARNING' | 'OK'>('ALL');
   const [sortBy, setSortBy] = useState<'sla_desc' | 'sla_asc' | 'pedido' | 'cliente' | 'fecha'>('sla_desc');
   const [agendaDisplayMode, setAgendaDisplayMode] = useState<'TABLA' | 'MAPA'>('TABLA');
@@ -107,14 +124,23 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
   const [pageSize, setPageSize] = useState<number>(40);
   const [currentPage, setCurrentPage] = useState<number>(1);
 
-  // Master Technician Reference Map
+  // Active Supervised Roster & Reference Map
+  const activeZonasRef = useMemo(() => {
+    const live = getActiveSupervisedZonas();
+    return live && live.length > 0 ? live : zonasReferencia;
+  }, [tickets]);
+
   const masterTecMap = useMemo(() => {
     const map = new Map<string, typeof zonasReferencia[0]>();
-    zonasReferencia.forEach(z => {
-      map.set(z.nombre.toLowerCase(), z);
+    activeZonasRef.forEach(z => {
+      const name = z.nombre || (z as any).tecnico || '';
+      if (name) {
+        map.set(name.toLowerCase(), z as any);
+        map.set(normalizeTechName(name), z as any);
+      }
     });
     return map;
-  }, []);
+  }, [activeZonasRef]);
 
   // Regions list: Strictly PATAGONIA and SUROESTE
   const regionsList = useMemo(() => {
@@ -124,64 +150,53 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
   // Available Zonas Locales based on Selected Region
   const availableZonasLocales = useMemo(() => {
     const set = new Set<string>();
-    zonasReferencia.forEach(z => {
+    activeZonasRef.forEach(z => {
       if (selectedRegion === 'ALL' || z.region === selectedRegion) {
         if (z.zonaLocal) set.add(z.zonaLocal);
       }
     });
     return Array.from(set).sort();
-  }, [selectedRegion]);
+  }, [activeZonasRef, selectedRegion]);
 
-  // Dependent Zonas list based on Selected Region and Selected Zona Local
+  // Dependent Zonas list strictly from Supervised Roster
   const availableZonas = useMemo(() => {
     const set = new Set<string>();
-    tickets.forEach(t => {
-      const master = masterTecMap.get(t.tecnico?.toLowerCase());
-      const ticketRegion = master?.region || t.region || 'PATAGONIA';
-      const ticketZonaLocal = master?.zonaLocal || t.zonaLocal || ZONA_TECNICA_TO_LOCAL[t.zonaTecnica || t.zona] || 'General';
-      const ticketZona = t.zonaTecnica || t.zona;
-
-      const matchRegion = selectedRegion === 'ALL' || ticketRegion === selectedRegion || t.region === selectedRegion;
-      const matchZonaLocal = selectedZonaLocal === 'ALL' || ticketZonaLocal === selectedZonaLocal;
-
-      if (matchRegion && matchZonaLocal && ticketZona) {
-        set.add(ticketZona);
-      }
-    });
-
-    // Also include master zones matching selected region / local
-    zonasReferencia.forEach(z => {
+    activeZonasRef.forEach(z => {
       const matchRegion = selectedRegion === 'ALL' || z.region === selectedRegion;
       const matchZonaLocal = selectedZonaLocal === 'ALL' || z.zonaLocal === selectedZonaLocal;
       if (matchRegion && matchZonaLocal && z.zonaTecnica) {
         set.add(z.zonaTecnica);
       }
     });
-
     return Array.from(set).sort();
-  }, [tickets, selectedRegion, selectedZonaLocal, masterTecMap]);
+  }, [activeZonasRef, selectedRegion, selectedZonaLocal]);
 
-  // Dependent Tecnicos list strictly based on Selected Region, Zona Local, and Zona Técnica
+  // Dependent Tecnicos list STRICTLY from Supervised Technicians Roster (never foreign techs)
   const availableTecnicos = useMemo(() => {
     const set = new Set<string>();
-    tickets.forEach(t => {
-      if (!t.tecnico || t.tecnico.toLowerCase() === 'sin asignar') return;
-
-      const master = masterTecMap.get(t.tecnico.toLowerCase());
-      const techRegion = master?.region || t.region || 'PATAGONIA';
-      const techZonaLocal = master?.zonaLocal || t.zonaLocal || ZONA_TECNICA_TO_LOCAL[t.zonaTecnica || t.zona] || 'General';
-      const techZona = master?.zonaTecnica || t.zonaTecnica || t.zona;
-
-      const matchRegion = selectedRegion === 'ALL' || techRegion === selectedRegion || t.region === selectedRegion;
-      const matchZonaLocal = selectedZonaLocal === 'ALL' || techZonaLocal === selectedZonaLocal;
-      const matchZona = selectedZona === 'ALL' || techZona === selectedZona || t.zonaTecnica === selectedZona || t.zona === selectedZona;
-
+    activeZonasRef.forEach(z => {
+      const name = z.nombre || (z as any).tecnico || '';
+      if (!name) return;
+      const matchRegion = selectedRegion === 'ALL' || z.region === selectedRegion;
+      const matchZonaLocal = selectedZonaLocal === 'ALL' || z.zonaLocal === selectedZonaLocal;
+      const matchZona = selectedZona === 'ALL' || z.zonaTecnica === selectedZona;
       if (matchRegion && matchZonaLocal && matchZona) {
-        set.add(t.tecnico);
+        set.add(name);
+      }
+    });
+    tickets.forEach(t => {
+      if (isUnassignedTechLabel(t.tecnico) || !isSupervisedTechnician(t.tecnico)) return;
+      const master = masterTecMap.get(normalizeTechName(t.tecnico));
+      if (!master) return;
+      const matchRegion = selectedRegion === 'ALL' || master.region === selectedRegion;
+      const matchZonaLocal = selectedZonaLocal === 'ALL' || master.zonaLocal === selectedZonaLocal;
+      const matchZona = selectedZona === 'ALL' || master.zonaTecnica === selectedZona;
+      if (matchRegion && matchZonaLocal && matchZona) {
+        set.add(master.nombre || t.tecnico);
       }
     });
     return Array.from(set).sort();
-  }, [tickets, selectedRegion, selectedZonaLocal, selectedZona, masterTecMap]);
+  }, [activeZonasRef, tickets, selectedRegion, selectedZonaLocal, selectedZona, masterTecMap]);
 
   // Handle Region Change: reset dependent filters
   const handleRegionChange = (newRegion: string) => {
@@ -299,97 +314,114 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
     ).length;
   }, [tickets, todayStr, tomorrowStr]);
 
-  // Coordinated vs Uncoordinated Breakdown (Total en Agenda)
-  const coordinadosCount = useMemo(() => {
-    return tickets.filter(t => t.tecnico && t.tecnico.toLowerCase() !== 'sin asignar').length;
+  // Resolved SLA map (evaluates BNA Detalle Falla vs Fecha Vto against live clock)
+  const resolvedSlaById = useMemo(() => {
+    const map = new Map<string, ResolvedTicketSla>();
+    const now = new Date();
+    tickets.forEach((t) => {
+      map.set(t.id, resolveTicketSlaExpiration(t, now));
+    });
+    return map;
   }, [tickets]);
 
   // Set of addresses of all currently coordinated orders (to match AIEC at same address)
   const coordinatedAddresses = useMemo(() => {
     const set = new Set<string>();
-    tickets.forEach(t => {
-      if (t.tecnico && t.tecnico.toLowerCase() !== 'sin asignar' && t.direccion) {
+    tickets.forEach((t) => {
+      if (!isUnassignedTechLabel(t.tecnico) && t.direccion) {
         set.add(`${(t.cliente || '').trim().toLowerCase()}|${(t.direccion || '').trim().toLowerCase()}`);
       }
     });
     return set;
   }, [tickets]);
 
-  // SC Sin Coordinar (Service Call del reporte Pendientes con riesgo directo de SLA)
-  const scSinCoordinarCount = useMemo(() => {
-    return tickets.filter(t => 
-      (t.esScVigente || t.concepto === 'SC') && 
-      (t.alertaSinAsignar || !t.tecnico || t.tecnico.toLowerCase() === 'sin asignar')
-    ).length;
-  }, [tickets]);
+  // Reconciled KPI stats (100% consistent across KPI cards, Control de Inicio, and Table)
+  const agendaStats = useMemo<AgendaReconciledStats>(() => {
+    let asignadosTotal = 0;
+    let asignadosHoy = 0;
+    let movilSCount = 0;
+    let scSinAsignar = 0;
+    let aiecSinAsignar = 0;
+    let pendientesAsignadosCot = 0;
+    let slaCritico = 0;
+    let slaWarning = 0;
+    let slaOk = 0;
+    let sinSlaCount = 0;
+    let mpDeficiente = 0;
 
-  // AIEC Sin Coordinar (Sin SLA pero útil para coordinar visitas múltiples en el mismo domicilio)
-  const aiecSinCoordinarCount = useMemo(() => {
-    return tickets.filter(t => 
-      (t.concepto === 'AIEC' || t.esAdicional) && 
-      (!t.tecnico || t.tecnico.toLowerCase() === 'sin asignar')
-    ).length;
-  }, [tickets]);
+    for (const t of tickets) {
+      const isAssigned = !isUnassignedTechLabel(t.tecnico);
+      const isToday =
+        Boolean(todayStr) &&
+        (t.fCoorDate === todayStr || Boolean(t.fechaCoordinada && t.fechaCoordinada.includes(todayStr)));
+      const isPendOrigin = Boolean((t as any).esPendiente || t.origenFlujo === 'SC_PENDIENTE');
+      const aiec = isAiecTicket(t);
 
-  // AIEC sin coordinar que comparten domicilio con un pedido ya coordinado hoy
-  const aiecMismoDomicilioCount = useMemo(() => {
-    return tickets.filter(t => {
-      const isAiec = t.concepto === 'AIEC' || t.esAdicional;
-      const isSinAsignar = !t.tecnico || t.tecnico.toLowerCase() === 'sin asignar';
-      if (!isAiec || !isSinAsignar || !t.direccion) return false;
-      const key = `${(t.cliente || '').trim().toLowerCase()}|${(t.direccion || '').trim().toLowerCase()}`;
-      return coordinatedAddresses.has(key);
-    }).length;
-  }, [tickets, coordinatedAddresses]);
+      if (isAssigned) {
+        asignadosTotal++;
+        if (isToday) asignadosHoy++;
+        if (t.notificadoMovil || t.m === 'S') movilSCount++;
+        if (isPendOrigin) pendientesAsignadosCot++;
+      } else if (aiec) {
+        aiecSinAsignar++;
+      } else {
+        scSinAsignar++;
+      }
 
-  // 1. Pedidos Asignados a la supervisión (Total Asignados en Agenda COT)
-  const asignadosEnCotList = useMemo(() => {
-    return tickets.filter(t => t.esAsignadoCOT || (t.tecnico && t.tecnico.toLowerCase() !== 'sin asignar'));
-  }, [tickets]);
+      if (t.esMpDeficiente) mpDeficiente++;
 
-  const totalAsignadosCOT = useMemo(() => {
-    return asignadosEnCotList.length;
-  }, [asignadosEnCotList]);
+      const sla = resolvedSlaById.get(t.id) || resolveTicketSlaExpiration(t);
+      if (sla.bucket === 'CRITICAL') slaCritico++;
+      else if (sla.bucket === 'WARNING') slaWarning++;
+      else if (sla.bucket === 'OK') slaOk++;
+      else sinSlaCount++;
+    }
 
-  const movilSCount = useMemo(() => {
-    return asignadosEnCotList.filter(t => t.notificadoMovil || t.m === 'S').length;
-  }, [asignadosEnCotList]);
+    return {
+      total: tickets.length,
+      asignadosTotal,
+      asignadosHoy,
+      movilSCount,
+      scSinAsignar,
+      aiecSinAsignar,
+      pendientesAsignadosCot,
+      slaCritico,
+      slaWarning,
+      slaOk,
+      sinSlaCount,
+      mpDeficiente,
+      supervisedTechCount: activeZonasRef.length,
+    };
+  }, [tickets, todayStr, resolvedSlaById, activeZonasRef.length]);
 
-  // 2. Pedidos de reportes Pendientes Patagonia y Suroeste
-  const pendientesPatagoniaSuroeste = useMemo(() => {
-    return tickets.filter(t => (t as any).esPendiente || t.origenFlujo === 'SC_PENDIENTE');
-  }, [tickets]);
-
-  // De los pendientes, los que fueron asignados en COT
-  const pendientesAsignadosEnCot = useMemo(() => {
-    return pendientesPatagoniaSuroeste.filter(t => t.esAsignadoCOT || (t.tecnico && t.tecnico.toLowerCase() !== 'sin asignar'));
-  }, [pendientesPatagoniaSuroeste]);
-
-  // De los pendientes, los que NO fueron asignados en COT (Riesgo SLA directo)
-  const pendientesSinAsignarEnCot = useMemo(() => {
-    return pendientesPatagoniaSuroeste.filter(t => !t.esAsignadoCOT && (!t.tecnico || t.tecnico.toLowerCase() === 'sin asignar'));
-  }, [pendientesPatagoniaSuroeste]);
-
-  // Total en Agenda = Total tickets unificados
-  const totalEnAgenda = useMemo(() => {
-    return tickets.length;
-  }, [tickets]);
-
-  const scPendientesTotal = pendientesPatagoniaSuroeste.length;
-  const scSinAsignar = pendientesSinAsignarEnCot.length;
-  const scAsignados = totalAsignadosCOT;
-
-  const mpDeficienteTotal = useMemo(() => {
-    return tickets.filter(t => t.esMpDeficiente).length;
-  }, [tickets]);
-
-  const totalPendientesRegion = scPendientesTotal;
-  const coordinadosMisTecnicos = scAsignados;
-  const sinAsignarRegion = scSinAsignar;
+  const movilSCount = agendaStats.movilSCount;
+  const totalAsignadosCOT = agendaStats.asignadosTotal;
+  const scPendientesTotal = agendaStats.pendientesAsignadosCot + agendaStats.scSinAsignar;
+  const scSinAsignar = agendaStats.scSinAsignar;
+  const mpDeficienteTotal = agendaStats.mpDeficiente;
+  const pprSuspendidosCount = useMemo(
+    () =>
+      tickets.filter(
+        (t) =>
+          t.cierre === 'PPR' ||
+          t.suspensionPrevia?.codigoCierre === 'PPR' ||
+          t.suspensionPrevia?.codCierre === 'PPR'
+      ).length,
+    [tickets]
+  );
+  const desvioCotCount = useMemo(
+    () => tickets.filter((t) => Boolean(t.asignadoFueraNomina)).length,
+    [tickets]
+  );
 
   // Filtered & Sorted Tickets
   const filteredTickets = useMemo(() => {
     return tickets.filter(t => {
+      // Dedicated ATM / Luno search (strictly matches ATM column only)
+      if (atmSearch.trim() && !matchesDedicatedAtmSearch(t.luno || t.equipo, atmSearch)) {
+        return false;
+      }
+
       // Date Filter (Agenda de Hoy, Mañana, Hoy + Mañana vs Todos)
       if (dateFilter === 'HOY') {
         const isToday = t.fCoorDate === todayStr || (t.fechaCoordinada && t.fechaCoordinada.includes(todayStr));
@@ -483,34 +515,43 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
       // Estado Filter
       if (selectedEstado !== 'ALL' && t.estado !== selectedEstado) return false;
 
-      // Special Filter
+      // Special Filter (100% aligned with AgendaKpiSummaryGrid buckets)
+      const ticketSla = resolvedSlaById.get(t.id) || resolveTicketSlaExpiration(t);
+      const isAssigned = !isUnassignedTechLabel(t.tecnico);
+      const isPendOrigin = Boolean((t as any).esPendiente || t.origenFlujo === 'SC_PENDIENTE');
+
       if (specialFilter === 'SC_PENDIENTES') {
-        const isPend = (t as any).esPendiente || t.origenFlujo === 'SC_PENDIENTE';
-        if (!isPend) return false;
+        if (!isPendOrigin && !(!isAssigned && !isAiecTicket(t))) return false;
       }
       if (specialFilter === 'SC_SIN_ASIGNAR') {
-        const isSinAsignar = !t.esAsignadoCOT && (!t.tecnico || t.tecnico.toLowerCase() === 'sin asignar');
-        if (!isSinAsignar) return false;
+        if (isAssigned || isAiecTicket(t)) return false;
       }
       if (specialFilter === 'SC_PENDIENTES_ASIGNADOS') {
-        const isAsignadoCot = ((t as any).esPendiente || t.origenFlujo === 'SC_PENDIENTE') && (t.esAsignadoCOT || (t.tecnico && t.tecnico.toLowerCase() !== 'sin asignar'));
-        if (!isAsignadoCot) return false;
+        if (!isPendOrigin || !isAssigned) return false;
       }
       if (specialFilter === 'ASIGNADO_COT') {
-        const isAsig = t.esAsignadoCOT || (t.tecnico && t.tecnico.toLowerCase() !== 'sin asignar');
-        if (!isAsig) return false;
+        if (!isAssigned) return false;
       }
       if (specialFilter === 'MP_DEFICIENTE' && !t.esMpDeficiente) return false;
-      if (specialFilter === 'MOVIL_S' && !t.notificadoMovil && t.m !== 'S') return false;
+      if (specialFilter === 'MOVIL_S' && (!isAssigned || (!t.notificadoMovil && t.m !== 'S'))) return false;
       if (specialFilter === 'MP_PENDIENTE' && !t.alertaMpPendiente) return false;
       if (specialFilter === 'ADICIONAL_PENDIENTE' && !t.alertaAdicionalPendiente) return false;
       if (specialFilter === 'REINCIDENTE' && (!t.reincidenciaCount || t.reincidenciaCount <= 0) && !cronicoMap.has(t.luno)) return false;
-      if (specialFilter === 'AIEC' && t.concepto !== 'AIEC' && !t.esAdicional) return false;
+      if (specialFilter === 'AIEC' && ticketSla.bucket !== 'SIN_SLA') return false;
+      if (
+        specialFilter === 'PPR_SUSPENDIDOS' &&
+        t.cierre !== 'PPR' &&
+        t.suspensionPrevia?.codigoCierre !== 'PPR' &&
+        t.suspensionPrevia?.codCierre !== 'PPR'
+      ) {
+        return false;
+      }
+      if (specialFilter === 'DESVIO_COT' && !t.asignadoFueraNomina) return false;
 
-      // SLA Filter
-      if (slaFilter === 'CRITICAL' && (t.slaPorcentaje < 85 && t.hsSla > 2)) return false;
-      if (slaFilter === 'WARNING' && (t.slaPorcentaje < 65 || t.slaPorcentaje >= 85)) return false;
-      if (slaFilter === 'OK' && t.slaPorcentaje >= 65) return false;
+      // SLA Filter (excludes AIEC / Sin SLA from CRITICAL, WARNING and OK)
+      if (slaFilter === 'CRITICAL' && ticketSla.bucket !== 'CRITICAL') return false;
+      if (slaFilter === 'WARNING' && ticketSla.bucket !== 'WARNING') return false;
+      if (slaFilter === 'OK' && ticketSla.bucket !== 'OK') return false;
 
       return true;
     }).sort((a, b) => {
@@ -520,7 +561,7 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
       if (sortBy === 'cliente') return a.cliente.localeCompare(b.cliente);
       return 0;
     });
-  }, [tickets, search, dateFilter, selectedYear, selectedRegion, selectedZonaLocal, selectedZona, selectedTecnico, selectedCliente, selectedEstado, specialFilter, slaFilter, sortBy, cronicoMap, masterTecMap]);
+  }, [tickets, search, dateFilter, selectedYear, selectedRegion, selectedZonaLocal, selectedZona, selectedTecnico, selectedCliente, selectedEstado, specialFilter, slaFilter, sortBy, cronicoMap, masterTecMap, resolvedSlaById]);
 
   // Reset page to 1 when filters change
   useEffect(() => {
@@ -565,25 +606,7 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
     document.body.removeChild(link);
   };
 
-  const handleCardClick = (cardType: 'TOTAL' | 'COT' | 'CRITICAL' | 'MP_DEFICIENTE' | 'OK') => {
-    setCurrentPage(1);
-    setDateFilter('TODOS');
-    if (cardType === 'TOTAL') {
-      setSpecialFilter('ALL');
-      setSlaFilter('ALL');
-    } else if (cardType === 'COT') {
-      setSpecialFilter(prev => prev === 'ASIGNADO_COT' ? 'ALL' : 'ASIGNADO_COT');
-      setSlaFilter('ALL');
-    } else if (cardType === 'CRITICAL') {
-      setSlaFilter(prev => prev === 'CRITICAL' ? 'ALL' : 'CRITICAL');
-      setSpecialFilter('ALL');
-    } else if (cardType === 'MP_DEFICIENTE') {
-      setSpecialFilter(prev => prev === 'MP_DEFICIENTE' ? 'ALL' : 'MP_DEFICIENTE');
-      setSlaFilter('ALL');
-    } else if (cardType === 'OK') {
-      setSlaFilter(prev => prev === 'OK' ? 'ALL' : 'OK');
-      setSpecialFilter('ALL');
-    }
+  const scrollToAgendaTable = () => {
     setTimeout(() => {
       document.getElementById('agenda-table-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 50);
@@ -609,188 +632,77 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
   return (
     <div className="space-y-6">
       
-      {/* Top Banner & Fast SLA Filter Tabs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        
-        {/* CARD 1: TOTAL EN AGENDA */}
-        <button
-          onClick={() => handleCardClick('TOTAL')}
-          className={`p-4 rounded-xl text-left border transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99] ${
-            specialFilter === 'ALL' && slaFilter === 'ALL'
-              ? 'bg-teal-50/50 border-teal-600 ring-2 ring-teal-500/20 shadow-sm'
-              : 'bg-[#f1f5f9] border-slate-300 hover:border-slate-400 hover:shadow-xs'
-          }`}
-          title="Ver todos los pedidos de la agenda unificada"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider">Total en Agenda</span>
-            <Clock className="w-4 h-4 text-teal-600" />
-          </div>
-          
-          <div className="flex items-baseline gap-2 mt-1">
-            <p className="text-2xl font-black text-slate-900">{totalEnAgenda}</p>
-            <span className="text-[10px] text-teal-800 font-bold bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200">
-              {`${totalAsignadosCOT} asignados COT`}
-            </span>
-          </div>
-
-          <div className="mt-2 pt-1.5 border-t border-slate-200 text-[10px] space-y-1">
-            {/* Pendientes Asignados en COT */}
-            <div 
-              onClick={(e) => {
-                e.stopPropagation();
-                setCurrentPage(1);
-                setDateFilter('TODOS');
-                setSpecialFilter(prev => prev === 'SC_PENDIENTES_ASIGNADOS' ? 'ALL' : 'SC_PENDIENTES_ASIGNADOS');
-                setSlaFilter('ALL');
-                setTimeout(() => {
-                  document.getElementById('agenda-table-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }, 50);
-              }}
-              className={`flex items-center justify-between px-1.5 py-0.5 rounded cursor-pointer transition ${
-                specialFilter === 'SC_PENDIENTES_ASIGNADOS' ? 'bg-emerald-100 text-emerald-900 font-bold border border-emerald-300' : 'text-emerald-800 bg-emerald-50 hover:bg-emerald-100/70 border border-emerald-200'
-              }`}
-              title="Filtrar pedidos de los reportes pendientes que ya figuran asignados en la agenda de campo"
-            >
-              <span className="flex items-center gap-1 font-medium">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                Pend. Asignados COT:
-              </span>
-              <strong className="text-emerald-800 font-mono font-bold">{pendientesAsignadosEnCot.length}</strong>
-            </div>
-
-            {/* Sin Asignar en Patagonia / Suroeste */}
-            <div 
-              onClick={(e) => {
-                e.stopPropagation();
-                setCurrentPage(1);
-                setDateFilter('TODOS');
-                setSpecialFilter(prev => prev === 'SC_SIN_ASIGNAR' ? 'ALL' : 'SC_SIN_ASIGNAR');
-                setSlaFilter('ALL');
-                setTimeout(() => {
-                  document.getElementById('agenda-table-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }, 50);
-              }}
-              className={`flex items-center justify-between px-1.5 py-0.5 rounded cursor-pointer transition ${
-                specialFilter === 'SC_SIN_ASIGNAR' ? 'bg-rose-100 text-rose-900 font-bold border border-rose-300' : 'text-rose-800 bg-rose-50 hover:bg-rose-100/70 border border-rose-200'
-              }`}
-              title="Filtrar pedidos de los reportes pendientes que no fueron asignados en COT (Riesgo SLA directo)"
-            >
-              <span className="flex items-center gap-1 font-medium">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                Sin Asignar (Pat/Sur):
-              </span>
-              <strong className="text-rose-800 font-mono font-bold">{pendientesSinAsignarEnCot.length}</strong>
-            </div>
-          </div>
-        </button>
-
-        {/* CARD 2: ASIGNADOS FLOW COT */}
-        <button
-          onClick={() => handleCardClick('COT')}
-          className={`p-4 rounded-xl text-left border transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99] ${
-            specialFilter === 'ASIGNADO_COT'
-              ? 'bg-teal-50/60 border-teal-600 ring-2 ring-teal-500/30 shadow-md'
-              : 'bg-[#f1f5f9] border-slate-300 hover:border-slate-400 hover:shadow-xs'
-          }`}
-          title="Filtrar pedidos asignados en agenda de campo de la supervisión"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider">Asignados COT</span>
-            <UserCheck className="w-4 h-4 text-teal-600" />
-          </div>
-          
-          <div className="flex items-baseline gap-2 mt-1">
-            <p className="text-2xl font-black text-slate-900">{totalAsignadosCOT}</p>
-            <span className="text-[10px] text-slate-500 font-medium">agenda de campo</span>
-          </div>
-
-          <div className="mt-2 pt-1.5 border-t border-slate-200 text-[10px] space-y-0.5 text-slate-600">
-            <div 
-              onClick={(e) => {
-                e.stopPropagation();
-                setCurrentPage(1);
-                setDateFilter('TODOS');
-                setSpecialFilter(prev => prev === 'MOVIL_S' ? 'ALL' : 'MOVIL_S');
-                setSlaFilter('ALL');
-                setTimeout(() => {
-                  document.getElementById('agenda-table-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }, 50);
-              }}
-              className="flex items-center justify-between hover:bg-slate-200/60 p-0.5 rounded cursor-pointer transition"
-              title="Filtrar pedidos con móvil confirmado M='S'"
-            >
-              <span>Informados al móvil:</span>
-              <span className="text-[10px] text-teal-800 font-mono font-bold">M = 'S' ({movilSCount})</span>
-            </div>
-            <p className="text-[10px] text-slate-500 truncate">20 Técnicos de Supervisión</p>
-          </div>
-        </button>
-
-        {/* CARD 3: SLA CRÍTICO / >85% */}
-        <button
-          onClick={() => handleCardClick('CRITICAL')}
-          className={`p-4 rounded-xl text-left border transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99] ${
-            slaFilter === 'CRITICAL'
-              ? 'bg-rose-50/60 border-rose-500 ring-2 ring-rose-500/30 shadow-md'
-              : 'bg-[#f1f5f9] border-slate-300 hover:border-slate-400 hover:shadow-xs'
-          }`}
-          title="Filtrar pedidos con SLA Crítico (consumo mayor al 85% o menos de 2h restantes)"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-rose-800 uppercase tracking-wider">SLA Crítico / &gt;85%</span>
-            <Flame className="w-4 h-4 text-rose-500" />
-          </div>
-          <p className="text-2xl font-black text-rose-700 mt-1">
-            {tickets.filter(t => t.slaPorcentaje >= 85 || t.hsSla <= 2).length}
-          </p>
-          <span className="text-[10px] text-slate-500 block mt-1">Riesgo inminente de penalización</span>
-        </button>
-
-        {/* CARD 4: RIESGO MP DEFICIENTE (< 30 DÍAS) */}
-        <button
-          onClick={() => handleCardClick('MP_DEFICIENTE')}
-          className={`p-4 rounded-xl text-left border transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99] ${
-            specialFilter === 'MP_DEFICIENTE'
-              ? 'bg-amber-50/60 border-amber-500 ring-2 ring-amber-500/30 shadow-md'
-              : 'bg-[#f1f5f9] border-slate-300 hover:border-slate-400 hover:shadow-xs'
-          }`}
-          title="Filtrar pedidos con falla ocurrida a menos de 30 días del preventivo cerrado"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-amber-800 uppercase tracking-wider">MP Deficiente</span>
-            <AlertTriangle className="w-4 h-4 text-amber-600" />
-          </div>
-          <p className="text-2xl font-black text-amber-800 mt-1">
-            {mpDeficienteTotal}
-          </p>
-          <div className="mt-1 text-[10px] text-slate-500 leading-tight">
-            <span>Falla &lt; 30 días post-preventivo</span>
-            <span className="block text-slate-400 mt-0.5">Cruza c/ MP Cerrados</span>
-          </div>
-        </button>
-
-        {/* CARD 5: EN TÉRMINO <65% */}
-        <button
-          onClick={() => handleCardClick('OK')}
-          className={`p-4 rounded-xl text-left border transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99] ${
-            slaFilter === 'OK'
-              ? 'bg-emerald-50/60 border-emerald-600 ring-2 ring-emerald-500/30 shadow-md'
-              : 'bg-[#f1f5f9] border-slate-300 hover:border-slate-400 hover:shadow-xs'
-          }`}
-          title="Filtrar pedidos con SLA en rango seguro (<65% consumido)"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-emerald-800 uppercase tracking-wider">En Término &lt;65%</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-          </div>
-          <p className="text-2xl font-black text-emerald-800 mt-1">
-            {tickets.filter(t => t.slaPorcentaje < 65).length}
-          </p>
-          <span className="text-[10px] text-slate-500 block mt-1">Operación en rango óptimo</span>
-        </button>
-
-      </div>
+      {/* Top Reconciled KPI Summary Grid (Supervised Scope Only) */}
+      <AgendaKpiSummaryGrid
+        stats={agendaStats}
+        todayStr={todayStr}
+        specialFilter={specialFilter}
+        slaFilter={slaFilter}
+        dateFilter={dateFilter}
+        onSelectTotal={() => {
+          setCurrentPage(1);
+          setDateFilter('TODOS');
+          setSpecialFilter('ALL');
+          setSlaFilter('ALL');
+          scrollToAgendaTable();
+        }}
+        onSelectAsignados={() => {
+          setCurrentPage(1);
+          setDateFilter('TODOS');
+          setSpecialFilter((prev) => (prev === 'ASIGNADO_COT' && dateFilter === 'TODOS' ? 'ALL' : 'ASIGNADO_COT'));
+          setSlaFilter('ALL');
+          scrollToAgendaTable();
+        }}
+        onSelectAsignadosHoy={() => {
+          setCurrentPage(1);
+          setDateFilter('HOY');
+          setSpecialFilter('ASIGNADO_COT');
+          setSlaFilter('ALL');
+          scrollToAgendaTable();
+        }}
+        onSelectMovilS={() => {
+          setCurrentPage(1);
+          setDateFilter('TODOS');
+          setSpecialFilter((prev) => (prev === 'MOVIL_S' ? 'ALL' : 'MOVIL_S'));
+          setSlaFilter('ALL');
+          scrollToAgendaTable();
+        }}
+        onSelectPendientesAsignados={() => {
+          setCurrentPage(1);
+          setDateFilter('TODOS');
+          setSpecialFilter((prev) => (prev === 'SC_PENDIENTES_ASIGNADOS' ? 'ALL' : 'SC_PENDIENTES_ASIGNADOS'));
+          setSlaFilter('ALL');
+          scrollToAgendaTable();
+        }}
+        onSelectScSinAsignar={() => {
+          setCurrentPage(1);
+          setDateFilter('TODOS');
+          setSpecialFilter((prev) => (prev === 'SC_SIN_ASIGNAR' ? 'ALL' : 'SC_SIN_ASIGNAR'));
+          setSlaFilter('ALL');
+          scrollToAgendaTable();
+        }}
+        onSelectAiec={() => {
+          setCurrentPage(1);
+          setDateFilter('TODOS');
+          setSpecialFilter((prev) => (prev === 'AIEC' ? 'ALL' : 'AIEC'));
+          setSlaFilter('ALL');
+          scrollToAgendaTable();
+        }}
+        onSelectSlaBucket={(bucket) => {
+          setCurrentPage(1);
+          setDateFilter('TODOS');
+          setSpecialFilter('ALL');
+          setSlaFilter((prev) => (prev === bucket ? 'ALL' : bucket));
+          scrollToAgendaTable();
+        }}
+        onSelectMpDeficiente={() => {
+          setCurrentPage(1);
+          setDateFilter('TODOS');
+          setSpecialFilter((prev) => (prev === 'MP_DEFICIENTE' ? 'ALL' : 'MP_DEFICIENTE'));
+          setSlaFilter('ALL');
+          scrollToAgendaTable();
+        }}
+      />
 
       {/* CONTROL DE INICIO DE JORNADA (MARCAJE DE ASISTENCIA 07:00 - 10:00 HS) */}
       <ControlInicioJornadaPanel rows={controlInicioRows} onSelectTechAgenda={setSelectedTechAgenda} />
@@ -802,28 +714,11 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
           
           {/* Date Selector Buttons */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5 mr-1">
-              <Calendar className="w-3.5 h-3.5 text-teal-600" /> Agenda:
+              <Calendar className="w-3.5 h-3.5 text-teal-600" /> Fecha Coord.:
             </span>
             <div className="flex flex-wrap items-center bg-slate-200/80 border border-slate-300 rounded-xl p-1 gap-1">
-              <button
-                onClick={() => { setDateFilter('HOY_Y_MANANA'); setCurrentPage(1); }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                  dateFilter === 'HOY_Y_MANANA'
-                    ? 'bg-teal-700 text-white shadow-xs'
-                    : 'text-slate-700 hover:text-slate-900 hover:bg-slate-300/80'
-                }`}
-                title={`Ver pedidos coordinados para hoy (${todayStr}) y mañana (${tomorrowStr})`}
-              >
-                <span>📅 Hoy + Mañana</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                  dateFilter === 'HOY_Y_MANANA' ? 'bg-teal-900 text-teal-100' : 'bg-slate-300 text-slate-700'
-                }`}>
-                  {hoyYMananaCount}
-                </span>
-              </button>
-
               <button
                 onClick={() => { setDateFilter('HOY'); setCurrentPage(1); }}
                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${
@@ -831,13 +726,30 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
                     ? 'bg-teal-700 text-white shadow-xs'
                     : 'text-slate-700 hover:text-slate-900 hover:bg-slate-300/80'
                 }`}
-                title={`Ver pedidos coordinados únicamente para hoy (${todayStr})`}
+                title={`Pedidos con Fecha de Coordinación hoy (${todayStr}) — vista por defecto antes de las 15:00 hs`}
               >
                 <span>🕒 Hoy ({todayStr})</span>
                 <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
                   dateFilter === 'HOY' ? 'bg-teal-900 text-teal-100' : 'bg-slate-300 text-slate-700'
                 }`}>
                   {hoyCount}
+                </span>
+              </button>
+
+              <button
+                onClick={() => { setDateFilter('HOY_Y_MANANA'); setCurrentPage(1); }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  dateFilter === 'HOY_Y_MANANA'
+                    ? 'bg-teal-700 text-white shadow-xs'
+                    : 'text-slate-700 hover:text-slate-900 hover:bg-slate-300/80'
+                }`}
+                title={`Pedidos con Fecha de Coordinación hoy (${todayStr}) o mañana (${tomorrowStr}) — vista por defecto desde las 15:00 hs`}
+              >
+                <span>📅 Hoy + Mañana ({todayStr.slice(0, 5)} y {tomorrowStr.slice(0, 5)})</span>
+                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                  dateFilter === 'HOY_Y_MANANA' ? 'bg-teal-900 text-teal-100' : 'bg-slate-300 text-slate-700'
+                }`}>
+                  {hoyYMananaCount}
                 </span>
               </button>
 
@@ -865,7 +777,7 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
                     ? 'bg-teal-700 text-white shadow-xs'
                     : 'text-slate-700 hover:text-slate-900 hover:bg-slate-300/80'
                 }`}
-                title="Ver todos los pedidos sin filtro de fecha"
+                title="Ver todos los pedidos sin filtro de fecha (incluye sin coordinar y pendientes)"
               >
                 <span>📋 Todos</span>
                 <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
@@ -875,6 +787,11 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
                 </span>
               </button>
             </div>
+            <span className="text-[11px] text-slate-600 bg-white border border-slate-300 px-2.5 py-1 rounded-lg font-medium tabular-nums">
+              {isAfter15Hs
+                ? `Default ≥15 hs: Coord. Hoy (${todayStr}) + Mañana (${tomorrowStr})`
+                : `Default <15 hs: Coord. Hoy (${todayStr})`}
+            </span>
           </div>
 
           {/* Quick Mobile S Toggle */}
@@ -900,16 +817,27 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
 
         </div>
 
-        {/* Search & Sort & Export */}
+        {/* Search (Dedicated N° ATM + Free Search) & Sort & Export */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-          
+          <div className="relative sm:w-56 shrink-0">
+            <Search className="w-4 h-4 text-teal-600 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={atmSearch}
+              onChange={(e) => { setAtmSearch(e.target.value); setCurrentPage(1); }}
+              placeholder="N° de ATM (ej: 11210, 52)"
+              aria-label="Buscar sólo por número de ATM"
+              className="w-full bg-white border border-teal-300 rounded-lg pl-9 pr-3 py-2 text-xs font-mono text-slate-900 placeholder-slate-400 focus:outline-none focus:border-teal-600 shadow-xs"
+            />
+          </div>
+
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar por N° Pedido, Cliente, ID de Equipo, Técnico, Detalle de Falla o Ciudad..."
+              onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+              placeholder="Buscar por N° Pedido, Cliente, Técnico, Detalle de Falla o Ciudad..."
               className="w-full bg-white border border-slate-300 rounded-lg pl-9 pr-4 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-teal-500 shadow-xs"
             />
           </div>
@@ -1076,8 +1004,12 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
               <option value="REINCIDENTE">🔁 Reincidentes (R &gt; 0)</option>
               <option value="MOVIL_S">📱 Informado Móvil (M=S)</option>
               <option value="MP_PENDIENTE">⚠️ Con MP Pendiente</option>
+              <option value="PPR_SUSPENDIDOS">⏸️ Suspendidos PPR / Repuesto ({pprSuspendidosCount})</option>
+              {desvioCotCount > 0 && (
+                <option value="DESVIO_COT">⚠️ Desvío COT • Fuera de nómina ({desvioCotCount})</option>
+              )}
               <option value="ADICIONAL_PENDIENTE">📌 Con Adicional AIEC</option>
-              <option value="AIEC">AIEC (Sin SLA)</option>
+              <option value="AIEC">Sin SLA (AIEC / Relev.)</option>
             </select>
           </div>
 
@@ -1173,19 +1105,40 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
             <tbody className="divide-y divide-slate-200 font-sans">
               {paginatedTickets.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-12 text-center text-slate-400">
-                    <p className="text-sm font-medium">No se encontraron pedidos con los filtros actuales</p>
+                  <td colSpan={9} className="py-12 text-center text-slate-500 space-y-2">
+                    <p className="text-sm font-semibold text-slate-700">
+                      No se encontraron pedidos para los filtros activos
+                      {dateFilter !== 'TODOS'
+                        ? ` (Fecha coordinación: ${
+                            dateFilter === 'HOY'
+                              ? todayStr
+                              : dateFilter === 'MANANA'
+                              ? tomorrowStr
+                              : `${todayStr} / ${tomorrowStr}`
+                          })`
+                        : ''}
+                    </p>
+                    {dateFilter !== 'TODOS' && tickets.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => { setDateFilter('TODOS'); setCurrentPage(1); }}
+                        className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition"
+                      >
+                        <span>Ver todos los pedidos en agenda ({tickets.length})</span>
+                      </button>
+                    )}
                   </td>
                 </tr>
               ) : (
                 paginatedTickets.map((t) => {
                   const cronico = cronicoMap.get(t.luno);
-                  const isCritical = t.slaPorcentaje >= 85 || t.hsSla <= 2;
-                  const isWarning = t.slaPorcentaje >= 65 && t.slaPorcentaje < 85;
-                  const isAIEC = t.concepto === 'AIEC' || t.esAdicional;
+                  const resolvedSla = resolvedSlaById.get(t.id) || resolveTicketSlaExpiration(t);
+                  const isCritical = resolvedSla.bucket === 'CRITICAL';
+                  const isWarning = resolvedSla.bucket === 'WARNING';
+                  const isAIEC = !resolvedSla.appliesSla;
                   const isMovil = t.notificadoMovil || t.m === 'S';
                   const localZone = ZONA_TECNICA_TO_LOCAL[t.zonaTecnica || t.zona] || t.zonaLocal || '';
-                  const isSinAsignar = !t.tecnico || t.tecnico.toLowerCase() === 'sin asignar';
+                  const isSinAsignar = isUnassignedTechLabel(t.tecnico);
                   const sharesAddressWithCoordinated = isAIEC && t.direccion && coordinatedAddresses.has(`${(t.cliente || '').trim().toLowerCase()}|${(t.direccion || '').trim().toLowerCase()}`);
 
                   return (
@@ -1332,11 +1285,20 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
                           </div>
                         ) : (
                           <div>
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="font-semibold text-slate-900">{t.tecnico}</span>
-                              <span className="inline-flex items-center px-1.5 py-0.2 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[9px] font-bold">
-                                ✓ Coordinado
-                              </span>
+                              {t.asignadoFueraNomina ? (
+                                <span
+                                  className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-50 border border-amber-300 text-amber-900 text-[10px] font-bold"
+                                  title={`Posible desvío del COT: asignado a ${t.tecnico} en zona supervisada de ${t.tecnicoZona}`}
+                                >
+                                  ⚠️ Desvío COT (Zona {t.tecnicoZona})
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center px-1.5 py-0.2 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[9px] font-bold">
+                                  ✓ Coordinado
+                                </span>
+                              )}
                             </div>
                             <div className="flex items-center gap-1 text-[11px] text-teal-700 font-medium flex-wrap mt-0.5">
                               <span>{t.zonaTecnica || t.zona}</span>
@@ -1421,10 +1383,28 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
                           )}
                         </div>
 
-                        {/* Coordination Time strictly formatted without seconds */}
-                        <span className="text-[11px] text-slate-500 block mt-1 font-mono">
-                          🕒 {formatTimeClean(t.hCoor ? `${t.fCoorDate || ''} ${t.hCoor}` : t.fechaCoordinada || '09:00')}
-                        </span>
+                        {/* Explicit Coordination Date & Time */}
+                        <div className="flex items-center gap-1.5 flex-wrap mt-1">
+                          <span className="text-[11px] text-slate-700 font-mono tabular-nums font-medium">
+                            {t.fCoorDate
+                              ? `Coord: ${t.fCoorDate}${
+                                  t.hCoor && t.hCoor !== '22:22'
+                                    ? ` ${formatTimeClean(t.hCoor)}`
+                                    : ' (sin hora)'
+                                }`
+                              : 'Sin fecha coord.'}
+                          </span>
+                          {t.fCoorDate === todayStr && (
+                            <span className="px-1.5 py-0.2 rounded bg-teal-50 border border-teal-200 text-teal-800 text-[9px] font-bold">
+                              HOY
+                            </span>
+                          )}
+                          {t.fCoorDate === tomorrowStr && (
+                            <span className="px-1.5 py-0.2 rounded bg-slate-100 border border-slate-300 text-slate-700 text-[9px] font-bold">
+                              MAÑANA
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       {/* 7. Stock / Repuesto */}
@@ -1439,24 +1419,24 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
                         )}
                       </td>
 
-                      {/* 8. Semáforo SLA */}
-                      <td className="py-3 px-4 text-right">
+                      {/* 8. Semáforo SLA (Anticipación en horas/minutos) */}
+                      <td className="py-3 px-4 text-right tabular-nums">
                         <div className="inline-block text-right">
                           <div className="flex items-center justify-end gap-1.5">
-                            <span className={`font-black text-xs ${
-                              isAIEC ? 'text-sky-700 font-bold' :
+                            <span className={`text-xs ${
+                              isAIEC ? 'text-slate-600 font-semibold' :
                               isCritical ? 'text-rose-700 font-extrabold' :
-                              isWarning ? 'text-amber-700 font-bold' :
+                              isWarning ? 'text-amber-800 font-bold' :
                               'text-teal-700 font-bold'
                             }`}>
-                              {isAIEC ? 'Sin SLA' : `${t.slaPorcentaje}%`}
+                              {isAIEC ? 'Sin SLA' : resolvedSla.remainingLabel}
                             </span>
-                            {!isAIEC && (
-                              <span className={`text-[10px] font-mono ${t.slaPorcentaje >= 100 || t.hsSla <= 0 ? 'text-rose-700 font-bold' : 'text-slate-500'}`}>
-                                {t.slaPorcentaje >= 100 || t.hsSla <= 0 ? '(Vencido)' : `(${t.hsSla}h rest.)`}
-                              </span>
-                            )}
                           </div>
+                          {!isAIEC && resolvedSla.vtoDate && (
+                            <span className="text-[10px] text-slate-600 font-mono block mt-0.5">
+                              Vto: {resolvedSla.formattedVto.replace(' hs', '')}
+                            </span>
+                          )}
                           {!isAIEC && (
                             <div className="w-24 h-1.5 bg-slate-100 border border-slate-200 rounded-full overflow-hidden mt-1 ml-auto">
                               <div
@@ -1465,7 +1445,7 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
                                   isWarning ? 'bg-amber-500' :
                                   'bg-teal-600'
                                 }`}
-                                style={{ width: `${Math.min(t.slaPorcentaje, 100)}%` }}
+                                style={{ width: `${Math.min(resolvedSla.isExpired ? 100 : t.slaPorcentaje, 100)}%` }}
                               />
                             </div>
                           )}

@@ -47,10 +47,12 @@ export const VALID_REGIONS = ['PATAGONIA', 'SUROESTE'] as const;
 /** Zonas técnicas del Suroeste bajo supervisión (IN BAR, IN CIP, IN NQN) */
 export const SUROESTE_ZONES = ['IN BAR', 'IN CIP', 'IN NQN'] as const;
 
-/** Zonas expandidas del Suroeste (incluye variantes de texto) */
+/** Zonas expandidas del Suroeste Sur supervisadas (prohibido incluir genérico 'Suroeste') */
 export const SUROESTE_ZONES_EXPANDED = [
   ...SUROESTE_ZONES,
-  'Suroeste',
+  'INBAR',
+  'INCIP',
+  'INNQN',
   'Bariloche',
   'Cipolletti',
   'Neuquen',

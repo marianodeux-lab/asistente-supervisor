@@ -16,8 +16,41 @@ function inferNegocio(tipo: string, mod: string, marca: string): string {
   return tipo || 'ATM';
 }
 
-function parseDateInfo(rawVal: unknown) {
-  const fechaStr = formatExcelDate(rawVal as any) || '';
+function formatExcelDateWithTime(rawVal: unknown, rawTimeVal?: unknown): string {
+  if (rawVal === null || rawVal === undefined || String(rawVal).trim() === '') return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  let timePart = '';
+  if (typeof rawTimeVal === 'number' && rawTimeVal > 0) {
+    const secs = Math.round((rawTimeVal % 1) * 86400);
+    timePart = `${pad(Math.floor(secs / 3600))}:${pad(Math.floor((secs % 3600) / 60))}`;
+  } else if (rawTimeVal && String(rawTimeVal).trim()) {
+    const tm = String(rawTimeVal).trim().match(/^(\d{1,2}):(\d{2})/);
+    if (tm) timePart = `${pad(Number(tm[1]))}:${tm[2]}`;
+  }
+
+  if (typeof rawVal === 'number') {
+    const d = XLSX.SSF.parse_date_code(rawVal);
+    if (d && d.y >= 2000) {
+      const dateStr = `${pad(d.d)}/${pad(d.m)}/${d.y}`;
+      const hasEmbeddedTime = (rawVal % 1) > 0.0005 && (d.H > 0 || d.M > 0);
+      const hm = timePart || (hasEmbeddedTime ? `${pad(d.H)}:${pad(d.M)}` : '');
+      return hm ? `${dateStr} ${hm}` : dateStr;
+    }
+  }
+  const s = String(rawVal).trim();
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2}):(\d{2}))?/);
+  if (m) {
+    const yr = m[3].length === 2 ? `20${m[3]}` : m[3];
+    const dateStr = `${pad(Number(m[1]))}/${pad(Number(m[2]))}/${yr}`;
+    const hm = (m[4] !== undefined && m[5] !== undefined ? `${pad(Number(m[4]))}:${m[5]}` : '') || timePart;
+    return hm ? `${dateStr} ${hm}` : dateStr;
+  }
+  return formatExcelDate(rawVal as any) || s;
+}
+
+function parseDateInfo(rawVal: unknown, rawTimeVal?: unknown) {
+  const fullFechaStr = formatExcelDateWithTime(rawVal, rawTimeVal);
+  const fechaStr = formatExcelDate(rawVal as any) || fullFechaStr.split(' ')[0] || '';
   const m = fechaStr.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
   const d = m ? new Date(Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]))) : new Date();
   const iso = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
@@ -25,7 +58,7 @@ function parseDateInfo(rawVal: unknown) {
   const mesNum = d.getUTCMonth() + 1;
   const start = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
   const semana = Math.max(1, Math.ceil(((d.getTime() - start.getTime()) / 86400000 + start.getUTCDay() + 1) / 7));
-  return { fechaStr, iso, ts: d.getTime(), dia: DIAS_SEMANA[dayIdx], semana, mesNum, mesNombre: MESES[mesNum] || 'Mes', finDeSemana: dayIdx === 0 || dayIdx === 6 ? 'Sí' : 'No' };
+  return { fechaStr, fullFechaStr: fullFechaStr || fechaStr, iso, ts: d.getTime(), dia: DIAS_SEMANA[dayIdx], semana, mesNum, mesNombre: MESES[mesNum] || 'Mes', finDeSemana: dayIdx === 0 || dayIdx === 6 ? 'Sí' : 'No' };
 }
 
 function buildReincidenciasRadar(fieldRows: AnalisisRow[], telcaRows: AnalisisRow[]): EquipoCronico[] {
@@ -132,7 +165,9 @@ export async function processSuspendidosWorkbookInBrowser(params: {
     if (isSuroeste && !isSuroesteZone(rawZona)) continue;
 
     const codCierre = String(r['CODIGOCIERRE'] || r['Cod Cierre'] || '').trim().toUpperCase();
-    const cal = parseDateInfo(r['FECHAFIN'] || r['FECHA FIN'] || r['Fecha Fin'] || r['FECHAALTA']);
+    const cal = parseDateInfo(r['FECHAFIN'] || r['FECHA FIN'] || r['Fecha Fin'] || r['FECHAALTA'], r['HORAFIN'] || r['H Fin']);
+    const fechaAltaFull = formatExcelDateWithTime(r['FECHAALTA'] || r['Fecha Alta'], r['HORAALTA'] || r['H Alta']) || cal.fullFechaStr;
+    const fechaIniFull = formatExcelDateWithTime(r['FECHAINICIO'] || r['FECHALLEGADA'], r['HORAINICIO'] || r['H Inicio']) || '-';
     const negocio = inferNegocio(String(r['TIPO'] || ''), String(r['MODELO'] || ''), String(r['MARCA'] || ''));
 
     if (isTelcaClosure(codCierre) || codCierre.startsWith('TELCA') || codCierre.includes('MONITOREO')) {
@@ -145,8 +180,8 @@ export async function processSuspendidosWorkbookInBrowser(params: {
         ATM: String(r['ATM'] || r['ATM ID'] || '').trim(), DIRECCION: String(r['DIRECCION'] || '').trim(),
         LOCALIDAD: String(r['LOCALIDAD'] || '').trim(), PROVINCIA: String(r['PROVINCIA'] || '').trim(),
         ZONA: rawZona, 'ZONA LOCAL': matchedTz?.zonaLocal || rawZona, 'TECNICO ZONA': matchedTz?.nombre || rawTz,
-        'TECNICO ASISTIO': '', 'MARCA ALTA': formatExcelDate(r['FECHAALTA']) || cal.fechaStr,
-        'FECHA FIN': cal.fechaStr, 'MARCA FIN': cal.fechaStr, 'CODIGO CIERRE': codCierre,
+        'TECNICO ASISTIO': '', 'FECHA ALTA': fechaAltaFull, 'MARCA ALTA': fechaAltaFull,
+        'FECHA FIN': cal.fullFechaStr, 'MARCA FIN': cal.fullFechaStr, 'CODIGO CIERRE': codCierre,
         'CONCEPTO LLAMADA': String(r['CONCEPTOLLAMADA'] || 'TELCA').trim(), 'CUMPLIO SLA': 1,
         'DETALLE FALLA': String(r['DETALLEFALLA'] || 'Atención Remota').trim(),
         MODELO: String(r['MODELO'] || 'Cash Today').trim(), MPCR: String(r['MODELO'] || 'Cash Today').trim(),
@@ -173,8 +208,9 @@ export async function processSuspendidosWorkbookInBrowser(params: {
       LOCALIDAD: String(r['LOCALIDAD'] || '').trim(), PROVINCIA: String(r['PROVINCIA'] || '').trim(),
       ZONA: rawZona, 'ZONA LOCAL': matched.zonaLocal || rawZona, 'TECNICO ASISTIO': matched.nombre || activeTech,
       'TECNICO ZONA': findSupervisedTechnician(rawTz)?.nombre || matched.nombre || rawTz,
-      'MARCA ALTA': formatExcelDate(r['FECHAALTA']) || cal.fechaStr, 'MARCA INICIO': formatExcelDate(r['FECHAINICIO'] || r['FECHALLEGADA']) || '-',
-      'FECHA FIN': cal.fechaStr, 'MARCA FIN': cal.fechaStr, 'CODIGO CIERRE': codCierre || 'COMPL',
+      'FECHA ALTA': fechaAltaFull, 'MARCA ALTA': fechaAltaFull,
+      'FECHA INICIO': fechaIniFull, 'MARCA INICIO': fechaIniFull,
+      'FECHA FIN': cal.fullFechaStr, 'MARCA FIN': cal.fullFechaStr, 'CODIGO CIERRE': codCierre || 'COMPL',
       'TIEMPO DE ASISTENCIA': String(r['TIEMPODEASISTENCIA'] || '-').trim(),
       'DETALLE FALLA': String(r['DETALLEFALLA'] || '-').trim(), MODELO: String(r['MODELO'] || 'ATM').trim(),
       MPCR: String(r['MODELO'] || 'ATM').trim(), 'OBSERVACIONES CONTROL': String(r['OBSERVACIONESCONTROL'] || '-').trim(),

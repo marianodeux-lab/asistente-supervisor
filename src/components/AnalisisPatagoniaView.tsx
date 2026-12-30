@@ -47,6 +47,12 @@ import {
   computeSummaryFromAnalisisRows,
   filterAnalisisRowsToSupervised,
 } from '../features/sla/slaRowHelpers';
+import {
+  computeClosureDuration,
+  computeSuspendidosClosureKpi,
+  formatAtencionFieldLabel,
+  matchesDedicatedAtmSearch,
+} from '../features/analisis-atenciones/atencionesDurationAndAtm';
 import { SlaCausalidadesView } from './SlaCausalidadesView';
 
 const telcaAtmDetailsMap = telcaAtmDetailsMapRaw as Record<string, any>;
@@ -105,6 +111,7 @@ export const AnalisisPatagoniaView: React.FC = () => {
 
   // Filters / Slicers State (Exact match to Excel Slicers)
   const [search, setSearch] = useState<string>('');
+  const [atmSearch, setAtmSearch] = useState<string>('');
   const [selectedYear, setSelectedYear] = useState<string>('ALL');
   const [selectedNegocio, setSelectedNegocio] = useState<string>('ALL');
   const [selectedSla, setSelectedSla] = useState<'ALL' | '1' | '0'>('ALL');
@@ -220,6 +227,7 @@ export const AnalisisPatagoniaView: React.FC = () => {
   // Reset all filters to default
   const handleResetFilters = () => {
     setSearch('');
+    setAtmSearch('');
     setSelectedYear('ALL');
     setSelectedNegocio('ALL');
     setSelectedSla('ALL');
@@ -512,7 +520,7 @@ export const AnalisisPatagoniaView: React.FC = () => {
       }
 
       // 14. Fechas Desde / Hasta
-      const fechaRow = r['MARCA ALTA'] || r['Fecha Alta'] || r['MARCA FIN'] || r['FECHA FIN'] || (r as any).fecha;
+      const fechaRow = r['FECHA ALTA'] || r['MARCA ALTA'] || r['Fecha Alta'] || r['FECHA FIN'] || r['MARCA FIN'] || (r as any).fecha;
       if (fechaDesde && fechaRow) {
         if (fechaRow < fechaDesde) return false;
       }
@@ -520,7 +528,12 @@ export const AnalisisPatagoniaView: React.FC = () => {
         if (fechaRow > fechaHasta) return false;
       }
 
-      // 15. Free text search
+      // 15. Dedicated ATM / Luno search (strictly matches ATM column only)
+      if (atmSearch.trim() && !matchesDedicatedAtmSearch(r.ATM || r['ATM ID'], atmSearch)) {
+        return false;
+      }
+
+      // 16. Free text search
       if (search.trim()) {
         const q = normalizeText(search);
         const ped = normalizeText(r.PEDIDO || r.Pedido);
@@ -566,6 +579,7 @@ export const AnalisisPatagoniaView: React.FC = () => {
     selectedFinDeSemana,
     fechaDesde,
     fechaHasta,
+    atmSearch,
     search,
     activeSubTab
   ]);
@@ -772,17 +786,28 @@ export const AnalisisPatagoniaView: React.FC = () => {
     return metadata.fechaActualizacion || '17/09/2026';
   }, [currentRawData, activeSubTab, metadata]);
 
-  // CSV Export Handler
+  const closureKpi = useMemo(
+    () => computeSuspendidosClosureKpi(contextFilteredData),
+    [contextFilteredData]
+  );
+
+  // CSV Export Handler (con columnas Fecha Alta, Fecha Fin y Tiempo Cierre)
   const handleExportCSV = () => {
     if (filteredData.length === 0) return;
-    const keys = Object.keys(filteredData[0]).filter(k => k !== 'id');
-    const headers = keys.join(',');
-    const rows = filteredData.map(r => 
-      keys.map(k => {
+    const keys = Object.keys(filteredData[0]).filter(
+      (k) => k !== 'id' && k !== 'CUMPLIO SLA' && k !== 'Cumplio SLA TS'
+    );
+    const headers = [...keys.map(formatAtencionFieldLabel), 'TIEMPO CIERRE (ALTA -> FIN)'].join(',');
+    const rows = filteredData.map((r) => {
+      const alta = r['FECHA ALTA'] || r['MARCA ALTA'] || r['Fecha Alta'] || r.FECHAALTA;
+      const fin = r['FECHA FIN'] || r['MARCA FIN'] || r['Fecha Fin'] || r.FECHAFIN;
+      const dur = computeClosureDuration(alta, fin);
+      const baseCols = keys.map((k) => {
         const val = r[k] !== undefined && r[k] !== null ? String(r[k]).replace(/"/g, '""') : '';
         return `"${val}"`;
-      }).join(',')
-    );
+      });
+      return [...baseCols, `"${dur.label}"`].join(',');
+    });
 
     const csvContent = "data:text/csv;charset=utf-8," + [headers, ...rows].join('\n');
     const encodedUri = encodeURI(csvContent);
@@ -867,7 +892,7 @@ export const AnalisisPatagoniaView: React.FC = () => {
                   Análisis Atenciones {selectedYear !== 'ALL' ? selectedYear : 'Consolidado (2025/2026)'}
                 </h1>
                 <span className="px-2.5 py-0.5 bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold rounded-full">
-                  Archivo Maestro Excel
+                  Origen: Reporte Suspendidos (Patagonia + Suroeste)
                 </span>
                 {activeSubTab === 'TELCA' && (
                   <span className="px-2.5 py-0.5 bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold rounded-full flex items-center gap-1">
@@ -877,7 +902,7 @@ export const AnalisisPatagoniaView: React.FC = () => {
                 )}
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                Pestañas de análisis de atenciones históricas, cumplimiento de SLA y resolución remota de mesa (TELCA / TELCA2).
+                Atenciones presenciales, suspensiones (PPR/PCSI/PCCV) y cierres remotos (TELCA) extraídos del Reporte Suspendidos. El cumplimiento oficial de SLA vive en Auditoría SLA & Causalidades.
               </p>
             </div>
           </div>
@@ -947,7 +972,7 @@ export const AnalisisPatagoniaView: React.FC = () => {
             </div>
           )}
 
-          {/* Card 3: Resueltos en Soporte Remoto (SI TELCA) / Cumplimiento SLA (OTROS) */}
+          {/* Card 3: Resueltos en Soporte Remoto (SI TELCA) / Tiempo Prom. Cierre Alta->Fin (SUSPENDIDOS) */}
           {activeSubTab === 'TELCA' ? (
             <div className="p-3 bg-emerald-50/60 border border-emerald-200/80 rounded-xl">
               <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block flex items-center justify-between">
@@ -961,23 +986,16 @@ export const AnalisisPatagoniaView: React.FC = () => {
               <span className="text-[10px] text-emerald-700 font-medium">resueltos en remoto sin visita física</span>
             </div>
           ) : (
-            <div className="p-3 bg-emerald-50/50 border border-emerald-200/80 rounded-xl">
-              <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
-                {activeSubTab === 'SLA' ? 'SLA TS (Solución) / TR' : 'Cumplimiento SLA'}
+            <div className="p-3 bg-slate-50 border border-slate-200/90 rounded-xl">
+              <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider block flex items-center justify-between">
+                <span>Tiempo Prom. Cierre (Alta → Fin)</span>
+                <Clock className="w-3.5 h-3.5 text-teal-700" />
               </span>
-              <p className="text-2xl font-black text-emerald-900 mt-0.5 font-mono tabular-nums">
-                {activeSubTab === 'SLA' && metadata.slaOficial?.patagonia && contextFilteredData.length === currentRawData.length
-                  ? formatSlaPct(metadata.slaOficial.patagonia.pctTs)
-                  : formatSlaPct(kpis.slaPct)}
+              <p className="text-2xl font-black text-slate-900 mt-0.5 font-mono tabular-nums">
+                {closureKpi.avgLabel}
               </p>
-              <span className="text-[10px] text-emerald-700 tabular-nums">
-                {activeSubTab === 'SLA'
-                  ? `TR: ${
-                      metadata.slaOficial?.patagonia && contextFilteredData.length === currentRawData.length
-                        ? formatSlaPct(metadata.slaOficial.patagonia.pctTr)
-                        : formatSlaPct(kpis.slaTrPct)
-                    } • Excedido: ${kpis.horasSlaExcedidas.toLocaleString('es-AR')} hs`
-                  : 'código SLA cumplido [1]'}
+              <span className="text-[10px] text-slate-600 tabular-nums">
+                {closureKpi.complCount.toLocaleString('es-AR')} COMPL • {closureKpi.suspCount.toLocaleString('es-AR')} susp. (PPR/PCSI)
               </span>
             </div>
           )}
@@ -1051,61 +1069,50 @@ export const AnalisisPatagoniaView: React.FC = () => {
 
       </div>
 
-      {/* 2. THREE SUB-TABS SWITCHER */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto scrollbar-thin">
-        <button
-          onClick={() => handleTabChange('SUSPENDIDOS')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition ${
-            activeSubTab === 'SUSPENDIDOS'
-              ? 'bg-teal-600 text-white shadow-xs'
-              : 'bg-slate-200/80 border border-slate-300 text-slate-700 hover:text-slate-900 hover:bg-slate-300/80'
-          }`}
-        >
-          <Wrench className="w-4 h-4" />
-          <span>Reporte Suspendidos</span>
-          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-            activeSubTab === 'SUSPENDIDOS' ? 'bg-teal-700 text-teal-100' : 'bg-slate-100 text-slate-600'
-          }`}>
-            {metadata.totalSuspendidos.toLocaleString('es-AR')}
-          </span>
-        </button>
+      {/* 2. TWO SUB-TABS SWITCHER (STRICTLY REPORTE SUSPENDIDOS: CAMPO + TELCA) */}
+      <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-2 flex-wrap">
+        <div className="flex items-center gap-2 overflow-x-auto scrollbar-thin">
+          <button
+            onClick={() => handleTabChange('SUSPENDIDOS')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition ${
+              activeSubTab === 'SUSPENDIDOS'
+                ? 'bg-teal-600 text-white shadow-xs'
+                : 'bg-slate-200/80 border border-slate-300 text-slate-700 hover:text-slate-900 hover:bg-slate-300/80'
+            }`}
+          >
+            <Wrench className="w-4 h-4" />
+            <span>Atenciones Campo (Reporte Suspendidos)</span>
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+              activeSubTab === 'SUSPENDIDOS' ? 'bg-teal-700 text-teal-100' : 'bg-slate-100 text-slate-600'
+            }`}>
+              {metadata.totalSuspendidos.toLocaleString('es-AR')}
+            </span>
+          </button>
 
-        <button
-          onClick={() => handleTabChange('SLA')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition ${
-            activeSubTab === 'SLA'
-              ? 'bg-teal-600 text-white shadow-xs'
-              : 'bg-slate-200/80 border border-slate-300 text-slate-700 hover:text-slate-900 hover:bg-slate-300/80'
-          }`}
-        >
-          <Clock className="w-4 h-4" />
-          <span>Reporte SLA</span>
-          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-            activeSubTab === 'SLA' ? 'bg-teal-700 text-teal-100' : 'bg-slate-100 text-slate-600'
-          }`}>
-            {metadata.totalSla.toLocaleString('es-AR')}
-          </span>
-        </button>
+          <button
+            onClick={() => handleTabChange('TELCA')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition ${
+              activeSubTab === 'TELCA'
+                ? 'bg-teal-600 text-white shadow-xs'
+                : 'bg-slate-200/80 border border-slate-300 text-slate-700 hover:text-slate-900 hover:bg-slate-300/80'
+            }`}
+          >
+            <PhoneCall className="w-4 h-4" />
+            <span>Asistencia Remota (TELCA / Monitoreo)</span>
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+              activeSubTab === 'TELCA' ? 'bg-teal-700 text-teal-100' : 'bg-slate-100 text-slate-600'
+            }`}>
+              {metadata.totalTelca.toLocaleString('es-AR')}
+            </span>
+            <span className="px-1.5 py-0.5 bg-rose-50 text-rose-700 text-[9px] font-bold rounded-full border border-rose-200">
+              {telcaDerivaciones.totalDerivados} Derivados a Campo
+            </span>
+          </button>
+        </div>
 
-        <button
-          onClick={() => handleTabChange('TELCA')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition ${
-            activeSubTab === 'TELCA'
-              ? 'bg-teal-600 text-white shadow-xs'
-              : 'bg-slate-200/80 border border-slate-300 text-slate-700 hover:text-slate-900 hover:bg-slate-300/80'
-          }`}
-        >
-          <PhoneCall className="w-4 h-4" />
-          <span>Asistencia Remota (TELCA y TELCA2)</span>
-          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-            activeSubTab === 'TELCA' ? 'bg-teal-700 text-teal-100' : 'bg-slate-100 text-slate-600'
-          }`}>
-            {metadata.totalTelca.toLocaleString('es-AR')}
-          </span>
-          <span className="px-1.5 py-0.5 bg-rose-50 text-rose-700 text-[9px] font-bold rounded-full border border-rose-200">
-            {telcaDerivaciones.totalDerivados} Derivados a Campo
-          </span>
-        </button>
+        <span className="text-[11px] text-slate-600 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl font-medium">
+          Cumplimiento SLA oficial (Reporte SLA): ver módulo <strong className="text-teal-800">Auditoría SLA &amp; Causalidades</strong>
+        </span>
       </div>
 
       {/* SLA Mode Selector Bar */}
@@ -1180,13 +1187,38 @@ export const AnalisisPatagoniaView: React.FC = () => {
       {/* 3. EXCEL SLICERS & SEGMENTATION PANEL */}
       <div className="bg-[#f1f5f9] border border-slate-300 rounded-2xl p-4 shadow-xs space-y-4">
         
-        {/* Row 1: Fast Global Search + Date Range + Technician Dropdown + Cliente */}
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          
+        {/* Row 1: Dedicated N° ATM + Fast Global Search + Technician Dropdown + Cliente + Concepto */}
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-3">
+          {/* Dedicated N° de ATM Search */}
+          <div className="relative">
+            <label className="text-[10px] font-bold uppercase tracking-wider text-teal-700 mb-1 block">
+              N° de ATM (Sólo Equipo / Luno)
+            </label>
+            <div className="relative">
+              <Search className="w-4 h-4 text-teal-600 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={atmSearch}
+                onChange={(e) => { setAtmSearch(e.target.value); setCurrentPage(1); }}
+                placeholder="Ej. 3028, 11195, 52..."
+                aria-label="Buscar sólo por N° de ATM"
+                className="w-full bg-white border border-teal-300 rounded-xl shadow-xs pl-9 pr-7 py-2 text-xs font-mono text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-600"
+              />
+              {atmSearch && (
+                <button
+                  onClick={() => { setAtmSearch(''); setCurrentPage(1); }}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+
           {/* Quick Search */}
           <div className="relative">
             <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1 block">
-              Búsqueda Libre (Pedido / ATM / Cliente / Falla)
+              Búsqueda Libre (Pedido / Cliente / Falla)
             </label>
             <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -1285,43 +1317,6 @@ export const AnalisisPatagoniaView: React.FC = () => {
                   {neg === 'ALL' ? 'Todos' : neg}
                 </button>
               ))}
-            </div>
-
-            {/* Cumplió SLA [1, 0] */}
-            <div className="flex items-center gap-1">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mr-1">Cumplió SLA:</span>
-              <button
-                onClick={() => { setSelectedSla('ALL'); setCurrentPage(1); }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${
-                  selectedSla === 'ALL'
-                    ? 'bg-teal-600 text-white shadow-xs'
-                    : 'bg-slate-50 border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                Todos
-              </button>
-              <button
-                onClick={() => { setSelectedSla('1'); setCurrentPage(1); }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 ${
-                  selectedSla === '1'
-                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-xs'
-                    : 'bg-slate-50 border border-slate-200 text-emerald-700 hover:bg-slate-100'
-                }`}
-              >
-                <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                <span>1 (Cumple)</span>
-              </button>
-              <button
-                onClick={() => { setSelectedSla('0'); setCurrentPage(1); }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 ${
-                  selectedSla === '0'
-                    ? 'bg-rose-100 text-rose-800 border border-rose-300 shadow-xs'
-                    : 'bg-slate-50 border border-slate-200 text-rose-700 hover:bg-slate-100'
-                }`}
-              >
-                <AlertTriangle className="w-3 h-3 text-rose-600" />
-                <span>0 (No Cumple)</span>
-              </button>
             </div>
 
             {/* Falla Recurrente [S, N] */}
@@ -1672,26 +1667,27 @@ export const AnalisisPatagoniaView: React.FC = () => {
                   <th className="py-3 px-3 whitespace-nowrap">
                     {activeSubTab === 'TELCA' ? 'Técnico Zona' : 'Técnico Asistió'}
                   </th>
-                  <th className="py-3 px-3 whitespace-nowrap">Marca Alta</th>
+                  <th className="py-3 px-3 whitespace-nowrap">Fecha Alta</th>
                   {activeSubTab !== 'TELCA' && (
                     <>
-                      <th className="py-3 px-3 whitespace-nowrap">Marca Inicio</th>
-                      <th className="py-3 px-3 whitespace-nowrap">Marca Fin</th>
+                      <th className="py-3 px-3 whitespace-nowrap">Fecha Inicio</th>
+                      <th className="py-3 px-3 whitespace-nowrap">Fecha Fin</th>
+                      <th className="py-3 px-3 whitespace-nowrap">Tiempo Cierre</th>
                       <th className="py-3 px-3 whitespace-nowrap">Tiempo Asist.</th>
                       <th className="py-3 px-3 whitespace-nowrap">Dif Sincro</th>
                     </>
                   )}
                   {activeSubTab === 'TELCA' && (
-                    <th className="py-3 px-3 whitespace-nowrap">Marca Fin</th>
+                    <>
+                      <th className="py-3 px-3 whitespace-nowrap">Fecha Fin</th>
+                      <th className="py-3 px-3 whitespace-nowrap">Tiempo Cierre</th>
+                    </>
                   )}
                   <th className="py-3 px-3 min-w-[200px]">Detalle Falla</th>
                   <th className="py-3 px-3 whitespace-nowrap">Modelo / MPCR</th>
                   <th className="py-3 px-3 min-w-[220px]">Observaciones Control</th>
                   <th className="py-3 px-3 whitespace-nowrap">Cód. Cierre</th>
                   <th className="py-3 px-3 whitespace-nowrap">Concepto</th>
-                  <th className="py-3 px-3 whitespace-nowrap text-center">
-                    {activeSubTab === 'SLA' ? 'SLA TS / TR / Excedido' : 'SLA'}
-                  </th>
                   <th className="py-3 px-3 whitespace-nowrap text-center">Recur.</th>
                   <th className="py-3 px-3 whitespace-nowrap text-center">Repuesto</th>
                   <th className="py-3 px-3 text-right">Acción</th>
@@ -1705,9 +1701,10 @@ export const AnalisisPatagoniaView: React.FC = () => {
                   const dir = row.DIRECCION || row.Direccion || '-';
                   const loc = row.LOCALIDAD || row.Localidad || '-';
                   const tec = activeSubTab === 'TELCA' ? (row['TECNICO ZONA'] || row['Tecnico Zona'] || '-') : (row['TECNICO ASISTIO'] || row['Tecnico Asig'] || row['TECNICO ZONA'] || '-');
-                  const mAlta = row['MARCA ALTA'] || row['Fecha Alta'] || row.FECHAALTA || '-';
-                  const mIni = row['MARCA INICIO'] || row['Marca Arribo'] || row.FECHAINICIO || row.FECHALLEGADA || '-';
-                  const mFin = row['MARCA FIN'] || row['FECHA FIN'] || row.FECHAFIN || '-';
+                  const mAlta = row['FECHA ALTA'] || row['MARCA ALTA'] || row['Fecha Alta'] || row.FECHAALTA || '-';
+                  const mIni = row['FECHA INICIO'] || row['MARCA INICIO'] || row['Marca Arribo'] || row.FECHAINICIO || row.FECHALLEGADA || '-';
+                  const mFin = row['FECHA FIN'] || row['MARCA FIN'] || row['Fecha Fin'] || row.FECHAFIN || '-';
+                  const closureDuration = computeClosureDuration(mAlta, mFin);
                   const tAsist = row['TIEMPO DE ASISTENCIA'] || row['Tiempo Labor'] || row.TIEMPODEASISTENCIA || '-';
                   const difSinc = row['Dif sincro'] !== undefined ? row['Dif sincro'] : (row['Demora Inicio'] || '-');
                   const falla = row['DETALLE FALLA'] || row['Falla Informada'] || row['PROBLEMA ENCONTRADO'] || row.DETALLEFALLA || row.DETALLEPROBLEMA || '-';
@@ -1715,14 +1712,9 @@ export const AnalisisPatagoniaView: React.FC = () => {
                   const obs = row['OBSERVACIONES CONTROL'] || row.Observaciones || row.OBSERVACIONESCONTROL || '-';
                   const codCierre = row['CODIGO CIERRE'] || row['Cod Cierre'] || row.CODIGOCIERRE || '-';
                   const concepto = row['CONCEPTO LLAMADA'] || row.Tipo || row.TIPO || row.CONCEPTOLLAMADA || '-';
-                  const cumplioSla = row['CUMPLIO SLA'] !== undefined ? row['CUMPLIO SLA'] : row['Cumplio SLA TS'];
-                  const cumplioSlaTr = row['CUMPLIO SLA TR'] !== undefined ? row['CUMPLIO SLA TR'] : row['Cumplio SLA TR'];
-                  const tiempoExcedido = row['TIEMPO SLA EXCEDIDO'] || row['Tiempo SLA Exededido'] || '';
-                  const minExcedido = Number(row['MINUTOS SLA EXCEDIDO'] || 0);
                   const recurrente = row['FALLA RECURRENTE'] || row['Falla Recurrente'] || 'N';
                   const utilizaRep = row['Utiliza Repuesto'] || (row['SOLICITUD REPUESTO'] === 'Sí' || (row.Stock && row.Stock !== 0) ? 'Sí' : 'No');
 
-                  const isSlaOk = cumplioSla === 1;
                   const derivacion = activeSubTab === 'TELCA' ? getDerivacionInfo(ped) : null;
 
                   return (
@@ -1780,21 +1772,37 @@ export const AnalisisPatagoniaView: React.FC = () => {
                         {tec}
                       </td>
 
-                      {/* Marca Alta */}
-                      <td className="py-2.5 px-3 font-mono text-slate-500 whitespace-nowrap text-[11px]">
+                      {/* Fecha Alta */}
+                      <td className="py-2.5 px-3 font-mono text-slate-600 whitespace-nowrap text-[11px] tabular-nums">
                         {mAlta}
                       </td>
 
-                      {/* Marcas para presencial */}
+                      {/* Fechas y Tiempo Cierre para presencial */}
                       {activeSubTab !== 'TELCA' && (
                         <>
-                          <td className="py-2.5 px-3 font-mono text-slate-500 whitespace-nowrap text-[11px]">
+                          <td className="py-2.5 px-3 font-mono text-slate-600 whitespace-nowrap text-[11px] tabular-nums">
                             {mIni}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-slate-500 whitespace-nowrap text-[11px]">
+                          <td className="py-2.5 px-3 font-mono text-slate-600 whitespace-nowrap text-[11px] tabular-nums">
                             {mFin}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-teal-800 font-bold whitespace-nowrap text-[11px]">
+                          <td className="py-2.5 px-3 whitespace-nowrap tabular-nums">
+                            <span
+                              className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${
+                                closureDuration.tone === 'fast'
+                                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                  : closureDuration.tone === 'normal'
+                                  ? 'bg-slate-100 text-slate-800 border-slate-300'
+                                  : closureDuration.tone === 'slow'
+                                  ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                  : 'bg-slate-50 text-slate-500 border-slate-200'
+                              }`}
+                              title={`Tiempo entre Fecha Alta (${mAlta}) y Fecha Fin (${mFin})`}
+                            >
+                              {closureDuration.label}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 font-mono text-teal-800 font-bold whitespace-nowrap text-[11px] tabular-nums">
                             {tAsist}
                           </td>
                           <td className="py-2.5 px-3 font-mono text-center text-slate-500 whitespace-nowrap">
@@ -1803,11 +1811,18 @@ export const AnalisisPatagoniaView: React.FC = () => {
                         </>
                       )}
 
-                      {/* Marca fin para TELCA */}
+                      {/* Fecha Fin y Tiempo Cierre para TELCA */}
                       {activeSubTab === 'TELCA' && (
-                        <td className="py-2.5 px-3 font-mono text-slate-500 whitespace-nowrap text-[11px]">
-                          {mFin}
-                        </td>
+                        <>
+                          <td className="py-2.5 px-3 font-mono text-slate-600 whitespace-nowrap text-[11px] tabular-nums">
+                            {mFin}
+                          </td>
+                          <td className="py-2.5 px-3 whitespace-nowrap tabular-nums">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-100 text-slate-800 border border-slate-200">
+                              {closureDuration.label}
+                            </span>
+                          </td>
+                        </>
                       )}
 
                       {/* Detalle Falla */}
@@ -1835,33 +1850,6 @@ export const AnalisisPatagoniaView: React.FC = () => {
                       {/* Concepto */}
                       <td className="py-2.5 px-3 whitespace-nowrap text-slate-700">
                         {concepto}
-                      </td>
-
-                      {/* Cumplió SLA TS / TR / Excedido */}
-                      <td className="py-2.5 px-3 text-center whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1 flex-wrap justify-center tabular-nums">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                            isSlaOk 
-                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' 
-                              : 'bg-rose-50 text-rose-800 border border-rose-200'
-                          }`}>
-                            {activeSubTab === 'SLA' ? (isSlaOk ? 'TS:1' : 'TS:0') : (isSlaOk ? '1 (SLA)' : '0 (Fuera)')}
-                          </span>
-                          {activeSubTab === 'SLA' && cumplioSlaTr !== undefined && (
-                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              Number(cumplioSlaTr) === 1
-                                ? 'bg-slate-100 text-slate-700 border border-slate-200'
-                                : 'bg-amber-50 text-amber-800 border border-amber-200'
-                            }`}>
-                              {Number(cumplioSlaTr) === 1 ? 'TR:1' : 'TR:0'}
-                            </span>
-                          )}
-                          {activeSubTab === 'SLA' && minExcedido > 0 && tiempoExcedido && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                              +{tiempoExcedido}
-                            </span>
-                          )}
-                        </div>
                       </td>
 
                       {/* Recurrente */}
@@ -2250,20 +2238,19 @@ export const AnalisisPatagoniaView: React.FC = () => {
                     <span className="font-bold text-emerald-700 text-sm">{inspectedRow['CODIGO CIERRE'] || inspectedRow['Cod Cierre']}</span>
                   </div>
                   <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
-                    <span className="text-[10px] text-slate-500 font-bold uppercase block">SLA TS / TR</span>
-                    <span className="font-bold text-slate-800 text-xs font-mono tabular-nums block">
-                      TS: {(inspectedRow['CUMPLIO SLA'] === 1 || inspectedRow['Cumplio SLA TS'] === 1) ? '1 (Cumplido)' : '0 (Incumplido)'}
+                    <span className="text-[10px] text-slate-500 font-bold uppercase block">Tiempo Cierre (Alta → Fin)</span>
+                    <span className="font-bold text-slate-800 text-sm font-mono tabular-nums block">
+                      {
+                        computeClosureDuration(
+                          inspectedRow['FECHA ALTA'] || inspectedRow['MARCA ALTA'] || inspectedRow['Fecha Alta'],
+                          inspectedRow['FECHA FIN'] || inspectedRow['MARCA FIN'] || inspectedRow['Fecha Fin']
+                        ).label
+                      }
                     </span>
-                    {inspectedRow['CUMPLIO SLA TR'] !== undefined && (
-                      <span className="font-semibold text-slate-600 text-[11px] font-mono tabular-nums block">
-                        TR: {Number(inspectedRow['CUMPLIO SLA TR']) === 1 ? '1 (Cumplido)' : '0 (Incumplido)'}
-                      </span>
-                    )}
-                    {(inspectedRow['TIEMPO SLA EXCEDIDO'] || inspectedRow['Tiempo SLA Exededido']) && (
-                      <span className="text-[11px] text-rose-700 font-mono tabular-nums block">
-                        Excedido: {inspectedRow['TIEMPO SLA EXCEDIDO'] || inspectedRow['Tiempo SLA Exededido']}
-                      </span>
-                    )}
+                    <span className="text-[10px] text-slate-500 font-mono tabular-nums block">
+                      {inspectedRow['FECHA ALTA'] || inspectedRow['MARCA ALTA'] || '-'} →{' '}
+                      {inspectedRow['FECHA FIN'] || inspectedRow['MARCA FIN'] || '-'}
+                    </span>
                   </div>
                 </div>
 
@@ -2291,10 +2278,19 @@ export const AnalisisPatagoniaView: React.FC = () => {
                   <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-2">Todos los Campos del Archivo:</span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {Object.entries(inspectedRow)
-                      .filter(([k]) => k !== 'id' && !k.startsWith('__EMPTY'))
+                      .filter(
+                        ([k]) =>
+                          k !== 'id' &&
+                          !k.startsWith('__EMPTY') &&
+                          k !== 'CUMPLIO SLA' &&
+                          k !== 'Cumplio SLA TS' &&
+                          !(k === 'MARCA ALTA' && inspectedRow['FECHA ALTA']) &&
+                          !(k === 'MARCA INICIO' && inspectedRow['FECHA INICIO']) &&
+                          !(k === 'MARCA FIN' && inspectedRow['FECHA FIN'])
+                      )
                       .map(([k, v]) => (
                         <div key={k} className="p-2 bg-slate-50 rounded-lg border border-slate-200 flex items-baseline justify-between gap-2">
-                          <span className="text-slate-500 font-medium text-[11px] truncate">{k}:</span>
+                          <span className="text-slate-500 font-medium text-[11px] truncate">{formatAtencionFieldLabel(k)}:</span>
                           <span className="text-slate-800 font-mono text-[11px] font-semibold truncate max-w-[220px]" title={String(v)}>
                             {String(v)}
                           </span>

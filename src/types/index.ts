@@ -101,6 +101,15 @@ export interface Ticket {
   origenFlujo?: 'SC_PENDIENTE' | 'ASIGNADO_COT' | 'ADICIONAL' | 'MP_PENDIENTE';
   esScVigente?: boolean;
   alertaSinAsignar?: boolean;
+  /** Columna `Desc Problema` (resumen corto, ej. ATM-DEPÓSITO). `detalleFalla` es la columna `Detalle Falla` completa. */
+  descProblema?: string;
+  /** Columna `Fecha Tope` (DD/MM/YYYY): define el vencimiento de los MTM. */
+  fechaTope?: string;
+  /** Columna `Cierre` del reporte (DERIV, PPR, PCSI, ...). */
+  cierre?: string;
+  creadoPor?: string;
+  /** Pedido de zona supervisada asignado a un técnico fuera de la nómina (posible desvío del COT). */
+  asignadoFueraNomina?: boolean;
   clienteReal?: string;
   sucursalRelevamiento?: string;
   direccionReal?: string;

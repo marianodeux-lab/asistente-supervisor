@@ -1,29 +1,20 @@
-import {
-  findSupervisedTechnician,
-  getActiveSupervisedZonas,
-  isUnassignedTechLabel,
-  normalizeTechName,
-} from '../../core/supervisedTechnicians';
+import { findSupervisedTechnician, getActiveSupervisedZonas, isUnassignedTechLabel, normalizeTechName } from '../../core/supervisedTechnicians';
 import { ControlInicioItem, Ticket, ZonaTecnicoRef } from '../../types';
-import { formatTimeClean } from '../../utils/formatters';
+import { formatTimeClean, ZONA_TECNICA_TO_LOCAL } from '../../utils/formatters';
+import { isAssignedOutsideRoster, isTicketInSupervisedScope } from './agendaSlaAndScope';
 
 export interface DynamicControlInicioRow extends ControlInicioItem {
-  techAllTickets: Ticket[];
-  techTodayTickets: Ticket[];
-  techTomorrowTickets: Ticket[];
-  firstOrder: Ticket | null;
+  techAllTickets: Ticket[]; techTodayTickets: Ticket[]; techTomorrowTickets: Ticket[]; firstOrder: Ticket | null;
 }
 
-/** Resuelve únicamente Tec Asignado; prohibido caer en Tec Zona. */
+/** Resuelve únicamente Tec Asignado perteneciente a la nómina supervisada; prohibido caer en Tec Zona. */
 export function resolveAssignedTechnicianName(rawTech?: string | null): string | null {
   if (isUnassignedTechLabel(rawTech)) return null;
   const matched = findSupervisedTechnician(rawTech);
-  if (matched?.nombre) return matched.nombre;
-  const trimmed = String(rawTech ?? '').trim();
-  return trimmed || null;
+  return matched?.nombre || null;
 }
 
-/** Verifica si un pedido está coordinado en la agenda personal de un técnico (Tec Asignado estricto). */
+/** Verifica si un pedido está coordinado en la agenda personal de un técnico supervisado (Tec Asignado estricto). */
 export function isTicketCoordinatedForTech(ticket: Ticket, techName?: string | null): boolean {
   if (!techName) return false;
   const assigned = resolveAssignedTechnicianName(ticket.tecnico);
@@ -32,8 +23,13 @@ export function isTicketCoordinatedForTech(ticket: Ticket, techName?: string | n
   return normalizeTechName(assigned) === normalizeTechName(targetCanonical);
 }
 
-/** Purga fantasmas heredados del snapshot estático (`asig_*`/`pend_*`) cuando ya existe carga web de `Asignados.xls`. */
-export function sanitizeLiveAgendaTickets(tickets: Ticket[]): Ticket[] {
+/**
+ * Sanitiza en vivo los pedidos de Agenda Diaria:
+ * 1. Excluye estrictamente cualquier técnico fuera de la nómina supervisada o zonas ajenas a Patagonia / Suroeste Sur.
+ * 2. Normaliza nombre canónico del técnico, región y zona local.
+ * 3. Purga fantasmas heredados del snapshot estático (`asig_*`/`pend_*`) cuando ya existe carga web de `Asignados.xls`.
+ */
+export function sanitizeLiveAgendaTickets(tickets: Ticket[], customZonas?: ZonaTecnicoRef[]): Ticket[] {
   if (!Array.isArray(tickets) || tickets.length === 0) return [];
   const hasLiveBrowserAsignados = tickets.some(
     (t) =>
@@ -41,14 +37,16 @@ export function sanitizeLiveAgendaTickets(tickets: Ticket[]): Ticket[] {
       !String(t.id || '').startsWith('asig_') &&
       !String(t.id || '').startsWith('pend_')
   );
-  if (!hasLiveBrowserAsignados) return tickets;
 
   const cleaned: Ticket[] = [];
-  for (const t of tickets) {
-    const rawId = String(t.id || '');
-    if (rawId.startsWith('asig_')) continue;
-    if (rawId.startsWith('pend_') && !isUnassignedTechLabel(t.tecnico)) {
-      cleaned.push({
+  for (const raw of tickets) {
+    if (!isTicketInSupervisedScope(raw, customZonas)) continue;
+    const rawId = String(raw.id || '');
+    if (hasLiveBrowserAsignados && rawId.startsWith('asig_')) continue;
+
+    let t = raw;
+    if (hasLiveBrowserAsignados && rawId.startsWith('pend_') && !isUnassignedTechLabel(t.tecnico)) {
+      t = {
         ...t,
         tecnico: 'SIN ASIGNAR',
         esAsignadoCOT: false,
@@ -56,10 +54,29 @@ export function sanitizeLiveAgendaTickets(tickets: Ticket[]): Ticket[] {
         m: 'N',
         alertaSinAsignar: true,
         origenFlujo: 'SC_PENDIENTE',
-      });
-      continue;
+      };
     }
-    cleaned.push(t);
+
+    const assignedMatch = isUnassignedTechLabel(t.tecnico) ? undefined : findSupervisedTechnician(t.tecnico, customZonas);
+    const zonaMatch = isUnassignedTechLabel(t.tecnicoZona) ? undefined : findSupervisedTechnician(t.tecnicoZona, customZonas);
+    const master = assignedMatch || zonaMatch;
+    const canonicalTec = isUnassignedTechLabel(t.tecnico) ? 'SIN ASIGNAR' : (assignedMatch?.nombre || t.tecnico);
+    const canonicalZonaTec = master?.zonaTecnica || t.zonaTecnica || t.zona;
+    const canonicalZonaLocal = master?.zonaLocal || t.zonaLocal || ZONA_TECNICA_TO_LOCAL[canonicalZonaTec] || '';
+    const canonicalRegion = master?.region || (String(t.region || '').toUpperCase() === 'SUROESTE' ? 'SUROESTE' : 'PATAGONIA');
+    const cleanDate = t.fCoorDate === '07/09/2026' && isUnassignedTechLabel(canonicalTec) ? '' : t.fCoorDate;
+
+    cleaned.push({
+      ...t,
+      tecnico: canonicalTec,
+      tecnicoZona: zonaMatch?.nombre || (isUnassignedTechLabel(t.tecnicoZona) ? 'SIN ASIGNAR' : t.tecnicoZona),
+      region: canonicalRegion,
+      zonaTecnica: canonicalZonaTec,
+      zonaLocal: canonicalZonaLocal,
+      fCoorDate: cleanDate,
+      alertaSinAsignar: isUnassignedTechLabel(canonicalTec),
+      asignadoFueraNomina: isAssignedOutsideRoster(t, customZonas),
+    });
   }
   return cleaned;
 }
@@ -72,7 +89,7 @@ const SLOT_ORIGIN_LABEL: Record<string, string> = {
   agenda_adicionales_suroeste: 'Adicionales Suroeste',
 };
 
-/** Fusión determinística por slot de Agenda Diaria sin arrastrar asignaciones obsoletas. */
+/** Fusión determinística por slot de Agenda Diaria sin arrastrar asignaciones obsoletas ni perder origen Pendiente. */
 export function mergeAgendaSlotTickets(params: {
   slotId: string;
   incomingTickets: Ticket[];
@@ -80,23 +97,31 @@ export function mergeAgendaSlotTickets(params: {
 }): Ticket[] {
   const { slotId, incomingTickets, currentTickets } = params;
   const base = sanitizeLiveAgendaTickets(currentTickets);
+  const incomingClean = sanitizeLiveAgendaTickets(incomingTickets);
   const incomingByPed = new Map<string, Ticket>();
-  incomingTickets.forEach((t) => {
+  incomingClean.forEach((t) => {
     if (t.pedido) incomingByPed.set(t.pedido, t);
   });
 
   if (slotId === 'agenda_asignados') {
     const result = new Map<string, Ticket>();
     for (const prev of base) {
+      const wasPendiente = Boolean((prev as any).esPendiente || prev.origenFlujo === 'SC_PENDIENTE');
       const isPureAsignado =
         prev.origenReporte === 'Asignados' ||
         String(prev.id || '').startsWith('asig_') ||
-        (prev.origenFlujo === 'ASIGNADO_COT' && !(prev as any).esPendiente && !prev.esAdicional);
+        (prev.origenFlujo === 'ASIGNADO_COT' && !wasPendiente && !prev.esAdicional);
       if (isPureAsignado) continue;
 
       if (incomingByPed.has(prev.pedido)) {
         const fresh = incomingByPed.get(prev.pedido)!;
-        result.set(prev.pedido, { ...prev, ...fresh, esAsignadoCOT: true, alertaSinAsignar: false });
+        result.set(prev.pedido, {
+          ...prev,
+          ...fresh,
+          esAsignadoCOT: true,
+          alertaSinAsignar: false,
+          ...(wasPendiente ? { esPendiente: true } : {}),
+        } as Ticket);
       } else {
         result.set(prev.pedido, {
           ...prev,
@@ -106,7 +131,8 @@ export function mergeAgendaSlotTickets(params: {
           m: 'N',
           alertaSinAsignar: true,
           origenFlujo: prev.esAdicional ? 'ADICIONAL' : 'SC_PENDIENTE',
-        });
+          ...(wasPendiente ? { esPendiente: true } : {}),
+        } as Ticket);
       }
     }
     incomingByPed.forEach((fresh, ped) => {
@@ -114,10 +140,11 @@ export function mergeAgendaSlotTickets(params: {
         result.set(ped, { ...fresh, esAsignadoCOT: true, alertaSinAsignar: false });
       }
     });
-    return Array.from(result.values());
+    return sanitizeLiveAgendaTickets(Array.from(result.values()));
   }
 
   const originLabel = SLOT_ORIGIN_LABEL[slotId];
+  const isPendientesSlot = slotId === 'agenda_pendientes_patagonia' || slotId === 'agenda_pendientes_suroeste';
   const result = new Map<string, Ticket>();
   for (const prev of base) {
     if (originLabel && prev.origenReporte === originLabel && !prev.esAsignadoCOT) continue;
@@ -126,18 +153,26 @@ export function mergeAgendaSlotTickets(params: {
 
   incomingByPed.forEach((inc, ped) => {
     const existing = result.get(ped);
+    const taggedInc = {
+      ...inc,
+      origenReporte: originLabel || inc.origenReporte,
+      ...(isPendientesSlot ? { esPendiente: true } : {}),
+    } as Ticket;
+
     if (existing && (existing.esAsignadoCOT || !isUnassignedTechLabel(existing.tecnico))) {
       result.set(ped, {
-        ...inc,
+        ...taggedInc,
         ...existing,
+        ...(isPendientesSlot ? { esPendiente: true } : {}),
+        alertaSinAsignar: false,
         alertaMpPendiente: existing.alertaMpPendiente || inc.alertaMpPendiente,
         mpPendienteDetalle: existing.mpPendienteDetalle || inc.mpPendienteDetalle,
-      });
+      } as Ticket);
     } else {
-      result.set(ped, { ...inc, origenReporte: originLabel || inc.origenReporte });
+      result.set(ped, taggedInc);
     }
   });
-  return Array.from(result.values());
+  return sanitizeLiveAgendaTickets(Array.from(result.values()));
 }
 
 /** Construye en vivo el tablero de Control de Inicio de Jornada usando estrictamente `Tec Asignado`. */
@@ -148,14 +183,15 @@ export function buildDynamicControlInicioList(
   zonas?: ZonaTecnicoRef[]
 ): DynamicControlInicioRow[] {
   const activeZonas = zonas && zonas.length > 0 ? zonas : getActiveSupervisedZonas();
+  const cleanTickets = sanitizeLiveAgendaTickets(tickets, activeZonas);
 
   return activeZonas.map((z) => {
     const techName = z.nombre || z.tecnico || '';
-    const techAllTickets = tickets
+    const techAllTickets = cleanTickets
       .filter((t) => isTicketCoordinatedForTech(t, techName))
       .sort((a, b) => {
-        const dateA = a.fCoorDate || '';
-        const dateB = b.fCoorDate || '';
+        const dateA = a.fCoorDate || '99/99/9999';
+        const dateB = b.fCoorDate || '99/99/9999';
         if (dateA !== dateB) return dateA.localeCompare(dateB);
         const timeA = a.hCoor || formatTimeClean(a.fechaCoordinada) || '99:99';
         const timeB = b.hCoor || formatTimeClean(b.fechaCoordinada) || '99:99';
@@ -163,10 +199,10 @@ export function buildDynamicControlInicioList(
       });
 
     const techTodayTickets = techAllTickets.filter(
-      (t) => t.fCoorDate === todayStr || (t.fechaCoordinada && t.fechaCoordinada.includes(todayStr))
+      (t) => Boolean(todayStr) && (t.fCoorDate === todayStr || (t.fechaCoordinada && t.fechaCoordinada.includes(todayStr)))
     );
     const techTomorrowTickets = techAllTickets.filter(
-      (t) => t.fCoorDate === tomorrowStr || (t.fechaCoordinada && t.fechaCoordinada.includes(tomorrowStr))
+      (t) => Boolean(tomorrowStr) && (t.fCoorDate === tomorrowStr || (t.fechaCoordinada && t.fechaCoordinada.includes(tomorrowStr)))
     );
 
     const firstOrder = techTodayTickets[0] || techTomorrowTickets[0] || techAllTickets[0] || null;
@@ -196,7 +232,7 @@ export function buildDynamicControlInicioList(
             luno: firstOrder.luno,
             direccion: firstOrder.direccion,
             localidad: firstOrder.localidad,
-            horaCoordinada: firstOrder.hCoor || formatTimeClean(firstOrder.fechaCoordinada) || '09:00',
+            horaCoordinada: firstOrder.hCoor || formatTimeClean(firstOrder.fechaCoordinada) || '--:--',
             fechaVto: firstOrder.fechaVencimiento,
             estado: firstOrder.estado,
             cumplePrimerHorario: isAsistenciaActive,

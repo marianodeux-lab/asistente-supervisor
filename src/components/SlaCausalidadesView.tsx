@@ -42,7 +42,9 @@ import causalidadesDatasetRaw from '../data/analisisSlaCausalidadesData.json';
 import { LIVE_DATASETS_CHANGED_EVENT } from '../services/browserDatasetStore';
 import { ReportSyncService } from '../services/reportSyncService';
 import { SlaTsTrSummaryCards } from '../features/sla/SlaTsTrSummaryCards';
+import { SlaPlanillaOficialPanel } from '../features/sla/SlaPlanillaOficialPanel';
 import { filterCausalidadesToSupervised } from '../features/sla/slaRowHelpers';
+import { matchesDedicatedAtmSearch } from '../features/analisis-atenciones/atencionesDurationAndAtm';
 
 const staticCausalidadesDataset = causalidadesDatasetRaw as SlaCausalidadesDataset;
 
@@ -80,6 +82,7 @@ export const SlaCausalidadesView: React.FC = () => {
 
   // Filters state
   const [search, setSearch] = useState<string>('');
+  const [atmSearch, setAtmSearch] = useState<string>('');
   const [selectedCategoria, setSelectedCategoria] = useState<string>('ALL');
   const [selectedTecnico, setSelectedTecnico] = useState<string>('ALL');
   const [selectedEntidad, setSelectedEntidad] = useState<string>('ALL');
@@ -88,8 +91,8 @@ export const SlaCausalidadesView: React.FC = () => {
   const [onlyCulpoTecnico, setOnlyCulpoTecnico] = useState<boolean>(false);
   const [onlyWithParts, setOnlyWithParts] = useState<boolean>(false);
 
-  // View SubTab: 'AUDITORIA_TABLE' | 'PN_CRITICOS' | 'COMPARATIVA_COT' | 'TECNICOS_EXPOSICION'
-  const [activeSubView, setActiveSubView] = useState<'AUDITORIA_TABLE' | 'PN_CRITICOS' | 'COMPARATIVA_COT' | 'TECNICOS_EXPOSICION'>('AUDITORIA_TABLE');
+  // View SubTab: 'AUDITORIA_TABLE' | 'PLANILLA_SLA' | 'PN_CRITICOS' | 'COMPARATIVA_COT' | 'TECNICOS_EXPOSICION'
+  const [activeSubView, setActiveSubView] = useState<'AUDITORIA_TABLE' | 'PLANILLA_SLA' | 'PN_CRITICOS' | 'COMPARATIVA_COT' | 'TECNICOS_EXPOSICION'>('AUDITORIA_TABLE');
 
   // Pagination & Sorting State
   const [pageSize, setPageSize] = useState<number>(50);
@@ -119,6 +122,11 @@ export const SlaCausalidadesView: React.FC = () => {
   // Filtered dataset
   const filteredData = useMemo(() => {
     return items.filter(item => {
+      // Dedicated N° ATM search
+      if (atmSearch.trim() && !matchesDedicatedAtmSearch(item.luno, atmSearch)) {
+        return false;
+      }
+
       // Free search
       if (search) {
         const q = search.toLowerCase().trim();
@@ -301,10 +309,10 @@ export const SlaCausalidadesView: React.FC = () => {
               <span>AUDITORÍA SENIOR DE SLA • CAUSA RAÍZ PATAGONIA Y SUROESTE</span>
             </div>
             <h1 className="text-2xl lg:text-3xl font-black text-slate-900 tracking-tight">
-              Análisis Causal de Pedidos Fuera de SLA
+              Auditoría Oficial de SLA &amp; Causalidades
             </h1>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Determinación de causa raíz mediante cruce de evidencia objetiva (<span className="text-teal-700 font-semibold">Reporte SLA</span> × <span className="text-sky-700 font-semibold">Buzón de Movimientos</span> × <span className="text-purple-700 font-semibold">Stock Fijo</span> × <span className="text-emerald-700 font-semibold">Solicitudes Pendientes</span>). Validación y refutación de motivos declarados por el COT exclusivamente para técnicos a cargo.
+              Fuente oficial que consulta el <span className="text-teal-700 font-semibold">Reporte SLA (Patagonia y Suroeste)</span> y define si se cumplió o no el SLA (TS Solución / TR Respuesta), cruzando con <span className="text-sky-700 font-semibold">Buzón de Movimientos</span>, <span className="text-purple-700 font-semibold">Stock Fijo</span> y <span className="text-emerald-700 font-semibold">Solicitudes Pendientes</span>.
             </p>
           </div>
 
@@ -319,7 +327,18 @@ export const SlaCausalidadesView: React.FC = () => {
               }`}
             >
               <FileSpreadsheet className="w-4 h-4 text-teal-600" />
-              <span>Auditoría ({filteredData.length})</span>
+              <span>Fuera de SLA ({filteredData.length})</span>
+            </button>
+            <button
+              onClick={() => setActiveSubView('PLANILLA_SLA')}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                activeSubView === 'PLANILLA_SLA'
+                  ? 'bg-[#f1f5f9] text-teal-950 border border-teal-300 shadow-xs'
+                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-300/80'
+              }`}
+            >
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <span>Reporte SLA Completo</span>
             </button>
             <button
               onClick={() => setActiveSubView('COMPARATIVA_COT')}
@@ -679,6 +698,9 @@ export const SlaCausalidadesView: React.FC = () => {
         </div>
       )}
 
+      {/* ─── 5B. PLANILLA OFICIAL REPORTE SLA COMPLETO (CUMPLE + NO CUMPLE) ─── */}
+      {activeSubView === 'PLANILLA_SLA' && <SlaPlanillaOficialPanel />}
+
       {/* ─── 6. AUDITORÍA FORENSE DATA TABLE & CONTROLS ─── */}
       {activeSubView === 'AUDITORIA_TABLE' && (
         <div className="space-y-4">
@@ -686,13 +708,38 @@ export const SlaCausalidadesView: React.FC = () => {
           {/* Slicers Panel */}
           <div className="bg-[#f1f5f9] border border-slate-300 rounded-3xl p-4 shadow-xs space-y-4">
             
-            {/* Top row: Search + Dropdowns */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+            {/* Top row: Dedicated N° ATM + Free Search + Dropdowns */}
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+              {/* Dedicated N° de ATM Search */}
+              <div className="relative">
+                <label className="text-[10px] font-bold uppercase tracking-wider text-teal-700 mb-1 block">
+                  N° de ATM (Sólo Equipo)
+                </label>
+                <div className="relative">
+                  <Search className="w-4 h-4 text-teal-600 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={atmSearch}
+                    onChange={(e) => { setAtmSearch(e.target.value); setCurrentPage(1); }}
+                    placeholder="Ej: 11210, 3028..."
+                    aria-label="Buscar sólo por N° de ATM"
+                    className="w-full bg-white border border-teal-300 rounded-xl shadow-xs pl-9 pr-8 py-2 text-xs font-mono text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-600"
+                  />
+                  {atmSearch && (
+                    <button
+                      onClick={() => { setAtmSearch(''); setCurrentPage(1); }}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
               
               {/* Free search */}
               <div className="relative">
                 <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1 block">
-                  Búsqueda (Pedido / Luno / PN / Técnico / Cliente)
+                  Búsqueda (Pedido / PN / Técnico / Cliente)
                 </label>
                 <div className="relative">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -812,9 +859,10 @@ export const SlaCausalidadesView: React.FC = () => {
                 <span>Solo Con Repuesto en Buzón ({resumen.pedidosConRepuestoEnBuzon})</span>
               </button>
 
-              {(search || selectedCategoria !== 'ALL' || selectedTecnico !== 'ALL' || selectedEntidad !== 'ALL' || onlyCulpoTecnico || onlyCotInconsistencies || onlyWithParts) && (
+              {(atmSearch || search || selectedCategoria !== 'ALL' || selectedTecnico !== 'ALL' || selectedEntidad !== 'ALL' || onlyCulpoTecnico || onlyCotInconsistencies || onlyWithParts) && (
                 <button
                   onClick={() => {
+                    setAtmSearch('');
                     setSearch('');
                     setSelectedCategoria('ALL');
                     setSelectedTecnico('ALL');

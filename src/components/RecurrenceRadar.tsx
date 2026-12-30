@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { EquipoCronico, ZonaInfo } from '../types';
 import { formatExcelDate, isAtmEquipment } from '../utils/formatters';
+import { matchesDedicatedAtmSearch } from '../features/analisis-atenciones/atencionesDurationAndAtm';
 
 function subtractDaysIso(isoDate: string, days: number): string {
   const d = new Date(isoDate + 'T12:00:00Z');
@@ -41,6 +42,7 @@ export const RecurrenceRadar: React.FC<RecurrenceRadarProps> = ({
   onSelectCronico
 }) => {
   const [search, setSearch] = useState('');
+  const [atmSearch, setAtmSearch] = useState('');
   const [selectedZona, setSelectedZona] = useState<string>('ALL');
   const [criticidadFilter, setCriticidadFilter] = useState<'ALL' | 'CRITICO' | 'ADVERTENCIA'>('ALL');
   const [pageSize, setPageSize] = useState<number>(40);
@@ -125,9 +127,12 @@ export const RecurrenceRadar: React.FC<RecurrenceRadarProps> = ({
     });
   }, [cronicos, fechaDesde, fechaHasta, tipoAtencion]);
 
-  // Filtered List based on Search, Zona, and Criticidad (Sorted primarily by Field Visits!)
+  // Filtered List based on Dedicated ATM Search, Free Search, Zona, and Criticidad (Sorted primarily by Field Visits!)
   const filtered = useMemo(() => {
     return processedCronicos.filter(c => {
+      if (atmSearch.trim() && !matchesDedicatedAtmSearch(c.luno, atmSearch)) {
+        return false;
+      }
       if (search.trim()) {
         const query = search.toLowerCase();
         const match = 
@@ -150,7 +155,7 @@ export const RecurrenceRadar: React.FC<RecurrenceRadarProps> = ({
       if (criticidadFilter === 'ADVERTENCIA' && c.dynamicSalud !== 'ADVERTENCIA') return false;
       return true;
     }).sort((a, b) => b.visitasCampoPeriodo - a.visitasCampoPeriodo || b.totalFallasPeriodo - a.totalFallasPeriodo);
-  }, [processedCronicos, search, selectedZona, criticidadFilter]);
+  }, [processedCronicos, atmSearch, search, selectedZona, criticidadFilter]);
 
   // Dynamic Summary Metrics based STRICTLY on the selected period AND selected Zona
   const zonaProcessed = useMemo(() => {
@@ -254,8 +259,9 @@ export const RecurrenceRadar: React.FC<RecurrenceRadarProps> = ({
                   ? 'bg-purple-500 text-white shadow'
                   : 'bg-slate-950 border border-slate-800 text-slate-300 hover:bg-slate-800'
               }`}
+              title="60 días es la ventana estándar para Call Rate (1 pedido/mes = CR 1.0; 1 pedido en 60d = CR 0.5)"
             >
-              Últimos 60 días (SLA)
+              Últimos 60 días (Call Rate)
             </button>
             <button
               onClick={() => handleApplyPreset('90D')}
@@ -382,13 +388,25 @@ export const RecurrenceRadar: React.FC<RecurrenceRadarProps> = ({
       <div className="bg-slate-900/90 border border-slate-800 p-4 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
         
         {/* Search */}
+        <div className="relative w-full sm:w-52 shrink-0">
+          <Search className="w-4 h-4 text-purple-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={atmSearch}
+            onChange={(e) => { setAtmSearch(e.target.value); setCurrentPage(1); }}
+            placeholder="N° de ATM (ej: 3028, 52)"
+            aria-label="Buscar sólo por N° de ATM"
+            className="w-full bg-slate-950 border border-purple-500/40 rounded-lg pl-9 pr-3 py-1.5 text-xs font-mono text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-400"
+          />
+        </div>
+
         <div className="relative flex-1 w-full sm:w-auto">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-            placeholder="Buscar por ID Equipo, Cliente, Localidad..."
+            placeholder="Buscar por Cliente, Modelo, Localidad..."
             className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-4 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500"
           />
         </div>

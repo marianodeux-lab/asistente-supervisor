@@ -180,7 +180,7 @@ export function formatSlaExpirationDisplay(
   fechaVtoStr?: string | null,
   slaPorcentaje: number = 0,
   hsSlaInput?: number,
-  refDate: Date = new Date('2026-09-13T12:00:00') // Operational dynamic reference
+  refDate: Date = new Date()
 ): {
   isExpired: boolean;
   formattedVto: string;

@@ -20,7 +20,9 @@ import {
   Building2
 } from 'lucide-react';
 import { Ticket, TecnicoInfo, EquipoCronico } from '../types';
-import { formatTimeClean, formatSlaExpirationDisplay } from '../utils/formatters';
+import { formatTimeClean } from '../utils/formatters';
+import { isAiecTicket, resolveTicketSlaExpiration } from '../features/agenda/agendaSlaAndScope';
+import { TicketSlaStatusBanner } from '../features/agenda/TicketSlaStatusBanner';
 
 interface TicketDetailModalProps {
   ticket: Ticket | null;
@@ -59,8 +61,8 @@ export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({
     }
   };
 
-  const slaInfo = formatSlaExpirationDisplay(ticket.fechaVencimiento, ticket.slaPorcentaje, ticket.hsSla);
-  const isAIEC = ticket.concepto === 'AIEC' || ticket.esAdicional;
+  const slaInfo = resolveTicketSlaExpiration(ticket);
+  const isAIEC = isAiecTicket(ticket);
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
@@ -119,36 +121,8 @@ export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({
         {/* Body */}
         <div className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
 
-          {/* SLA Alert banner */}
-          <div className={`p-4 rounded-xl border flex items-center justify-between ${
-            isAIEC ? 'bg-teal-50/70 border-teal-200 text-teal-900' :
-            slaInfo.isExpired ? 'bg-rose-50 border-rose-200 text-rose-900 shadow-xs' :
-            ticket.slaPorcentaje >= 85 ? 'bg-rose-50/70 border-rose-200 text-rose-900' :
-            ticket.slaPorcentaje >= 65 ? 'bg-amber-50/70 border-amber-200 text-amber-900' :
-            'bg-emerald-50/70 border-emerald-200 text-emerald-900'
-          }`}>
-            <div className="flex items-center gap-3">
-              <Flame className={`w-5 h-5 flex-shrink-0 ${slaInfo.isExpired ? 'text-rose-600 animate-pulse' : 'text-slate-600'}`} />
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-700">
-                  {isAIEC ? 'Atención Incluida en Contrato (AIEC)' : slaInfo.isExpired ? '🚨 Alerta de Incumplimiento de SLA' : 'Estado de SLA (Service Call)'}
-                </p>
-                <p className={`text-sm font-bold ${slaInfo.isExpired ? 'text-rose-800' : 'text-slate-900'}`}>
-                  {isAIEC 
-                    ? 'No computa para SLA • Incluido en Agenda de Ruta' 
-                    : slaInfo.badgeTitle
-                  }
-                </p>
-                {!isAIEC && <p className="text-xs opacity-90 font-medium text-slate-600">{slaInfo.badgeDesc}</p>}
-              </div>
-            </div>
-            <div className="text-right">
-              <span className="text-xs block text-slate-500">Última atención</span>
-              <span className="text-xs font-bold bg-white px-2 py-1 rounded border border-slate-200 text-slate-800 inline-block mt-0.5 shadow-xs">
-                {ticket.diasUltimaAtencion}
-              </span>
-            </div>
-          </div>
+          {/* SLA Status & Vencimiento (Detalle Falla para BNA Service Call, Fecha Vto para el resto) */}
+          <TicketSlaStatusBanner ticket={ticket} sla={slaInfo} />
 
           {/* BANNER: DERIVACIÓN DE MONITOREO O PEDIDO REANUDADO */}
           {ticket.esPedidoSuspendidoPrevio && (
@@ -355,8 +329,10 @@ export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({
               <div className="pt-1 space-y-1 text-xs">
                 <p className="text-slate-500 flex items-center justify-between">
                   <span>Horario Coordinado:</span>
-                  <strong className="text-slate-800 font-mono">
-                    {formatTimeClean(ticket.hCoor ? `${ticket.fCoorDate || ''} ${ticket.hCoor}` : ticket.fechaCoordinada || '09:00')}
+                  <strong className="text-slate-800 font-mono tabular-nums">
+                    {ticket.fCoorDate
+                      ? formatTimeClean(`${ticket.fCoorDate}${ticket.hCoor ? ` ${ticket.hCoor}` : ''}`)
+                      : 'Sin coordinar'}
                   </strong>
                 </p>
                 <p className="text-slate-500 flex items-center justify-between">

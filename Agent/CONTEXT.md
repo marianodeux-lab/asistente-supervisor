@@ -1,6 +1,6 @@
 # CONTEXT.md — Memoria Caliente del Proyecto (`< 8 KB` estricto)
 
-> **Última sincronización**: 2026-12-30 | **Fase**: Operación 100% Web Multi-PC (`IndexedDB` + `Supabase`), Agenda estricta por `Tec Asignado` y Preventivos Calm UI | **Próxima Etapa**: `Etapa 3` en `Agent/PLAN_ACTIVO.md`
+> **Última sincronización**: 2026-12-30 | **Fase**: Reglas de negocio calibradas (Agenda horaria <15h/≥15h, SLA BNA/MTM/Fecha Vto, PPR/Desvíos COT, Análisis Atenciones=Suspendidos con Tiempo Cierre y buscador N° ATM) | **Próxima Etapa**: `Etapa 3` en `Agent/PLAN_ACTIVO.md`
 
 ## 1. Resumen y Stack Vigente
 Portal ejecutivo de supervisión técnica regional (**Flow Pro — Patagonia & Suroeste**) para monitoreo de SLA (TS y TR), agenda diaria, reincidencias de campo, preventivos (MP), call rate, carga laboral, base instalada y auditoría de stock.
@@ -32,14 +32,16 @@ d:\Asistente Supervisor\
     ├── types/index.ts               # [988L - MONOLITO] Contratos TS globales (a particionar en Etapa 7)
     ├── components/ui/               # Primitivos UI Sobria (< 150L c/u): SurfaceCard, KpiStatCard, StatusBadge, FilterToolbar, EmptyState, AppErrorBoundary
     ├── features/
-    │   ├── agenda/                  # Control de Inicio en vivo + fusión por Tec Asignado (< 245L c/u):
-    │   │   └── controlInicioEngine (212L), ControlInicioJornadaPanel (243L), ControlInicioGridCards (84L)
+    │   ├── agenda/                  # Alcance supervisado, KPIs reconciliados, regla <15h/≥15h y SLA BNA/MTM/Vto (< 245L c/u):
+    │   │   └── ticketSlaResolver (209L), agendaSlaAndScope (73L), AgendaKpiSummaryGrid (240L), TicketSlaStatusBanner (91L), controlInicioEngine (240L), ControlInicioJornadaPanel (243L), ControlInicioGridCards (84L)
+    │   ├── analisis-atenciones/     # Buscador exclusivo N° ATM y cálculo Tiempo Cierre Alta->Fin (< 180L):
+    │   │   └── atencionesDurationAndAtm (175L)
     │   ├── preventivos/             # Plan de Preventivos y Radar CTD 100% Calm UI Sobria (< 248L c/u):
     │   │   └── preventivosUtils (198L), MpDeadlinesSettingsCard (165L), MpZonalComplianceGrid (77L), MpLocalidadesTableCard (213L), MpPendientesOrdersCard (176L), ForzarPreventivoCtdModal (137L), RadarCtdDemoradosPanel (246L)
-    │   ├── report-repository/       # Ingesta 100% web de los 22 reportes (< 235L c/u):
-    │   │   └── reportCatalog (116L), slotWorkbookUtils (141L), reportSlotProcessor (215L), browserSuspendidosProcessor (198L), browserAuxReportsProcessor (196L), ReportUploadGrid (228L), RepositoryHistoryPanel (180L), SupabaseConfigModal (186L)
-    │   └── sla/                     # Motor oficial SLA TS, TR, Tiempo Excedido y Causalidades Web (< 245L c/u):
-    │       └── slaMetricsEngine (188L), liveSlaStore (93L), slaRowHelpers (72L), SlaTsTrSummaryCards (207L), browserSlaCausalProcessor (243L)
+    │   ├── report-repository/       # Ingesta 100% web de los 22 reportes (< 250L c/u):
+    │   │   └── reportCatalog (116L), slotWorkbookUtils (141L), reportSlotProcessor (215L), browserSuspendidosProcessor (247L), browserAuxReportsProcessor (196L), ReportUploadGrid (228L), RepositoryHistoryPanel (180L), SupabaseConfigModal (186L)
+    │   └── sla/                     # Motor oficial SLA TS, TR, Tiempo Excedido, Planilla SLA y Causalidades Web (< 248L c/u):
+    │       └── slaMetricsEngine (188L), liveSlaStore (93L), slaRowHelpers (72L), SlaTsTrSummaryCards (207L), SlaPlanillaOficialPanel (248L), browserSlaCausalProcessor (243L)
     ├── services/                    # browserDatasetStore (104L), supabaseClient (109L), reportSyncService (237L),
     │                                # authService (295L), stockProcessor (302L), excelProcessor (409L), hallAiService (584L)
     └── components/                  # PreventivosManager (176L), ReportRepository (303L), Header (269L), SidebarNavigation (317L) + vistas legadas (>300L):
@@ -48,11 +50,11 @@ d:\Asistente Supervisor\
 
 ## 3. Invariantes Críticas (PROHIBIDO ROMPER)
 1. **Fronteras y Nómina Estricta (`reportRules.ts` + `supervisedTechnicians.ts`)**: Solo `PATAGONIA` y `SUROESTE` (`IN BAR`, `IN CIP`, `IN NQN`). Todos los reportes, selectores, rankings y tablas filtran **exclusivamente a los técnicos a cargo del supervisor** (`Zonas Técnicos.xlsx`).
-2. **Métricas Oficiales SLA TS, TR y Tiempo Excedido**:
-   - `Cumplio SLA TS` (Solución) y `Cumplio SLA TR` (Respuesta): `0` = incumplido, `1` = cumplido, con **2 decimales** (Patagonia actual: **`90,66%` TS** [`5.467/6.030`] y **`84,59%` TR** [`5.101/6.030`]).
-   - `Tiempo SLA Exededido`: valores `<= 0` son margen a favor (`0` excedido); solo valores `> 0` suman horas perdidas.
+2. **Frontera de Reportes (Suspendidos vs SLA)**:
+   - **`Análisis Atenciones`** surge **exclusivamente** de `Reporte Suspendidos` (Patagonia y Suroeste: atenciones de campo `COMPL`/`PPR`/`PCSI`/`PCCV` + cierres remotos `TELCA`), con columnas `Fecha Alta`, `Fecha Inicio`, `Fecha Fin` y `Tiempo Cierre (Alta → Fin)`.
+   - **`Auditoría SLA & Causalidades`** es la **única fuente** que consulta `Reporte SLA` (Patagonia y Suroeste) y define cumplimiento `Cumplio SLA TS` (Solución), `Cumplio SLA TR` (Respuesta) y `Tiempo SLA Exededido` (`> 0`).
 3. **Stock Fijo (`Stock Fijo Asignado.xls`)**: Procesar **únicamente columnas A–D** (`PN`, `BASESTOCK`, `TIPO`, `CANTMINIMA`), desestimando E+ y técnicos foráneos.
-4. **Persistencia Multi-PC y Agenda por `Tec Asignado`**: Prohibido guardar datasets pesados en `localStorage` (`5 MB`); usar siempre `ReportSyncService` (`IndexedDB` + chunks en `operaciones_flowpro` de Supabase). Agenda soporta hasta `2.500` pedidos activos; la atribución de pedidos coordinados (`Control de Inicio` y `Ver Agenda`) es **estrictamente por `Tec Asignado` (`ticket.tecnico`)** — prohibido cruzar con `Tec Zona` (`ticket.tecnicoZona`) o incluir `SIN ASIGNAR`.
+4. **Agenda Diaria, Vencimiento SLA y Desvíos COT**: Default horario `< 15:00 hs` = `Hoy`, `>= 15:00 hs` = `Hoy + Mañana`. Mantiene suspensiones `PPR` (`M='N'`) y detecta técnicos foráneos en zonas supervisadas (`asignadoFueraNomina`). Vencimiento SLA: **BNA Service Call** → `Detalle Falla` (fallback `Fecha Vto`); **MTM** → `Fecha Tope`; resto → `Fecha Vto`. Crítico = Vencido; Advertencia = `<= 4 hs`.
 5. **Clasificación de pedidos (`src/core/orderClassification.ts`)**: RELEVAMIENTOS CASH TODAY = carga sí, reincidencia/SLA no. Capacitación/Config. cerradura/Instalación/INST = no es falla. TAD/PROSEGUR (`CREADOPOR` o `CONCEPTOLLAMADA`) = carga sí, SLA/reincidencia no, salvo MTM. Replicado en prompt HAL (reglas 11/11b/11c). Pendiente: scripts `.cjs` ETL y carga laboral.
 6. **UX Sobria y Modularidad**: `.agents/rules/ui-sobria.md`, `tabular-nums` obligatorio y módulos nuevos `< 300L` (`< 250L` en `src/features/`).
 
