@@ -57,7 +57,7 @@ if %ERRORLEVEL% NEQ 0 (
 )
 
 echo.
-echo [5/6] Procesando Auditoria de Causalidades SLA Patagonia y Suroeste...
+echo [5/7] Procesando Auditoria de Causalidades SLA Patagonia y Suroeste...
 call node scripts/process_sla_causalidades.cjs
 if %ERRORLEVEL% NEQ 0 (
     color 0C
@@ -68,7 +68,18 @@ if %ERRORLEVEL% NEQ 0 (
 )
 
 echo.
-echo [6/6] Compilando la aplicacion web para produccion (tsc ^& vite build)...
+echo [6/7] Procesando Base Instalada Mensual (2026) multi-hoja...
+call node scripts/process_base_instalada_mensual.cjs
+if %ERRORLEVEL% NEQ 0 (
+    color 0C
+    echo.
+    echo [ERROR] Fallo en process_base_instalada_mensual.cjs. Proceso abortado.
+    pause
+    exit /b %ERRORLEVEL%
+)
+
+echo.
+echo [7/7] Compilando la aplicacion web para produccion (tsc ^& vite build)...
 call npm run build
 if %ERRORLEVEL% NEQ 0 (
     color 0C

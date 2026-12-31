@@ -35,7 +35,7 @@ export async function processReportSlotUpload(params: {
   const sizeKb = Math.max(1, Math.round(file.size / 1024));
   const nowStr = new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
 
-  const preview = await readWorkbookMatrix(file, file.size > 4 * 1024 * 1024 ? 25 : undefined);
+  const preview = await readWorkbookMatrix(file, file.size > 4 * 1024 * 1024 ? 25 : undefined, slot);
   assertHeadersMatch(slot, file.name, preview.headers, preview.wb.SheetNames);
 
   const finalize = async (validRecords: number, totalRowsRead: number, savedToCloud: boolean, detailNote: string): Promise<ReportSlotStatus> => {
@@ -164,7 +164,7 @@ export async function processReportSlotUpload(params: {
   }
 
   // 6. FULL WORKBOOK READ FOR LIVE BROWSER CROSS-ENGINES
-  const full = await readWorkbookMatrix(file);
+  const full = await readWorkbookMatrix(file, undefined, slot);
   const totalDataRows = Math.max(0, full.rows.length - full.dataStartIdx);
 
   if (slot.id === 'sla_patagonia' || slot.id === 'sla_suroeste') {
@@ -197,9 +197,19 @@ export async function processReportSlotUpload(params: {
   }
 
   if (slot.id === 'base_instalada_mensual') {
-    const res = await processBaseInstaladaInBrowser({ wb: full.wb, authorName, fileName: slot.reportName, sizeKb });
-    const note = `${res.rows.length.toLocaleString('es-AR')} equipos activos actualizados en Base Instalada y Call Rate.`;
-    return { status: await finalize(res.rows.length, totalDataRows, res.savedToCloud, note), updatedBaseClientes: res.rows, confirmationMessage: `Confirmado en vivo: "${slot.reportName}" → ${note}` };
+    const res = await processBaseInstaladaInBrowser({
+      wb: full.wb,
+      authorName,
+      fileName: slot.reportName,
+      uploadedFileName: file.name,
+      sizeKb,
+    });
+    const note = `${res.mesNombre}: ${res.rows.length.toLocaleString('es-AR')} equipos supervisados actualizados en Base Instalada y Call Rate.`;
+    return {
+      status: await finalize(res.rows.length, totalDataRows, res.savedToCloud, note),
+      updatedBaseClientes: res.rows,
+      confirmationMessage: `Confirmado en vivo: "${file.name}" (${res.mesNombre}) → ${res.rows.length.toLocaleString('es-AR')} equipos activos en Patagonia y Suroeste.`,
+    };
   }
 
   const res = await processMpCerradosInBrowser({ slotId: slot.id, wb: full.wb, dataStartIdx: full.dataStartIdx, authorName, fileName: slot.reportName, sizeKb });

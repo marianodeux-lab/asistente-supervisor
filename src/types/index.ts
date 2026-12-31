@@ -567,15 +567,23 @@ export interface BaseInstaladaClienteRow {
   red: string;
   sla: string;
   tecnicoZona: string;
+  zonaLocal?: string;
+  zonaTecnica?: string;
   antiguedad: string;
   fechaHabilitacion: string;
   fabricante: string;
   modelo: string;
+  modeloBase?: string;
+  modeloOriginal?: string;
+  marcaOriginal?: string;
   region: string;
   plantaCabecera: string;
   negocio: string;
   esCashToday?: boolean;
   recaudador: string;
+  callRateTarget?: number;
+  mesNum?: number;
+  mesNombre?: string;
 }
 
 export type UserRole = 'ADMIN' | 'SUPERVISOR_LIDER' | 'SUPERVISOR';

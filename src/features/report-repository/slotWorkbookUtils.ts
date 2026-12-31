@@ -79,19 +79,20 @@ function countTextHeaderCells(row: any[]): { nonEmpty: number; textCells: number
   return { nonEmpty, textCells };
 }
 
-export async function readWorkbookMatrix(
-  file: File,
-  maxRows?: number
-): Promise<{ wb: XLSX.WorkBook; rows: any[][]; headers: string[]; dataStartIdx: number }> {
-  const buffer = await file.arrayBuffer();
-  const wb = XLSX.read(new Uint8Array(buffer), {
-    type: 'array',
-    ...(maxRows ? { sheetRows: maxRows } : {}),
-  });
-  const firstSheet = wb.Sheets[wb.SheetNames[0]];
-  const rows: any[][] = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+const PREFERRED_SLOT_SHEETS: Record<string, string[]> = {
+  base_instalada_mensual: ['BASE', 'Base', 'Base Instalada'],
+  master_lp: ['Master LP', 'MASTER LP'],
+};
+
+function extractSheetHeaderInfo(ws: XLSX.WorkSheet): {
+  rows: any[][];
+  headers: string[];
+  dataStartIdx: number;
+  bestTextCells: number;
+} {
+  const rows: any[][] = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
   if (!rows || rows.length < 2) {
-    throw new Error(`El archivo "${file.name}" está vacío o no contiene filas legibles.`);
+    return { rows: rows || [], headers: [], dataStartIdx: 1, bestTextCells: -1 };
   }
 
   // Detect true table header row (skips 2-5 cell summary headers like Reporte SLA rows 1-4)
@@ -111,7 +112,95 @@ export async function readWorkbookMatrix(
   }
 
   const headers = (rows[headerIdx] || []).map((h) => String(h ?? '').trim());
-  return { wb, rows, headers, dataStartIdx: headerIdx + 1 };
+  return { rows, headers, dataStartIdx: headerIdx + 1, bestTextCells };
+}
+
+function headersSatisfySlot(
+  slot: ReportSlotDefinition,
+  headers: string[],
+  sheetNames: string[]
+): boolean {
+  const scopedHeaders =
+    slot.id === 'stock_fijo_asignado' ? headers.slice(0, 4) : headers;
+  const cleanHeaders = scopedHeaders.map((h) => String(h ?? '').trim()).filter(Boolean);
+  const cleanSheets = sheetNames.map((s) => String(s ?? '').trim()).filter(Boolean);
+  const joined = `${cleanHeaders.join(' | ')} | ${cleanSheets.join(' | ')}`;
+
+  return slot.requiredHeaderPatterns.every(
+    (rx) =>
+      cleanHeaders.some((h) => rx.test(h)) ||
+      cleanSheets.some((s) => rx.test(s)) ||
+      rx.test(joined)
+  );
+}
+
+export async function readWorkbookMatrix(
+  file: File,
+  maxRows?: number,
+  slot?: ReportSlotDefinition
+): Promise<{
+  wb: XLSX.WorkBook;
+  sheetName: string;
+  rows: any[][];
+  headers: string[];
+  dataStartIdx: number;
+}> {
+  const buffer = await file.arrayBuffer();
+  const wb = XLSX.read(new Uint8Array(buffer), {
+    type: 'array',
+    ...(maxRows ? { sheetRows: maxRows } : {}),
+  });
+
+  if (!wb.SheetNames || wb.SheetNames.length === 0) {
+    throw new Error(`El archivo "${file.name}" no contiene hojas legibles.`);
+  }
+
+  const preferred = (slot && PREFERRED_SLOT_SHEETS[slot.id]) || [];
+  const orderedNames = [
+    ...preferred.filter((name) => wb.SheetNames.includes(name)),
+    ...wb.SheetNames.filter((name) => !preferred.includes(name)),
+  ];
+
+  let fallbackCandidate: {
+    sheetName: string;
+    rows: any[][];
+    headers: string[];
+    dataStartIdx: number;
+    bestTextCells: number;
+  } | null = null;
+
+  for (const sheetName of orderedNames) {
+    const ws = wb.Sheets[sheetName];
+    if (!ws) continue;
+    const info = extractSheetHeaderInfo(ws);
+    if (info.rows.length < 2) continue;
+
+    if (slot && info.headers.some(Boolean) && headersSatisfySlot(slot, info.headers, wb.SheetNames)) {
+      return {
+        wb,
+        sheetName,
+        rows: info.rows,
+        headers: info.headers,
+        dataStartIdx: info.dataStartIdx,
+      };
+    }
+
+    if (!fallbackCandidate || info.bestTextCells > fallbackCandidate.bestTextCells) {
+      fallbackCandidate = { sheetName, ...info };
+    }
+  }
+
+  if (!fallbackCandidate || fallbackCandidate.rows.length < 2) {
+    throw new Error(`El archivo "${file.name}" está vacío o no contiene filas legibles.`);
+  }
+
+  return {
+    wb,
+    sheetName: fallbackCandidate.sheetName,
+    rows: fallbackCandidate.rows,
+    headers: fallbackCandidate.headers,
+    dataStartIdx: fallbackCandidate.dataStartIdx,
+  };
 }
 
 export function assertHeadersMatch(
@@ -120,20 +209,7 @@ export function assertHeadersMatch(
   headers: string[],
   sheetNames: string[]
 ): void {
-  // For Stock Fijo Asignado, strictly inspect Columns A-D and ignore E+
-  const scopedHeaders =
-    slot.id === 'stock_fijo_asignado' ? headers.slice(0, 4) : headers;
-  const cleanHeaders = scopedHeaders.map((h) => String(h ?? '').trim()).filter(Boolean);
-  const cleanSheets = sheetNames.map((s) => String(s ?? '').trim()).filter(Boolean);
-  const joined = `${cleanHeaders.join(' | ')} | ${cleanSheets.join(' | ')}`;
-
-  const ok = slot.requiredHeaderPatterns.every(
-    (rx) =>
-      cleanHeaders.some((h) => rx.test(h)) ||
-      cleanSheets.some((s) => rx.test(s)) ||
-      rx.test(joined)
-  );
-  if (!ok) {
+  if (!headersSatisfySlot(slot, headers, sheetNames)) {
     throw new Error(
       `El archivo "${fileName}" no coincide con las columnas esperadas de "${slot.reportName}". Verifica haber seleccionado el reporte correcto.`
     );

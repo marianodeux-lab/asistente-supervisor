@@ -5,6 +5,7 @@ import { ReportSyncService } from '../../services/reportSyncService';
 import { BaseInstaladaClienteRow, SolicitudesStockState, SolicitudStockItem, StockRegionalItem } from '../../types';
 import { formatExcelDate } from '../../utils/formatters';
 import { rebuildLiveCausalidadesIfAvailable } from '../sla/browserSlaCausalProcessor';
+import { processBaseInstaladaMonthlyWorkbook } from './baseInstaladaMonthParser';
 
 function parsePartBase(rawCode: string): { pnBase: string; qr: string } {
   let s = String(rawCode || '').trim();
@@ -151,48 +152,16 @@ export async function processBaseInstaladaInBrowser(params: {
   wb: XLSX.WorkBook;
   authorName: string;
   fileName: string;
+  uploadedFileName?: string;
   sizeKb: number;
-}): Promise<{ rows: BaseInstaladaClienteRow[]; savedToCloud: boolean }> {
-  const { wb, authorName, fileName, sizeKb } = params;
-  const ws = wb.Sheets['BASE'] || wb.Sheets[wb.SheetNames[0]];
-  const raw: Record<string, any>[] = XLSX.utils.sheet_to_json(ws, { defval: '' });
-  const rows: BaseInstaladaClienteRow[] = [];
-
-  for (const r of raw) {
-    const rawTec = String(r['TECNICO_ZONA'] || r['TECNICO ZONA'] || '').trim();
-    const matched = findSupervisedTechnician(rawTec);
-    if (!isUnassignedTechLabel(rawTec) && !matched) continue;
-    const region = matched?.region || String(r['REGIONTECNICO'] || 'PATAGONIA').trim().toUpperCase();
-    if (region !== 'PATAGONIA' && region !== 'SUROESTE') continue;
-    if (region === 'SUROESTE' && !matched && !isSuroesteZone(String(r['ZONA_DESC'] || r['LOCALIDAD'] || ''))) continue;
-
-    const marca = String(r['MARCA_DESC'] || r['MARCA'] || '').trim();
-    const modelo = String(r['MODELO_DESC'] || r['MODELO'] || '').trim();
-    const u = `${marca} ${modelo}`.toUpperCase();
-    const esCtd = /SMART\s*BOX|GUNNEBO|SNBC|GLORY|CIMA|CTI|CTE|KISAN/.test(u);
-    const negocio = u.includes('CRP') ? 'CRP' : esCtd ? 'Cash Today' : 'ATM';
-
-    rows.push({
-      cliente: String(r['CLIENTE_DESC'] || r['CLIENTE'] || '').trim(),
-      atm: String(r['COD_EQUIPO'] || r['ATM'] || r['LUNO'] || '').trim(),
-      serie: String(r['SERIE_ATM'] || r['SERIE'] || '').trim(),
-      direccion: String(r['DENOMINACION'] || r['UBICACION'] || r['DIRECCION'] || '').trim(),
-      localidad: String(r['LOCALIDAD'] || '').trim(), provincia: String(r['PROVINCIA'] || '').trim(),
-      distancia: String(r['KM'] || '0').trim(), mpcr: modelo || marca || 'ATM', red: String(r['RED'] || '').trim(),
-      sla: r['SLA_R'] ? `${r['SLA_R']}h` : r['SLA_S'] ? `${r['SLA_S']}h` : '-',
-      tecnicoZona: matched?.nombre || rawTec, antiguedad: '-', fechaHabilitacion: formatExcelDate(r['FECHAHABILITACION']),
-      fabricante: esCtd ? 'SNBC/Glory' : 'Diebold Nixdorf',
-      modelo,
-      region,
-      plantaCabecera: matched?.zonaLocal || String(r['LOCALIDAD'] || ''),
-      negocio,
-      esCashToday: esCtd,
-      recaudador: String(r['RECAUDADOR'] || '').trim(),
-    });
-  }
-
-  const sync = await ReportSyncService.upsertReportDataset('base_instalada_activo', rows, { updated_by: authorName, archivos_origen: [fileName], total_registros: rows.length, tamaño_kb: sizeKb });
-  return { rows, savedToCloud: sync.savedToCloud };
+}): Promise<{ rows: BaseInstaladaClienteRow[]; mesNum: number; mesNombre: string; savedToCloud: boolean }> {
+  return processBaseInstaladaMonthlyWorkbook({
+    wb: params.wb,
+    authorName: params.authorName,
+    slotReportName: params.fileName,
+    uploadedFileName: params.uploadedFileName || params.fileName,
+    sizeKb: params.sizeKb,
+  });
 }
 
 export async function processMpCerradosInBrowser(params: {

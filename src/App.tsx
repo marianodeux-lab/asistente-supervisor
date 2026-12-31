@@ -88,7 +88,9 @@ export function App() {
   const [activeTab, setActiveTab] = useState<TabKey>('sla_agenda');
 
   // Application Data State (Heavy datasets loaded asynchronously)
-  const [tickets, setTickets] = useState<Ticket[]>(initialTickets as unknown as Ticket[]);
+  const [tickets, setTickets] = useState<Ticket[]>(() =>
+    sanitizeLiveAgendaTickets(initialTickets as unknown as Ticket[])
+  );
   const [cronicos, setCronicos] = useState<EquipoCronico[]>([]);
   const [preventivos, setPreventivos] = useState<PreventivosState>(initialPreventivos as PreventivosState);
   const [callRate, setCallRate] = useState<CallRateState>(initialCallRate as CallRateState);
@@ -176,7 +178,7 @@ export function App() {
     ]);
 
     if (newReport.data && newReport.data.length > 0) {
-      setTickets(newReport.data);
+      setTickets(sanitizeLiveAgendaTickets(newReport.data));
     }
     if (navigateToAgenda) {
       setActiveTab('sla_agenda');
@@ -192,13 +194,13 @@ export function App() {
 
     const target = reports.find(r => r.id === reportId);
     if (target && target.data && target.data.length > 0) {
-      setTickets(target.data);
+      setTickets(sanitizeLiveAgendaTickets(target.data));
     }
   };
 
   // Handler for restoring default unified agenda
   const handleRestoreDefaultAgenda = () => {
-    setTickets(initialTickets as unknown as Ticket[]);
+    setTickets(sanitizeLiveAgendaTickets(initialTickets as unknown as Ticket[]));
     setReports(prev => prev.map(r => ({
       ...r,
       isActive: r.name.includes('Agenda_Diaria_Patagonia_Oficial') || r.id === 'rep_base_1'
