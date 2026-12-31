@@ -13,7 +13,10 @@ import {
   Wrench,
   Sparkles,
   FileText,
-  Navigation
+  Navigation,
+  Maximize2,
+  Minimize2,
+  Layers
 } from 'lucide-react';
 import { Ticket } from '../types';
 import zonasReferencia from '../data/zonasTecnicosReferencia.json';
@@ -41,6 +44,16 @@ export const TechnicianDailyAgendaModal: React.FC<TechnicianDailyAgendaModalProp
 }) => {
   // Day Filter within Modal: 'HOY', 'MANANA', 'TODOS'
   const [modalDateFilter, setModalDateFilter] = useState<'HOY' | 'MANANA' | 'TODOS'>('HOY');
+  const [isMaximized, setIsMaximized] = useState(false);
+
+  const openOrdersByLuno = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const tk of tickets) {
+      const l = String(tk.luno || tk.equipo || '').trim().toUpperCase();
+      if (l && l !== '-' && l !== '0') map.set(l, (map.get(l) || 0) + 1);
+    }
+    return map;
+  }, [tickets]);
 
   // Technician Master Metadata
   const techInfo = useMemo(() => {
@@ -137,9 +150,11 @@ export const TechnicianDailyAgendaModal: React.FC<TechnicianDailyAgendaModalProp
   if (!isOpen || !tecnicoNombre) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-2 sm:p-4 animate-fadeIn">
       <div 
-        className="bg-[#f1f5f9] border border-slate-300 rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden"
+        className={`bg-[#f1f5f9] border border-slate-300 rounded-2xl flex flex-col shadow-2xl overflow-hidden transition-all duration-150 ${
+          isMaximized ? 'w-[98vw] max-w-none h-[96vh]' : 'w-full max-w-4xl max-h-[92vh]'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* MODAL HEADER */}
@@ -170,13 +185,24 @@ export const TechnicianDailyAgendaModal: React.FC<TechnicianDailyAgendaModalProp
             </div>
           </div>
 
-          <button
-            onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
-            title="Cerrar ventana"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setIsMaximized((v) => !v)}
+              className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-300/70 transition cursor-pointer"
+              title={isMaximized ? 'Restaurar ventana' : 'Maximizar ventana'}
+            >
+              {isMaximized ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-300/70 transition cursor-pointer"
+              title="Cerrar ventana"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* DAY SELECTOR TABS & SUMMARY KPI BAR */}
@@ -367,10 +393,20 @@ export const TechnicianDailyAgendaModal: React.FC<TechnicianDailyAgendaModalProp
                   {/* Visita Body */}
                   <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                     <div className="space-y-1.5">
-                      <div className="flex items-baseline gap-1.5">
+                      <div className="flex items-baseline gap-1.5 flex-wrap">
                         <span className="text-slate-500 font-medium">Cliente:</span>
                         <span className="font-bold text-slate-900">{t.cliente}</span>
                         <span className="font-mono text-teal-700 font-semibold">(ATM {t.luno})</span>
+                        {(() => {
+                          const lKey = String(t.luno || t.equipo || '').trim().toUpperCase();
+                          const others = (openOrdersByLuno.get(lKey) || 0) - 1;
+                          return others > 0 ? (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 border border-amber-300 text-amber-900 text-[10px] font-bold">
+                              <Layers className="w-2.5 h-2.5 text-amber-700" />
+                              +{others} pend. en equipo
+                            </span>
+                          ) : null;
+                        })()}
                       </div>
 
                       {(t.clienteReal || t.sucursalRelevamiento) && (

@@ -1,10 +1,10 @@
 {
-  "totalTelca": 15974,
-  "totalDerivados": 591,
+  "totalTelca": 16012,
+  "totalDerivados": 593,
   "pctDerivados": 3.7,
-  "directCount": 37,
+  "directCount": 38,
   "otCount": 27,
-  "sameAtm24hCount": 527,
+  "sameAtm24hCount": 528,
   "derivaciones": {
     "101136979": {
       "isDerivado": true,
@@ -5676,6 +5676,16 @@
       "zonaCampo": "Atlántica",
       "codCierreCampo": "COMPL"
     },
+    "101237630": {
+      "isDerivado": true,
+      "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
+      "pedidoCampo": "101236109",
+      "fechaCampo": "01/12/2026 18:12",
+      "tecnicoCampo": "Vicente, Francisco Ariel",
+      "fallaCampo": "Relevar Nro. de Parte de Router y numero de SIM (No el Teléfono), colocar solo eso en cierre\r\n              SC-000162-000A / MERAKI MX67 ROUTER/SEC. APPL MODEL: MX67-HW\r\n              SC-000431-000A / ROUTER 4G D-LINK G403\r\n              SC-RS123W-000A / ROUTER TELDAT SWITCH 4 PUERTOS 4G/LTE PN RCRSH123W4GLQAM\r\n              SC-RSH013-000A / ROUTER TELDAT SWITCH ML10L 4 PUERTOS 4G/LTE (AM) PN RCTM10SH013\r\n              SC-TLDPM1-0A1A / ROUTER C/FUENTE-TELDAT TLDPM10A1 4G PN RCTVH110G\r\n              SC-TLDPV0-6A1A / ROUTER C/FUENTE-TELDAT TLDPV06A1 VIEJO-3G PN RCTVH110G",
+      "zonaCampo": "Centro",
+      "codCierreCampo": "COMPL"
+    },
     "101237732": {
       "isDerivado": true,
       "tipoMatch": "Derivación Operativa (Mismo ATM 24h)",
@@ -5855,6 +5865,16 @@
       "fallaCampo": "por favor verificar conexión, no es posible conectarse al equipo",
       "zonaCampo": "Sur",
       "codCierreCampo": "COMPL"
+    },
+    "101242418": {
+      "isDerivado": true,
+      "tipoMatch": "Nº Pedido Directo",
+      "pedidoCampo": "101242418",
+      "fechaCampo": "21/12/2026 09:06",
+      "tecnicoCampo": "Montiel, Juan Fernando",
+      "fallaCampo": "falla en tesoro",
+      "zonaCampo": "Atlántica",
+      "codCierreCampo": "PCCV"
     },
     "101242934": {
       "isDerivado": true,

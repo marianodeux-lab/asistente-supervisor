@@ -1,5 +1,5 @@
 import React, { useState, useEffect, Suspense } from 'react';
-import { Header } from './components/Header';
+import { Header, HeaderAgendaQuickFilter } from './components/Header';
 import { SidebarNavigation } from './components/SidebarNavigation';
 import { TabKey } from './components/TabNavigation';
 import { TicketDetailModal } from './components/TicketDetailModal';
@@ -86,6 +86,7 @@ export function App() {
   const [isHallModalOpen, setIsHallModalOpen] = useState<boolean>(false);
 
   const [activeTab, setActiveTab] = useState<TabKey>('sla_agenda');
+  const [agendaQuickLink, setAgendaQuickLink] = useState<{ type: HeaderAgendaQuickFilter; nonce: number } | null>(null);
 
   // Application Data State (Heavy datasets loaded asynchronously)
   const [tickets, setTickets] = useState<Ticket[]>(() =>
@@ -362,6 +363,10 @@ export function App() {
           onOpenAuthModal={handleOpenAuthModal}
           onOpenUserManagement={() => setIsUserManagementOpen(true)}
           onOpenHallAi={() => setIsHallModalOpen(true)}
+          onQuickFilterAgenda={(type) => {
+            setActiveTab('sla_agenda');
+            setAgendaQuickLink({ type, nonce: Date.now() });
+          }}
           tickets={tickets}
           cronicos={cronicos}
           onRefresh={handleRefresh}
@@ -380,6 +385,7 @@ export function App() {
               tecnicos={tecnicos}
               zonas={zonas}
               cronicos={cronicos}
+              quickLinkFilter={agendaQuickLink}
               onSelectTicket={setSelectedTicket}
               onOpenCronicoDetail={setSelectedCronico}
             />
@@ -507,6 +513,9 @@ export function App() {
         onClose={() => setSelectedTicket(null)}
         tecnicos={tecnicos}
         cronicos={cronicos}
+        allTickets={tickets}
+        mpPendientes={preventivos.pendientesDetalle}
+        onSelectTicket={setSelectedTicket}
         onOpenCronicoDetail={setSelectedCronico}
         onUpdateTicket={handleUpdateTicket}
       />

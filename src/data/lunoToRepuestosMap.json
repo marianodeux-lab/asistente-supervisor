@@ -913,6 +913,21 @@
   ],
   "3028": [
     {
+      "pedido": "101243432",
+      "fecha": "2026-12-29",
+      "hora": "13:36:09",
+      "tecnico": "Chiriello, Pablo Javier",
+      "instalaBase": "GR-601018-2006",
+      "instalaDesc": "EPP-004 KEYPAD IN SPANISH PN 206010182006",
+      "instalaQr": "0249",
+      "retiraBase": "GR-601018",
+      "retiraDesc": "EPP-004 KEYPAD IN SPANISH PN 206010182006",
+      "retiraQr": "2006",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Cambio de base con exito wf 100248949Instalado con exito wf 100248949Creado wf por idunico inexistente 100253885Retirado con exito wf 100253885"
+    },
+    {
       "pedido": "101166214",
       "fecha": "2026-03-12",
       "hora": "08:29:10",
@@ -4232,6 +4247,23 @@
       "obs": "Instalado con exito wf 100250187Creado wf por idunico inexistente 100253452Retirado con exito wf 100253452"
     }
   ],
+  "5521": [
+    {
+      "pedido": "101244180",
+      "fecha": "2026-12-30",
+      "hora": "09:53:19",
+      "tecnico": "Aldayturriaga, Martin",
+      "instalaBase": "GR-020201-1056",
+      "instalaDesc": "SANKYO CARD READER ICT3Q8-3H0180-S PN 202011056",
+      "instalaQr": "0739",
+      "retiraBase": "GR-020201-1056",
+      "retiraDesc": "SANKYO CARD READER ICT3Q8-3H0180-S PN 202011056",
+      "retiraQr": "0039",
+      "esStockFijo": true,
+      "origenStock": "Stock Fijo Técnico",
+      "obs": "No se pudo grabar la instalacion ->No se pudo grabar el Formulario.Retirado con exito wf 100173051"
+    }
+  ],
   "5544": [
     {
       "pedido": "101214931",
@@ -5860,6 +5892,21 @@
   ],
   "7182": [
     {
+      "pedido": "101244343",
+      "fecha": "2026-12-30",
+      "hora": "11:03:25",
+      "tecnico": "Martos, Jose Angel",
+      "instalaBase": "49-211432-000A",
+      "instalaDesc": "PICKER, AFD, AGGREESSIVE *49-200000-000A*",
+      "instalaQr": "8715",
+      "retiraBase": "49-211432-000A",
+      "retiraDesc": "PICKER, AFD, AGGREESSIVE *49-200000-000A*",
+      "retiraQr": "3936",
+      "esStockFijo": true,
+      "origenStock": "Stock Fijo Técnico",
+      "obs": "Instalado con exito wf 100252433Retirado con exito wf 100142521"
+    },
+    {
       "pedido": "101196130",
       "fecha": "2026-07-22",
       "hora": "09:28:08",
@@ -7278,6 +7325,21 @@
   ],
   "8233": [
     {
+      "pedido": "101241397",
+      "fecha": "2026-12-30",
+      "hora": "11:28:01",
+      "tecnico": "Chiriello, Pablo Javier",
+      "instalaBase": "GE-READ08-000A",
+      "instalaDesc": "GE-READ08-000A",
+      "instalaQr": "0009",
+      "retiraBase": "GR-020205-0348",
+      "retiraDesc": "GR-020205-0348",
+      "retiraQr": "0033",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Cambio de base con exito wf 100253614Instalado con exito wf 100253614Retirado con exito wf 100248144"
+    },
+    {
       "pedido": "101191383",
       "fecha": "2026-06-18",
       "hora": "13:08:18",
@@ -7593,6 +7655,21 @@
     }
   ],
   "8562": [
+    {
+      "pedido": "101243872",
+      "fecha": "2026-12-29",
+      "hora": "12:49:02",
+      "tecnico": "Martos, Jose Angel",
+      "instalaBase": "GR-501100-4001",
+      "instalaDesc": "WST-004 SHUTTER FOR CDM8240N PN 205011004001",
+      "instalaQr": "0277",
+      "retiraBase": "GR-501100-4001",
+      "retiraDesc": "WST-004 SHUTTER FOR CDM8240N PN 205011004001",
+      "retiraQr": "0120",
+      "esStockFijo": true,
+      "origenStock": "Stock Fijo Técnico",
+      "obs": "Instalado con exito wf 100248316Retirado con exito wf 100232716"
+    },
     {
       "pedido": "101206467",
       "fecha": "2026-08-05",
@@ -8240,6 +8317,23 @@
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
       "obs": "Instalado con exito wf 100241845Creado wf por idunico inexistente 100251803Retirado con exito wf 100251803"
+    }
+  ],
+  "10146": [
+    {
+      "pedido": "101243699",
+      "fecha": "2026-12-29",
+      "hora": "10:42:19",
+      "tecnico": "Allende, Martin Leandro",
+      "instalaBase": "P8-000000-0067",
+      "instalaDesc": "SSD 1TB MSATA",
+      "instalaQr": "0404",
+      "retiraBase": "P8-000000",
+      "retiraDesc": "SSD 1TB MSATA",
+      "retiraQr": "0067",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Instalado con exito wf 100253496Creado wf por idunico inexistente 100253797Retirado con exito wf 100253797"
     }
   ],
   "10224": [
@@ -14602,6 +14696,21 @@
   ],
   "11195": [
     {
+      "pedido": "101243419",
+      "fecha": "2026-12-29",
+      "hora": "10:07:03",
+      "tecnico": "Chiriello, Pablo Javier",
+      "instalaBase": "GR-050201-1774",
+      "instalaDesc": "NOTE TRANSPORT ASSEMBLY OF CDM8240 PN 502011774",
+      "instalaQr": "0199",
+      "retiraBase": "GR-050201",
+      "retiraDesc": "NOTE TRANSPORT ASSEMBLY OF CDM8240 PN 502011774",
+      "retiraQr": "1774",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "No se pudo grabar el cambio de base ->No se pudo grabar el Formulario.Creado wf por idunico inexistente 100253792Retirado con exito wf 100253792"
+    },
+    {
       "pedido": "101180975",
       "fecha": "2026-05-06",
       "hora": "10:48:50",
@@ -15741,6 +15850,23 @@
       "esStockFijo": true,
       "origenStock": "Stock Fijo Técnico",
       "obs": "Instalado con exito wf 100242415Creado wf por idunico inexistente 100245784Retirado con exito wf 100245784"
+    }
+  ],
+  "11455": [
+    {
+      "pedido": "101243715",
+      "fecha": "2026-12-29",
+      "hora": "10:12:35",
+      "tecnico": "Hernandez, Marcos Alberto",
+      "instalaBase": "GR-020704-0197",
+      "instalaDesc": "TRP-006R RETRACT THERMAL RECEIPT PRINTER PN 207040197",
+      "instalaQr": "0222",
+      "retiraBase": "GR-020704",
+      "retiraDesc": "TRP-006R RETRACT THERMAL RECEIPT PRINTER PN 207040197",
+      "retiraQr": "0197",
+      "esStockFijo": true,
+      "origenStock": "Stock Fijo Técnico",
+      "obs": "Instalado con exito wf 100241680Creado wf por idunico inexistente 100253793Retirado con exito wf 100253793"
     }
   ],
   "11469": [
@@ -17302,21 +17428,6 @@
       "fecha": "2026-12-22",
       "hora": "15:18:04",
       "tecnico": "Miranda, Walter",
-      "instalaBase": "GR-020201-1056",
-      "instalaDesc": "SANKYO CARD READER ICT3Q8-3H0180-S PN 202011056",
-      "instalaQr": "0271",
-      "retiraBase": "GR-020201",
-      "retiraDesc": "SANKYO CARD READER ICT3Q8-3H0180-S PN 202011056",
-      "retiraQr": "1056",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Instalado con exito wf 100218958Creado wf por idunico inexistente 100253586Retirado con exito wf 100253586"
-    },
-    {
-      "pedido": "101241683",
-      "fecha": "2026-12-22",
-      "hora": "15:18:04",
-      "tecnico": "Miranda, Walter",
       "instalaBase": "GR-020801-0276",
       "instalaDesc": "POWER SUPPLY/PSU-3203 PN 208010276",
       "instalaQr": "0078",
@@ -17326,6 +17437,21 @@
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
       "obs": "Instalado con exito wf 100247230Creado wf por idunico inexistente 100253585Retirado con exito wf 100253585"
+    },
+    {
+      "pedido": "101241683",
+      "fecha": "2026-12-22",
+      "hora": "15:18:04",
+      "tecnico": "Miranda, Walter",
+      "instalaBase": "GR-020201-1056",
+      "instalaDesc": "SANKYO CARD READER ICT3Q8-3H0180-S PN 202011056",
+      "instalaQr": "0271",
+      "retiraBase": "GR-020201",
+      "retiraDesc": "SANKYO CARD READER ICT3Q8-3H0180-S PN 202011056",
+      "retiraQr": "1056",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Instalado con exito wf 100218958Creado wf por idunico inexistente 100253586Retirado con exito wf 100253586"
     },
     {
       "pedido": "101189308",
@@ -17409,6 +17535,23 @@
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
       "obs": "Cambio de base con exito wf 100230666Instalado con exito wf 100230666Creado wf por idunico inexistente 100247898Retirado con exito wf 100247898"
+    }
+  ],
+  "19832": [
+    {
+      "pedido": "101243822",
+      "fecha": "2026-12-30",
+      "hora": "11:14:01",
+      "tecnico": "Ochoa, Diego Armando",
+      "instalaBase": "GR-020201-1056",
+      "instalaDesc": "SANKYO CARD READER ICT3Q8-3H0180-S PN 202011056",
+      "instalaQr": "0104",
+      "retiraBase": "GR-020201",
+      "retiraDesc": "SANKYO CARD READER ICT3Q8-3H0180-S PN 202011056",
+      "retiraQr": "1056",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Instalado con exito wf 100196289Creado wf por idunico inexistente 100253896Retirado con exito wf 100253896"
     }
   ],
   "19833": [
@@ -18069,6 +18212,21 @@
     }
   ],
   "20234": [
+    {
+      "pedido": "101243772",
+      "fecha": "2026-12-29",
+      "hora": "11:30:29",
+      "tecnico": "Nicolai, Gustavo",
+      "instalaBase": "WN-175025-6247",
+      "instalaDesc": "PRINTER TP27 80MM RECEIPT PN 1750256247",
+      "instalaQr": "0117",
+      "retiraBase": "WN-175025-6247",
+      "retiraDesc": "PRINTER TP27 80MM RECEIPT PN 1750256247",
+      "retiraQr": "0119",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Instalado con exito wf 100239591Retirado con exito wf 100239593"
+    },
     {
       "pedido": "101210581",
       "fecha": "2026-08-21",
@@ -23698,6 +23856,21 @@
   ],
   "870941": [
     {
+      "pedido": "101244461",
+      "fecha": "2026-12-30",
+      "hora": "15:48:17",
+      "tecnico": "Nicolai, Gustavo",
+      "instalaBase": "00-103334-000D",
+      "instalaDesc": "GAVETA RECHAZO OPTEVA CONVENIENCE DIVERT AFD CIUDAD",
+      "instalaQr": "0791",
+      "retiraBase": "00-103334-000D",
+      "retiraDesc": "GAVETA RECHAZO OPTEVA CONVENIENCE DIVERT AFD CIUDAD",
+      "retiraQr": "Sin QR",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Instalado con exito wf 100216812Creado wf por idunico inexistente 100253915Retirado con exito wf 100253915"
+    },
+    {
       "pedido": "101243413",
       "fecha": "2026-12-28",
       "hora": "14:39:00",
@@ -24208,7 +24381,206 @@
       "obs": "Instalado con exito wf 100215299Retirado con exito wf 100170640"
     }
   ],
+  "008383009070": [
+    {
+      "pedido": "101242725",
+      "fecha": "2026-12-30",
+      "hora": "15:12:12",
+      "tecnico": "Olivencia, Emmanuel Matias",
+      "instalaBase": "SC-000376-000A",
+      "instalaDesc": "UPS MODELO LYONN CTB 1500AP",
+      "instalaQr": "0520",
+      "retiraBase": "SC-000376-000A",
+      "retiraDesc": "UPS MODELO LYONN CTB 1500AP",
+      "retiraQr": "Sin QR",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Instalado con exito wf 100251936Creado wf por idunico inexistente 100253912Retirado con exito wf 100253912"
+    }
+  ],
+  "004677010470": [
+    {
+      "pedido": "101242769",
+      "fecha": "2026-12-30",
+      "hora": "14:53:50",
+      "tecnico": "Allende, Martin Leandro",
+      "instalaBase": "SC-000003-000A",
+      "instalaDesc": "MODULO DEPÓSITO DE BILLETES DE ALTA VELOCIDAD SNBC MOD BNE-S110M",
+      "instalaQr": "2507",
+      "retiraBase": "SC-000003-000A",
+      "retiraDesc": "MODULO DEPÓSITO DE BILLETES DE ALTA VELOCIDAD SNBC MOD BNE-S110M",
+      "retiraQr": "Sin QR",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Cambio de base con exito wf 100253639Instalado con exito wf 100253639Creado wf por idunico inexistente 100253911Retirado con exito wf 100253911"
+    },
+    {
+      "pedido": "101169551",
+      "fecha": "2026-03-26",
+      "hora": "13:37:56",
+      "tecnico": "Hernandez, Marcos Alberto",
+      "instalaBase": "W0-000000-9651",
+      "instalaDesc": "CASH OUT CASS.CMD-V4 WITHOUT LOCK",
+      "instalaQr": "3294",
+      "retiraBase": "W0-000000",
+      "retiraDesc": "CASH OUT CASS.CMD-V4 WITHOUT LOCK",
+      "retiraQr": "9651",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Cambio de base con exito wf 100228968Instalado con exito wf 100228968Creado wf por idunico inexistente 100245618Retirado con exito wf 100245618"
+    },
+    {
+      "pedido": "101169551",
+      "fecha": "2026-03-26",
+      "hora": "13:37:56",
+      "tecnico": "Hernandez, Marcos Alberto",
+      "instalaBase": "W0-000000-6651",
+      "instalaDesc": "CMD_RR CASSETTE WITHOUT LOCK",
+      "instalaQr": "0243",
+      "retiraBase": "W0-000000",
+      "retiraDesc": "CMD_RR CASSETTE WITHOUT LOCK",
+      "retiraQr": "6651",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Cambio de base con exito wf 100218219Instalado con exito wf 100218219Creado wf por idunico inexistente 100245619Retirado con exito wf 100245619"
+    },
+    {
+      "pedido": "101169551",
+      "fecha": "2026-03-26",
+      "hora": "13:37:56",
+      "tecnico": "Hernandez, Marcos Alberto",
+      "instalaBase": "00-104777-000D",
+      "instalaDesc": "GAVETA DINERO OPTEVA SECURE TAMPER UNIV",
+      "instalaQr": "14304",
+      "retiraBase": "00-104777-000D",
+      "retiraDesc": "GAVETA DINERO OPTEVA SECURE TAMPER UNIV",
+      "retiraQr": "11001",
+      "esStockFijo": true,
+      "origenStock": "Stock Fijo Técnico",
+      "obs": "Cambio de base con exito wf 100231318Instalado con exito wf 100231318Retirado con exito wf 100189518"
+    },
+    {
+      "pedido": "101169551",
+      "fecha": "2026-03-26",
+      "hora": "13:37:56",
+      "tecnico": "Hernandez, Marcos Alberto",
+      "instalaBase": "00-104777-000D",
+      "instalaDesc": "GAVETA DINERO OPTEVA SECURE TAMPER UNIV",
+      "instalaQr": "14301",
+      "retiraBase": "00-104777-000D",
+      "retiraDesc": "GAVETA DINERO OPTEVA SECURE TAMPER UNIV",
+      "retiraQr": "Sin QR",
+      "esStockFijo": true,
+      "origenStock": "Stock Fijo Técnico",
+      "obs": "Cambio de base con exito wf 100231298No se pudo grabar la instalacion ->No se pudo validar la Transaccion.\r\r\nLa Fecha Actual del Servidor de BD es anterior a la fecha automatica de la Ultima Transaccion. Verifique\r\r\nFecha Automatica Actual          : 26/03/2026-13:53:52\r\r\nFecha Automatica Ult Transaccion : 26/03/2026-13:54:32\r\r\nCreado wf por idunico inexistente 100245620Retirado con exito wf 100245620"
+    },
+    {
+      "pedido": "101169551",
+      "fecha": "2026-03-26",
+      "hora": "13:37:56",
+      "tecnico": "Hernandez, Marcos Alberto",
+      "instalaBase": "00-104777-000D",
+      "instalaDesc": "GAVETA DINERO OPTEVA SECURE TAMPER UNIV",
+      "instalaQr": "13865",
+      "retiraBase": "00-104777-000D",
+      "retiraDesc": "GAVETA DINERO OPTEVA SECURE TAMPER UNIV",
+      "retiraQr": "11670",
+      "esStockFijo": true,
+      "origenStock": "Stock Fijo Técnico",
+      "obs": "Cambio de base con exito wf 100222391No se pudo grabar la instalacion ->No se pudo validar la Transaccion.\r\r\nLa Fecha Actual del Servidor de BD es anterior a la fecha automatica de la Ultima Transaccion. Verifique\r\r\nFecha Automatica Actual          : 26/03/2026-13:53:58\r\r\nFecha Automatica Ult Transaccion : 26/03/2026-13:54:39\r\r\nRetirado con exito wf 100199099"
+    },
+    {
+      "pedido": "101169551",
+      "fecha": "2026-03-26",
+      "hora": "13:37:56",
+      "tecnico": "Hernandez, Marcos Alberto",
+      "instalaBase": "W0-000000-9651",
+      "instalaDesc": "CASH OUT CASS.CMD-V4 WITHOUT LOCK",
+      "instalaQr": "3384",
+      "retiraBase": "W0-000000",
+      "retiraDesc": "CASH OUT CASS.CMD-V4 WITHOUT LOCK",
+      "retiraQr": "9651",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Cambio de base con exito wf 100237348Instalado con exito wf 100237348Creado wf por idunico inexistente 100245617Retirado con exito wf 100245617"
+    },
+    {
+      "pedido": "101169551",
+      "fecha": "2026-03-26",
+      "hora": "13:37:56",
+      "tecnico": "Hernandez, Marcos Alberto",
+      "instalaBase": "00-103334-000E",
+      "instalaDesc": "GAVETA RECHAZO OPTEVA SECURE DIVERT AFD",
+      "instalaQr": "2763",
+      "retiraBase": "00-103334-000E",
+      "retiraDesc": "GAVETA RECHAZO OPTEVA SECURE DIVERT AFD",
+      "retiraQr": "Sin QR",
+      "esStockFijo": true,
+      "origenStock": "Stock Fijo Técnico",
+      "obs": "Cambio de base con exito wf 100218874No se pudo grabar la instalacion ->No se pudo validar la Transaccion.\r\r\nLa Fecha Actual del Servidor de BD es anterior a la fecha automatica de la Ultima Transaccion. Verifique\r\r\nFecha Automatica Actual          : 26/03/2026-13:54:09\r\r\nFecha Automatica Ult Transaccion : 26/03/2026-13:54:50\r\r\nCreado wf por idunico inexistente 100245622Retirado con exito wf 100245622"
+    },
+    {
+      "pedido": "101169551",
+      "fecha": "2026-03-26",
+      "hora": "13:37:56",
+      "tecnico": "Hernandez, Marcos Alberto",
+      "instalaBase": "W0-000000-9651",
+      "instalaDesc": "CASH OUT CASS.CMD-V4 WITHOUT LOCK",
+      "instalaQr": "3387",
+      "retiraBase": "W0-000000",
+      "retiraDesc": "CASH OUT CASS.CMD-V4 WITHOUT LOCK",
+      "retiraQr": "9651",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Cambio de base con exito wf 100237581No se pudo grabar la instalacion ->No se pudo validar la Transaccion.\r\r\nLa Fecha Actual del Servidor de BD es anterior a la fecha automatica de la Ultima Transaccion. Verifique\r\r\nFecha Automatica Actual          : 26/03/2026-13:53:26\r\r\nFecha Automatica Ult Transaccion : 26/03/2026-13:54:06\r\r\nCreado wf por idunico inexistente 100245616Retirado con exito wf 100245616"
+    },
+    {
+      "pedido": "101169551",
+      "fecha": "2026-03-26",
+      "hora": "13:37:56",
+      "tecnico": "Hernandez, Marcos Alberto",
+      "instalaBase": "00-103334-000E",
+      "instalaDesc": "GAVETA RECHAZO OPTEVA SECURE DIVERT AFD",
+      "instalaQr": "2814",
+      "retiraBase": "00-103334-000E",
+      "retiraDesc": "GAVETA RECHAZO OPTEVA SECURE DIVERT AFD",
+      "retiraQr": "Sin QR",
+      "esStockFijo": true,
+      "origenStock": "Stock Fijo Técnico",
+      "obs": "Cambio de base con exito wf 100223281No se pudo grabar la instalacion ->No se pudo validar la Transaccion.\r\r\nLa Fecha Actual del Servidor de BD es anterior a la fecha automatica de la Ultima Transaccion. Verifique\r\r\nFecha Automatica Actual          : 26/03/2026-13:54:02\r\r\nFecha Automatica Ult Transaccion : 26/03/2026-13:54:44\r\r\nCreado wf por idunico inexistente 100245621Retirado con exito wf 100245621"
+    }
+  ],
   "005481000970": [
+    {
+      "pedido": "101242098",
+      "fecha": "2026-12-30",
+      "hora": "12:58:07",
+      "tecnico": "Gonzalez, Leonardo",
+      "instalaBase": "55-001163-000A",
+      "instalaDesc": "ARDUINO UNO R3 SMD CH340 ATMEGA328",
+      "instalaQr": "0693",
+      "retiraBase": "55-001163-000A",
+      "retiraDesc": "ARDUINO UNO R3 SMD CH340 ATMEGA328",
+      "retiraQr": "0542",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Estado incorrecto de la parte 100252818Estado incorrecto de la parte 100247574"
+    },
+    {
+      "pedido": "101242098",
+      "fecha": "2026-12-30",
+      "hora": "12:58:07",
+      "tecnico": "Gonzalez, Leonardo",
+      "instalaBase": "GL-000006-3874",
+      "instalaDesc": "FUENTE 12V 8A PDP-40 (AIO1015).BELSIC 1800620 PN 63874",
+      "instalaQr": "0566",
+      "retiraBase": "GL-000006-3874",
+      "retiraDesc": "FUENTE 12V 8A PDP-40 (AIO1015).BELSIC 1800620 PN 63874",
+      "retiraQr": "0GEN",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Instalado con exito wf 100162406Creado wf por idunico inexistente 100253910Retirado con exito wf 100253910"
+    },
     {
       "pedido": "101242098",
       "fecha": "2026-12-28",
@@ -24238,6 +24610,226 @@
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
       "obs": "Instalado con exito wf 100237407Creado wf por idunico inexistente 100252337Retirado con exito wf 100252337"
+    }
+  ],
+  "MDZ": [
+    {
+      "pedido": "101241827",
+      "fecha": "2026-12-29",
+      "hora": "14:05:54",
+      "tecnico": "Gonzalez, Leonardo",
+      "instalaBase": "GL-XION85-000A",
+      "instalaDesc": "UPS PN XION850 *SC-000022-000A*",
+      "instalaQr": "0677",
+      "retiraBase": "GL-XION85-000A",
+      "retiraDesc": "UPS PN XION850 *SC-000022-000A*",
+      "retiraQr": "0GEN",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Instalado con exito wf 100179948Creado wf por idunico inexistente 100253889Retirado con exito wf 100253889"
+    },
+    {
+      "pedido": "101218524",
+      "fecha": "2026-09-18",
+      "hora": "16:13:34",
+      "tecnico": "Lorca Biassi, Enzo Martin",
+      "instalaBase": "SC-000378-000A",
+      "instalaDesc": "SC-000378-000A",
+      "instalaQr": "0162",
+      "retiraBase": "SC-000378-000A",
+      "retiraDesc": "SC-000378-000A",
+      "retiraQr": "0GEN",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "No se encontro la parte SC-000378-000A-0162Creado wf por idunico inexistente 100251572Retirado con exito wf 100251572"
+    },
+    {
+      "pedido": "101186682",
+      "fecha": "2026-05-28",
+      "hora": "11:54:03",
+      "tecnico": "Lorca Biassi, Enzo Martin",
+      "instalaBase": "49-209542-000F",
+      "instalaDesc": "CD RDR,MTZ,TRK1/2/3,RD/WRT,HIC WAS D/E",
+      "instalaQr": "4466",
+      "retiraBase": "49-209542-000F",
+      "retiraDesc": "CD RDR,MTZ,TRK1/2/3,RD/WRT,HIC WAS D/E",
+      "retiraQr": "3127",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Estado incorrecto de la parte 100243618Estado incorrecto de la parte 100147570"
+    },
+    {
+      "pedido": "101177157",
+      "fecha": "2026-04-23",
+      "hora": "12:52:35",
+      "tecnico": "Lorca Biassi, Enzo Martin",
+      "instalaBase": "P8-000000-0015",
+      "instalaDesc": "FUENTE SWITCHING 500 W (CONE 24P Y SATA) *49-212552-000E/F*",
+      "instalaQr": "2387",
+      "retiraBase": "P8-000000-0015",
+      "retiraDesc": "FUENTE SWITCHING 500 W (CONE 24P Y SATA) *49-212552-000E/F*",
+      "retiraQr": "0GEN",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Instalado con exito wf 100174196Creado wf por idunico inexistente 100247377Retirado con exito wf 100247377"
+    },
+    {
+      "pedido": "101177157",
+      "fecha": "2026-04-23",
+      "hora": "12:52:35",
+      "tecnico": "Lorca Biassi, Enzo Martin",
+      "instalaBase": "49-239735-000A",
+      "instalaDesc": "HDDSK SATA 3,50 IN,500 GB",
+      "instalaQr": "1777",
+      "retiraBase": "49-239735-000A",
+      "retiraDesc": "HDDSK SATA 3,50 IN,500 GB",
+      "retiraQr": "0569",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Cambio de base con exito wf 100171086Instalado con exito wf 100171086Retirado con exito wf 100071704"
+    },
+    {
+      "pedido": "101160234",
+      "fecha": "2026-02-18",
+      "hora": "13:52:39",
+      "tecnico": "Bastias, Carlos Ignacio",
+      "instalaBase": "SC-000003-000A",
+      "instalaDesc": "MODULO DEPÓSITO DE BILLETES DE ALTA VELOCIDAD SNBC MOD BNE-S110M",
+      "instalaQr": "2028",
+      "retiraBase": "SC-000003-000A",
+      "retiraDesc": "MODULO DEPÓSITO DE BILLETES DE ALTA VELOCIDAD SNBC MOD BNE-S110M",
+      "retiraQr": "0GEN",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Instalado con exito wf 100233434Creado wf por idunico inexistente 100243992Retirado con exito wf 100243992"
+    }
+  ],
+  "002121000570": [
+    {
+      "pedido": "101243553",
+      "fecha": "2026-12-29",
+      "hora": "12:18:59",
+      "tecnico": "Buratti, Fabian",
+      "instalaBase": "SC-000003-000A",
+      "instalaDesc": "MODULO DEPÓSITO DE BILLETES DE ALTA VELOCIDAD SNBC MOD BNE-S110M",
+      "instalaQr": "2489",
+      "retiraBase": "SC-000003-000A",
+      "retiraDesc": "MODULO DEPÓSITO DE BILLETES DE ALTA VELOCIDAD SNBC MOD BNE-S110M",
+      "retiraQr": "1918",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Cambio de base con exito wf 100252829Instalado con exito wf 100252829Retirado con exito wf 100227123"
+    }
+  ],
+  "004677023170": [
+    {
+      "pedido": "101243688",
+      "fecha": "2026-12-29",
+      "hora": "11:33:11",
+      "tecnico": "Vicente, Francisco Ariel",
+      "instalaBase": "GL-000006-3874",
+      "instalaDesc": "FUENTE 12V 8A PDP-40 (AIO1015).BELSIC 1800620 PN 63874",
+      "instalaQr": "0738",
+      "retiraBase": "GL-000000-3987",
+      "retiraDesc": "FUENTE 12V 3.5A ROUTER O MONIT PLUG 5.5X2.5 PN 3987",
+      "retiraQr": "0254",
+      "esStockFijo": true,
+      "origenStock": "Stock Fijo Técnico",
+      "obs": "Instalado con exito wf 100175638Retirado con exito wf 100233113"
+    },
+    {
+      "pedido": "101158864",
+      "fecha": "2026-02-12",
+      "hora": "14:01:55",
+      "tecnico": "Vicente, Francisco Ariel",
+      "instalaBase": "SC-000019-000A",
+      "instalaDesc": "POWER ADAPTER IN100-240V OUT12V 10ADC, JACK SIZE5.5*2.5MM ARGENTINA PLUG AC POWER CORDSIZE 168*65*40MM *SC-000046-000A*",
+      "instalaQr": "0309",
+      "retiraBase": "SC-000019-000A",
+      "retiraDesc": "POWER ADAPTER IN100-240V OUT12V 10ADC, JACK SIZE5.5*2.5MM ARGENTINA PLUG AC POWER CORDSIZE 168*65*40MM *SC-000046-000A*",
+      "retiraQr": "0GEN",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Instalado con exito wf 100241525Creado wf por idunico inexistente 100243947Retirado con exito wf 100243947"
+    }
+  ],
+  "008681060670": [
+    {
+      "pedido": "101241856",
+      "fecha": "2026-12-29",
+      "hora": "11:00:59",
+      "tecnico": "Xavier, Hernan",
+      "instalaBase": "P8-000000-0038",
+      "instalaDesc": "DISCO SOLIDO 120GB KINGSTON V300 SSD 2.5 SATA 3 *49-252152-000A*",
+      "instalaQr": "0103",
+      "retiraBase": "P8-000000",
+      "retiraDesc": "DISCO SOLIDO 120GB KINGSTON V300 SSD 2.5 SATA 3 *49-252152-000A*",
+      "retiraQr": "0038",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Estado incorrecto de la parte 100186652Creado wf por idunico inexistente 100253798Retirado con exito wf 100253798"
+    },
+    {
+      "pedido": "101241856",
+      "fecha": "2026-12-23",
+      "hora": "10:31:42",
+      "tecnico": "Bastias, Carlos Ignacio",
+      "instalaBase": "55-001185-000A",
+      "instalaDesc": "IO BOARD SNBC CTI90 VERS 4.2.5",
+      "instalaQr": "0531",
+      "retiraBase": "55-001185-000A",
+      "retiraDesc": "IO BOARD SNBC CTI90 VERS 4.2.5",
+      "retiraQr": "0GEN",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Cambio de base con exito wf 100252817Instalado con exito wf 100252817Creado wf por idunico inexistente 100253594Retirado con exito wf 100253594"
+    },
+    {
+      "pedido": "101207816",
+      "fecha": "2026-08-19",
+      "hora": "08:12:01",
+      "tecnico": "Xavier, Hernan",
+      "instalaBase": "55-001163-000A",
+      "instalaDesc": "ARDUINO UNO R3 SMD CH340 ATMEGA328",
+      "instalaQr": "0246",
+      "retiraBase": "55-001163-000A",
+      "retiraDesc": "ARDUINO UNO R3 SMD CH340 ATMEGA328",
+      "retiraQr": "Sin QR",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "No se pudo grabar la instalacion ->No se pudo grabar el Formulario.Creado wf por idunico inexistente 100250200Retirado con exito wf 100250200"
+    },
+    {
+      "pedido": "101176687",
+      "fecha": "2026-04-22",
+      "hora": "12:19:07",
+      "tecnico": "Benetti, Norman",
+      "instalaBase": "SC-000004-000A",
+      "instalaDesc": "IMPRESORA DE RECIBOS TERMICA SIMPLE FAZ ANCHO VARIABLE DE 48 A 82,5CM SNBC MOD BK-C310",
+      "instalaQr": "2048",
+      "retiraBase": "SC-000004-000A",
+      "retiraDesc": "IMPRESORA DE RECIBOS TERMICA SIMPLE FAZ ANCHO VARIABLE DE 48 A 82,5CM SNBC MOD BK-C310",
+      "retiraQr": "Sin QR",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Estado incorrecto de la parte 100239538Creado wf por idunico inexistente 100247346Retirado con exito wf 100247346"
+    }
+  ],
+  "004925000970": [
+    {
+      "pedido": "101243551",
+      "fecha": "2026-12-29",
+      "hora": "09:44:09",
+      "tecnico": "Buratti, Fabian",
+      "instalaBase": "GL-000D50-000A",
+      "instalaDesc": "MODULO D50",
+      "instalaQr": "0501",
+      "retiraBase": "GL-000D50-000A",
+      "retiraDesc": "MODULO D50",
+      "retiraQr": "0260",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Cambio de base con exito wf 100247981Instalado con exito wf 100247981Retirado con exito wf 100175361"
     }
   ],
   "008681053470": [
@@ -24389,21 +24981,6 @@
       "fecha": "2026-12-23",
       "hora": "11:56:10",
       "tecnico": "Xavier, Hernan",
-      "instalaBase": "55-001185-000A",
-      "instalaDesc": "IO BOARD SNBC CTI90 VERS 4.2.5",
-      "instalaQr": "0424",
-      "retiraBase": "55-001185-000A",
-      "retiraDesc": "IO BOARD SNBC CTI90 VERS 4.2.5",
-      "retiraQr": "Sin QR",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Instalado con exito wf 100247897Creado wf por idunico inexistente 100253596Retirado con exito wf 100253596"
-    },
-    {
-      "pedido": "101241857",
-      "fecha": "2026-12-23",
-      "hora": "11:56:10",
-      "tecnico": "Xavier, Hernan",
       "instalaBase": "55-001163-000A",
       "instalaDesc": "ARDUINO UNO R3 SMD CH340 ATMEGA328",
       "instalaQr": "0676",
@@ -24413,53 +24990,21 @@
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
       "obs": "Instalado con exito wf 100251636Creado wf por idunico inexistente 100253597Retirado con exito wf 100253597"
-    }
-  ],
-  "008681060670": [
+    },
     {
-      "pedido": "101241856",
+      "pedido": "101241857",
       "fecha": "2026-12-23",
-      "hora": "10:31:42",
-      "tecnico": "Bastias, Carlos Ignacio",
+      "hora": "11:56:10",
+      "tecnico": "Xavier, Hernan",
       "instalaBase": "55-001185-000A",
       "instalaDesc": "IO BOARD SNBC CTI90 VERS 4.2.5",
-      "instalaQr": "0531",
+      "instalaQr": "0424",
       "retiraBase": "55-001185-000A",
       "retiraDesc": "IO BOARD SNBC CTI90 VERS 4.2.5",
-      "retiraQr": "0GEN",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Cambio de base con exito wf 100252817Instalado con exito wf 100252817Creado wf por idunico inexistente 100253594Retirado con exito wf 100253594"
-    },
-    {
-      "pedido": "101207816",
-      "fecha": "2026-08-19",
-      "hora": "08:12:01",
-      "tecnico": "Xavier, Hernan",
-      "instalaBase": "55-001163-000A",
-      "instalaDesc": "ARDUINO UNO R3 SMD CH340 ATMEGA328",
-      "instalaQr": "0246",
-      "retiraBase": "55-001163-000A",
-      "retiraDesc": "ARDUINO UNO R3 SMD CH340 ATMEGA328",
       "retiraQr": "Sin QR",
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "No se pudo grabar la instalacion ->No se pudo grabar el Formulario.Creado wf por idunico inexistente 100250200Retirado con exito wf 100250200"
-    },
-    {
-      "pedido": "101176687",
-      "fecha": "2026-04-22",
-      "hora": "12:19:07",
-      "tecnico": "Benetti, Norman",
-      "instalaBase": "SC-000004-000A",
-      "instalaDesc": "IMPRESORA DE RECIBOS TERMICA SIMPLE FAZ ANCHO VARIABLE DE 48 A 82,5CM SNBC MOD BK-C310",
-      "instalaQr": "2048",
-      "retiraBase": "SC-000004-000A",
-      "retiraDesc": "IMPRESORA DE RECIBOS TERMICA SIMPLE FAZ ANCHO VARIABLE DE 48 A 82,5CM SNBC MOD BK-C310",
-      "retiraQr": "Sin QR",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Estado incorrecto de la parte 100239538Creado wf por idunico inexistente 100247346Retirado con exito wf 100247346"
+      "obs": "Instalado con exito wf 100247897Creado wf por idunico inexistente 100253596Retirado con exito wf 100253596"
     }
   ],
   "004925000370": [
@@ -24716,21 +25261,6 @@
       "fecha": "2026-12-18",
       "hora": "11:12:24",
       "tecnico": "Cano, Simon Eduardo",
-      "instalaBase": "SC-000431-000A",
-      "instalaDesc": "SC-000431-000A",
-      "instalaQr": "0188",
-      "retiraBase": "SC-000431-000A",
-      "retiraDesc": "SC-000431-000A",
-      "retiraQr": "0000",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Cambio de base con exito wf 100253461Instalado con exito wf 100253461Creado wf por idunico inexistente 100253519Retirado con exito wf 100253519"
-    },
-    {
-      "pedido": "101241291",
-      "fecha": "2026-12-18",
-      "hora": "11:12:24",
-      "tecnico": "Cano, Simon Eduardo",
       "instalaBase": "SC-000016-000A",
       "instalaDesc": "CHIP SIM MOVISTAR",
       "instalaQr": "0798",
@@ -24740,6 +25270,21 @@
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
       "obs": "Cambio de base con exito wf 100208480Instalado con exito wf 100208480Creado wf por idunico inexistente 100253520Retirado con exito wf 100253520"
+    },
+    {
+      "pedido": "101241291",
+      "fecha": "2026-12-18",
+      "hora": "11:12:24",
+      "tecnico": "Cano, Simon Eduardo",
+      "instalaBase": "SC-000431-000A",
+      "instalaDesc": "SC-000431-000A",
+      "instalaQr": "0188",
+      "retiraBase": "SC-000431-000A",
+      "retiraDesc": "SC-000431-000A",
+      "retiraQr": "0000",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Cambio de base con exito wf 100253461Instalado con exito wf 100253461Creado wf por idunico inexistente 100253519Retirado con exito wf 100253519"
     }
   ],
   "008681050070": [
@@ -25203,21 +25748,6 @@
       "fecha": "2026-12-15",
       "hora": "14:54:47",
       "tecnico": "Gonzalez Lopez, Raul Lionel",
-      "instalaBase": "SC-000431-000A",
-      "instalaDesc": "SC-000431-000A",
-      "instalaQr": "0142",
-      "retiraBase": "SC-TLDPV0-6A1A",
-      "retiraDesc": "ROUTER C/FUENTE-TELDAT TLDPV06A1 VIEJO-3G PN RCTVH110G",
-      "retiraQr": "Sin QR",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Cambio de base con exito wf 100253302Instalado con exito wf 100253302Creado wf por idunico inexistente 100253444Retirado con exito wf 100253444"
-    },
-    {
-      "pedido": "101239469",
-      "fecha": "2026-12-15",
-      "hora": "14:54:47",
-      "tecnico": "Gonzalez Lopez, Raul Lionel",
       "instalaBase": "SC-000016-000A",
       "instalaDesc": "CHIP SIM MOVISTAR",
       "instalaQr": "0311",
@@ -25227,6 +25757,21 @@
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
       "obs": "Cambio de base con exito wf 100192633Instalado con exito wf 100192633Creado wf por idunico inexistente 100253445Retirado con exito wf 100253445"
+    },
+    {
+      "pedido": "101239469",
+      "fecha": "2026-12-15",
+      "hora": "14:54:47",
+      "tecnico": "Gonzalez Lopez, Raul Lionel",
+      "instalaBase": "SC-000431-000A",
+      "instalaDesc": "SC-000431-000A",
+      "instalaQr": "0142",
+      "retiraBase": "SC-TLDPV0-6A1A",
+      "retiraDesc": "ROUTER C/FUENTE-TELDAT TLDPV06A1 VIEJO-3G PN RCTVH110G",
+      "retiraQr": "Sin QR",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Cambio de base con exito wf 100253302Instalado con exito wf 100253302Creado wf por idunico inexistente 100253444Retirado con exito wf 100253444"
     }
   ],
   "002214003570": [
@@ -25442,13 +25987,13 @@
       "tecnico": "Pichin, Roberto",
       "instalaBase": "SC-SNBCLA-SYMT",
       "instalaDesc": "LATA BOLSA SYMTRON (SNBC CTI90-CTE2)",
-      "instalaQr": "2230",
+      "instalaQr": "2227",
       "retiraBase": "SC-SNBCLA-SYMT",
       "retiraDesc": "LATA BOLSA SYMTRON (SNBC CTI90-CTE2)",
       "retiraQr": "Sin QR",
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Instalado con exito wf 100229572Creado wf por idunico inexistente 100253370Retirado con exito wf 100253370"
+      "obs": "Instalado con exito wf 100229569Creado wf por idunico inexistente 100253371Retirado con exito wf 100253371"
     },
     {
       "pedido": "101240109",
@@ -25457,13 +26002,13 @@
       "tecnico": "Pichin, Roberto",
       "instalaBase": "SC-SNBCLA-SYMT",
       "instalaDesc": "LATA BOLSA SYMTRON (SNBC CTI90-CTE2)",
-      "instalaQr": "2227",
+      "instalaQr": "2230",
       "retiraBase": "SC-SNBCLA-SYMT",
       "retiraDesc": "LATA BOLSA SYMTRON (SNBC CTI90-CTE2)",
       "retiraQr": "Sin QR",
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Instalado con exito wf 100229569Creado wf por idunico inexistente 100253371Retirado con exito wf 100253371"
+      "obs": "Instalado con exito wf 100229572Creado wf por idunico inexistente 100253370Retirado con exito wf 100253370"
     }
   ],
   "006997004870": [
@@ -31069,83 +31614,6 @@
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
       "obs": "Estado incorrecto de la parte 100202949Creado wf por idunico inexistente 100251591Retirado con exito wf 100251591"
-    }
-  ],
-  "MDZ": [
-    {
-      "pedido": "101218524",
-      "fecha": "2026-09-18",
-      "hora": "16:13:34",
-      "tecnico": "Lorca Biassi, Enzo Martin",
-      "instalaBase": "SC-000378-000A",
-      "instalaDesc": "SC-000378-000A",
-      "instalaQr": "0162",
-      "retiraBase": "SC-000378-000A",
-      "retiraDesc": "SC-000378-000A",
-      "retiraQr": "0GEN",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "No se encontro la parte SC-000378-000A-0162Creado wf por idunico inexistente 100251572Retirado con exito wf 100251572"
-    },
-    {
-      "pedido": "101186682",
-      "fecha": "2026-05-28",
-      "hora": "11:54:03",
-      "tecnico": "Lorca Biassi, Enzo Martin",
-      "instalaBase": "49-209542-000F",
-      "instalaDesc": "CD RDR,MTZ,TRK1/2/3,RD/WRT,HIC WAS D/E",
-      "instalaQr": "4466",
-      "retiraBase": "49-209542-000F",
-      "retiraDesc": "CD RDR,MTZ,TRK1/2/3,RD/WRT,HIC WAS D/E",
-      "retiraQr": "3127",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Estado incorrecto de la parte 100243618Estado incorrecto de la parte 100147570"
-    },
-    {
-      "pedido": "101177157",
-      "fecha": "2026-04-23",
-      "hora": "12:52:35",
-      "tecnico": "Lorca Biassi, Enzo Martin",
-      "instalaBase": "P8-000000-0015",
-      "instalaDesc": "FUENTE SWITCHING 500 W (CONE 24P Y SATA) *49-212552-000E/F*",
-      "instalaQr": "2387",
-      "retiraBase": "P8-000000-0015",
-      "retiraDesc": "FUENTE SWITCHING 500 W (CONE 24P Y SATA) *49-212552-000E/F*",
-      "retiraQr": "0GEN",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Instalado con exito wf 100174196Creado wf por idunico inexistente 100247377Retirado con exito wf 100247377"
-    },
-    {
-      "pedido": "101177157",
-      "fecha": "2026-04-23",
-      "hora": "12:52:35",
-      "tecnico": "Lorca Biassi, Enzo Martin",
-      "instalaBase": "49-239735-000A",
-      "instalaDesc": "HDDSK SATA 3,50 IN,500 GB",
-      "instalaQr": "1777",
-      "retiraBase": "49-239735-000A",
-      "retiraDesc": "HDDSK SATA 3,50 IN,500 GB",
-      "retiraQr": "0569",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Cambio de base con exito wf 100171086Instalado con exito wf 100171086Retirado con exito wf 100071704"
-    },
-    {
-      "pedido": "101160234",
-      "fecha": "2026-02-18",
-      "hora": "13:52:39",
-      "tecnico": "Bastias, Carlos Ignacio",
-      "instalaBase": "SC-000003-000A",
-      "instalaDesc": "MODULO DEPÓSITO DE BILLETES DE ALTA VELOCIDAD SNBC MOD BNE-S110M",
-      "instalaQr": "2028",
-      "retiraBase": "SC-000003-000A",
-      "retiraDesc": "MODULO DEPÓSITO DE BILLETES DE ALTA VELOCIDAD SNBC MOD BNE-S110M",
-      "retiraQr": "0GEN",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Instalado con exito wf 100233434Creado wf por idunico inexistente 100243992Retirado con exito wf 100243992"
     }
   ],
   "008681053270": [
@@ -38903,143 +39371,6 @@
       "obs": "Instalado con exito wf 100238385Retirado con exito wf 100218970"
     }
   ],
-  "004677010470": [
-    {
-      "pedido": "101169551",
-      "fecha": "2026-03-26",
-      "hora": "13:37:56",
-      "tecnico": "Hernandez, Marcos Alberto",
-      "instalaBase": "W0-000000-9651",
-      "instalaDesc": "CASH OUT CASS.CMD-V4 WITHOUT LOCK",
-      "instalaQr": "3294",
-      "retiraBase": "W0-000000",
-      "retiraDesc": "CASH OUT CASS.CMD-V4 WITHOUT LOCK",
-      "retiraQr": "9651",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Cambio de base con exito wf 100228968Instalado con exito wf 100228968Creado wf por idunico inexistente 100245618Retirado con exito wf 100245618"
-    },
-    {
-      "pedido": "101169551",
-      "fecha": "2026-03-26",
-      "hora": "13:37:56",
-      "tecnico": "Hernandez, Marcos Alberto",
-      "instalaBase": "W0-000000-6651",
-      "instalaDesc": "CMD_RR CASSETTE WITHOUT LOCK",
-      "instalaQr": "0243",
-      "retiraBase": "W0-000000",
-      "retiraDesc": "CMD_RR CASSETTE WITHOUT LOCK",
-      "retiraQr": "6651",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Cambio de base con exito wf 100218219Instalado con exito wf 100218219Creado wf por idunico inexistente 100245619Retirado con exito wf 100245619"
-    },
-    {
-      "pedido": "101169551",
-      "fecha": "2026-03-26",
-      "hora": "13:37:56",
-      "tecnico": "Hernandez, Marcos Alberto",
-      "instalaBase": "00-104777-000D",
-      "instalaDesc": "GAVETA DINERO OPTEVA SECURE TAMPER UNIV",
-      "instalaQr": "14304",
-      "retiraBase": "00-104777-000D",
-      "retiraDesc": "GAVETA DINERO OPTEVA SECURE TAMPER UNIV",
-      "retiraQr": "11001",
-      "esStockFijo": true,
-      "origenStock": "Stock Fijo Técnico",
-      "obs": "Cambio de base con exito wf 100231318Instalado con exito wf 100231318Retirado con exito wf 100189518"
-    },
-    {
-      "pedido": "101169551",
-      "fecha": "2026-03-26",
-      "hora": "13:37:56",
-      "tecnico": "Hernandez, Marcos Alberto",
-      "instalaBase": "00-104777-000D",
-      "instalaDesc": "GAVETA DINERO OPTEVA SECURE TAMPER UNIV",
-      "instalaQr": "14301",
-      "retiraBase": "00-104777-000D",
-      "retiraDesc": "GAVETA DINERO OPTEVA SECURE TAMPER UNIV",
-      "retiraQr": "Sin QR",
-      "esStockFijo": true,
-      "origenStock": "Stock Fijo Técnico",
-      "obs": "Cambio de base con exito wf 100231298No se pudo grabar la instalacion ->No se pudo validar la Transaccion.\r\r\nLa Fecha Actual del Servidor de BD es anterior a la fecha automatica de la Ultima Transaccion. Verifique\r\r\nFecha Automatica Actual          : 26/03/2026-13:53:52\r\r\nFecha Automatica Ult Transaccion : 26/03/2026-13:54:32\r\r\nCreado wf por idunico inexistente 100245620Retirado con exito wf 100245620"
-    },
-    {
-      "pedido": "101169551",
-      "fecha": "2026-03-26",
-      "hora": "13:37:56",
-      "tecnico": "Hernandez, Marcos Alberto",
-      "instalaBase": "00-104777-000D",
-      "instalaDesc": "GAVETA DINERO OPTEVA SECURE TAMPER UNIV",
-      "instalaQr": "13865",
-      "retiraBase": "00-104777-000D",
-      "retiraDesc": "GAVETA DINERO OPTEVA SECURE TAMPER UNIV",
-      "retiraQr": "11670",
-      "esStockFijo": true,
-      "origenStock": "Stock Fijo Técnico",
-      "obs": "Cambio de base con exito wf 100222391No se pudo grabar la instalacion ->No se pudo validar la Transaccion.\r\r\nLa Fecha Actual del Servidor de BD es anterior a la fecha automatica de la Ultima Transaccion. Verifique\r\r\nFecha Automatica Actual          : 26/03/2026-13:53:58\r\r\nFecha Automatica Ult Transaccion : 26/03/2026-13:54:39\r\r\nRetirado con exito wf 100199099"
-    },
-    {
-      "pedido": "101169551",
-      "fecha": "2026-03-26",
-      "hora": "13:37:56",
-      "tecnico": "Hernandez, Marcos Alberto",
-      "instalaBase": "W0-000000-9651",
-      "instalaDesc": "CASH OUT CASS.CMD-V4 WITHOUT LOCK",
-      "instalaQr": "3384",
-      "retiraBase": "W0-000000",
-      "retiraDesc": "CASH OUT CASS.CMD-V4 WITHOUT LOCK",
-      "retiraQr": "9651",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Cambio de base con exito wf 100237348Instalado con exito wf 100237348Creado wf por idunico inexistente 100245617Retirado con exito wf 100245617"
-    },
-    {
-      "pedido": "101169551",
-      "fecha": "2026-03-26",
-      "hora": "13:37:56",
-      "tecnico": "Hernandez, Marcos Alberto",
-      "instalaBase": "00-103334-000E",
-      "instalaDesc": "GAVETA RECHAZO OPTEVA SECURE DIVERT AFD",
-      "instalaQr": "2763",
-      "retiraBase": "00-103334-000E",
-      "retiraDesc": "GAVETA RECHAZO OPTEVA SECURE DIVERT AFD",
-      "retiraQr": "Sin QR",
-      "esStockFijo": true,
-      "origenStock": "Stock Fijo Técnico",
-      "obs": "Cambio de base con exito wf 100218874No se pudo grabar la instalacion ->No se pudo validar la Transaccion.\r\r\nLa Fecha Actual del Servidor de BD es anterior a la fecha automatica de la Ultima Transaccion. Verifique\r\r\nFecha Automatica Actual          : 26/03/2026-13:54:09\r\r\nFecha Automatica Ult Transaccion : 26/03/2026-13:54:50\r\r\nCreado wf por idunico inexistente 100245622Retirado con exito wf 100245622"
-    },
-    {
-      "pedido": "101169551",
-      "fecha": "2026-03-26",
-      "hora": "13:37:56",
-      "tecnico": "Hernandez, Marcos Alberto",
-      "instalaBase": "W0-000000-9651",
-      "instalaDesc": "CASH OUT CASS.CMD-V4 WITHOUT LOCK",
-      "instalaQr": "3387",
-      "retiraBase": "W0-000000",
-      "retiraDesc": "CASH OUT CASS.CMD-V4 WITHOUT LOCK",
-      "retiraQr": "9651",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Cambio de base con exito wf 100237581No se pudo grabar la instalacion ->No se pudo validar la Transaccion.\r\r\nLa Fecha Actual del Servidor de BD es anterior a la fecha automatica de la Ultima Transaccion. Verifique\r\r\nFecha Automatica Actual          : 26/03/2026-13:53:26\r\r\nFecha Automatica Ult Transaccion : 26/03/2026-13:54:06\r\r\nCreado wf por idunico inexistente 100245616Retirado con exito wf 100245616"
-    },
-    {
-      "pedido": "101169551",
-      "fecha": "2026-03-26",
-      "hora": "13:37:56",
-      "tecnico": "Hernandez, Marcos Alberto",
-      "instalaBase": "00-103334-000E",
-      "instalaDesc": "GAVETA RECHAZO OPTEVA SECURE DIVERT AFD",
-      "instalaQr": "2814",
-      "retiraBase": "00-103334-000E",
-      "retiraDesc": "GAVETA RECHAZO OPTEVA SECURE DIVERT AFD",
-      "retiraQr": "Sin QR",
-      "esStockFijo": true,
-      "origenStock": "Stock Fijo Técnico",
-      "obs": "Cambio de base con exito wf 100223281No se pudo grabar la instalacion ->No se pudo validar la Transaccion.\r\r\nLa Fecha Actual del Servidor de BD es anterior a la fecha automatica de la Ultima Transaccion. Verifique\r\r\nFecha Automatica Actual          : 26/03/2026-13:54:02\r\r\nFecha Automatica Ult Transaccion : 26/03/2026-13:54:44\r\r\nCreado wf por idunico inexistente 100245621Retirado con exito wf 100245621"
-    }
-  ],
   "001035040871": [
     {
       "pedido": "101168602",
@@ -40031,23 +40362,6 @@
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
       "obs": "Instalado con exito wf 100186658Creado wf por idunico inexistente 100243953Retirado con exito wf 100243953"
-    }
-  ],
-  "004677023170": [
-    {
-      "pedido": "101158864",
-      "fecha": "2026-02-12",
-      "hora": "14:01:55",
-      "tecnico": "Vicente, Francisco Ariel",
-      "instalaBase": "SC-000019-000A",
-      "instalaDesc": "POWER ADAPTER IN100-240V OUT12V 10ADC, JACK SIZE5.5*2.5MM ARGENTINA PLUG AC POWER CORDSIZE 168*65*40MM *SC-000046-000A*",
-      "instalaQr": "0309",
-      "retiraBase": "SC-000019-000A",
-      "retiraDesc": "POWER ADAPTER IN100-240V OUT12V 10ADC, JACK SIZE5.5*2.5MM ARGENTINA PLUG AC POWER CORDSIZE 168*65*40MM *SC-000046-000A*",
-      "retiraQr": "0GEN",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Instalado con exito wf 100241525Creado wf por idunico inexistente 100243947Retirado con exito wf 100243947"
     }
   ],
   "015TI0002": [

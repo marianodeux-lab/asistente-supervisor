@@ -54,12 +54,15 @@ export function isTicketInSupervisedScope(
     return isSupervisedTechnician(ticket.tecnico, customZonas) || zonaTechMine;
   }
   if (zonaTechMine) return true;
-  if (!isUnassignedTechLabel(ticket.tecnicoZona)) return false;
 
   const zNorm = normalizeZoneCode(ticket.zonaTecnica || ticket.zona);
-  if (!zNorm) return false;
-  if (SUROESTE_SUR_NORM_ZONES.has(zNorm)) return true;
-  return getSupervisedZoneSet(customZonas).has(zNorm) && !/^IN2|^C2D|^NORTE|^SUR\//.test(zNorm);
+  if (zNorm) {
+    if (SUROESTE_SUR_NORM_ZONES.has(zNorm)) return true;
+    if (getSupervisedZoneSet(customZonas).has(zNorm) && !/^IN2|^C2D|^NORTE|^SUR\//.test(zNorm)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /** Pedido asignado a técnico ajeno a la nómina dentro de una zona supervisada (posible mala asignación del COT). */

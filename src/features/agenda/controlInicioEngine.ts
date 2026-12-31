@@ -2,6 +2,7 @@ import { findSupervisedTechnician, getActiveSupervisedZonas, isUnassignedTechLab
 import { ControlInicioItem, Ticket, ZonaTecnicoRef } from '../../types';
 import { formatTimeClean, ZONA_TECNICA_TO_LOCAL } from '../../utils/formatters';
 import { isAssignedOutsideRoster, isTicketInSupervisedScope } from './agendaSlaAndScope';
+import { mergeAgendaSlotWithSanitizer } from './agendaSlotMerger';
 
 export interface DynamicControlInicioRow extends ControlInicioItem {
   techAllTickets: Ticket[]; techTodayTickets: Ticket[]; techTomorrowTickets: Ticket[]; firstOrder: Ticket | null;
@@ -81,98 +82,13 @@ export function sanitizeLiveAgendaTickets(tickets: Ticket[], customZonas?: ZonaT
   return cleaned;
 }
 
-const SLOT_ORIGIN_LABEL: Record<string, string> = {
-  agenda_asignados: 'Asignados',
-  agenda_pendientes_patagonia: 'Patagonia',
-  agenda_pendientes_suroeste: 'Suroeste',
-  agenda_adicionales: 'Adicionales',
-  agenda_adicionales_suroeste: 'Adicionales Suroeste',
-};
-
-/** Fusión determinística por slot de Agenda Diaria sin arrastrar asignaciones obsoletas ni perder origen Pendiente. */
+/** Fusión determinística por slot de Agenda Diaria sin arrastrar asignaciones obsoletas ni perder origen Pendiente/Adicional. */
 export function mergeAgendaSlotTickets(params: {
   slotId: string;
   incomingTickets: Ticket[];
   currentTickets: Ticket[];
 }): Ticket[] {
-  const { slotId, incomingTickets, currentTickets } = params;
-  const base = sanitizeLiveAgendaTickets(currentTickets);
-  const incomingClean = sanitizeLiveAgendaTickets(incomingTickets);
-  const incomingByPed = new Map<string, Ticket>();
-  incomingClean.forEach((t) => {
-    if (t.pedido) incomingByPed.set(t.pedido, t);
-  });
-
-  if (slotId === 'agenda_asignados') {
-    const result = new Map<string, Ticket>();
-    for (const prev of base) {
-      const wasPendiente = Boolean((prev as any).esPendiente || prev.origenFlujo === 'SC_PENDIENTE');
-      const isPureAsignado =
-        prev.origenReporte === 'Asignados' ||
-        String(prev.id || '').startsWith('asig_') ||
-        (prev.origenFlujo === 'ASIGNADO_COT' && !wasPendiente && !prev.esAdicional);
-      if (isPureAsignado) continue;
-
-      if (incomingByPed.has(prev.pedido)) {
-        const fresh = incomingByPed.get(prev.pedido)!;
-        result.set(prev.pedido, {
-          ...prev,
-          ...fresh,
-          esAsignadoCOT: true,
-          alertaSinAsignar: false,
-          ...(wasPendiente ? { esPendiente: true } : {}),
-        } as Ticket);
-      } else {
-        result.set(prev.pedido, {
-          ...prev,
-          tecnico: 'SIN ASIGNAR',
-          esAsignadoCOT: false,
-          notificadoMovil: false,
-          m: 'N',
-          alertaSinAsignar: true,
-          origenFlujo: prev.esAdicional ? 'ADICIONAL' : 'SC_PENDIENTE',
-          ...(wasPendiente ? { esPendiente: true } : {}),
-        } as Ticket);
-      }
-    }
-    incomingByPed.forEach((fresh, ped) => {
-      if (!result.has(ped)) {
-        result.set(ped, { ...fresh, esAsignadoCOT: true, alertaSinAsignar: false });
-      }
-    });
-    return sanitizeLiveAgendaTickets(Array.from(result.values()));
-  }
-
-  const originLabel = SLOT_ORIGIN_LABEL[slotId];
-  const isPendientesSlot = slotId === 'agenda_pendientes_patagonia' || slotId === 'agenda_pendientes_suroeste';
-  const result = new Map<string, Ticket>();
-  for (const prev of base) {
-    if (originLabel && prev.origenReporte === originLabel && !prev.esAsignadoCOT) continue;
-    result.set(prev.pedido, prev);
-  }
-
-  incomingByPed.forEach((inc, ped) => {
-    const existing = result.get(ped);
-    const taggedInc = {
-      ...inc,
-      origenReporte: originLabel || inc.origenReporte,
-      ...(isPendientesSlot ? { esPendiente: true } : {}),
-    } as Ticket;
-
-    if (existing && (existing.esAsignadoCOT || !isUnassignedTechLabel(existing.tecnico))) {
-      result.set(ped, {
-        ...taggedInc,
-        ...existing,
-        ...(isPendientesSlot ? { esPendiente: true } : {}),
-        alertaSinAsignar: false,
-        alertaMpPendiente: existing.alertaMpPendiente || inc.alertaMpPendiente,
-        mpPendienteDetalle: existing.mpPendienteDetalle || inc.mpPendienteDetalle,
-      } as Ticket);
-    } else {
-      result.set(ped, taggedInc);
-    }
-  });
-  return sanitizeLiveAgendaTickets(Array.from(result.values()));
+  return mergeAgendaSlotWithSanitizer(params, sanitizeLiveAgendaTickets);
 }
 
 /** Construye en vivo el tablero de Control de Inicio de Jornada usando estrictamente `Tec Asignado`. */

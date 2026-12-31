@@ -1,10 +1,10 @@
 {
   "metadata": {
-    "generadoEl": "2026-12-29T16:54:22.624Z",
+    "generadoEl": "2026-12-31T11:59:12.301Z",
     "fuente": "Cruce SLA x Buzon x StockFijo x SolicitudesPendientes"
   },
   "resumen": {
-    "fechaCorte": "29/12/2026",
+    "fechaCorte": "31/12/2026",
     "totalVencidos": 680,
     "totalVencidosTr": 999,
     "totalHorasSlaPerdidas": 15825.1,

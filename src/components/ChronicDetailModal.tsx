@@ -9,7 +9,9 @@ import {
   Layers,
   Calendar,
   AlertTriangle,
-  Package
+  Package,
+  Maximize2,
+  Minimize2
 } from 'lucide-react';
 import { EquipoCronico } from '../types';
 import { formatExcelDate, isAtmEquipment } from '../utils/formatters';
@@ -35,6 +37,7 @@ export const ChronicDetailModal: React.FC<ChronicDetailModalProps> = ({
   const soporteRemoto = allEvents.filter(f => f.esRemotoTelca || (f.codCierre && ['TELCA', 'TELCA2', 'TELCA3', 'TELFA', 'MONITOREO'].includes(f.codCierre.toUpperCase().trim())));
 
   const [activeTab, setActiveTab] = useState<'VISITAS' | 'REMOTO' | 'REPUESTOS' | 'MP'>('VISITAS');
+  const [isMaximized, setIsMaximized] = useState(false);
 
   const validTecnicos = (cronico.tecnicosInvolucrados || []).filter(
     t => t && t !== 'Técnico' && t !== 'SIN ASIGNAR' && t !== '-'
@@ -44,8 +47,10 @@ export const ChronicDetailModal: React.FC<ChronicDetailModalProps> = ({
   const isCritico = dynamicSalud === 'CRÍTICO' || visitasCampo.length >= 3;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-[#f1f5f9] border border-slate-300 w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+      <div className={`bg-[#f1f5f9] border border-slate-300 rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all duration-150 ${
+        isMaximized ? 'w-[98vw] max-w-none h-[96vh]' : 'w-full max-w-3xl max-h-[90vh]'
+      }`}>
         
         {/* Header */}
         <div className="bg-slate-200/80 px-6 py-4 border-b border-slate-300 flex items-center justify-between">
@@ -69,16 +74,27 @@ export const ChronicDetailModal: React.FC<ChronicDetailModalProps> = ({
               </p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-600 hover:text-slate-900 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setIsMaximized((v) => !v)}
+              title={isMaximized ? 'Restaurar ventana' : 'Maximizar ventana'}
+              className="p-1.5 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-600 hover:text-slate-900 transition cursor-pointer"
+            >
+              {isMaximized ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-600 hover:text-slate-900 transition cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+        <div className="p-6 space-y-5 flex-1 overflow-y-auto">
 
           {/* Supervisor Recommended Action */}
           <div className="p-4 rounded-xl bg-purple-50/70 border border-purple-200 space-y-2 shadow-xs">

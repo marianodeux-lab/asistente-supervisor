@@ -19,11 +19,14 @@ import { getTechnicianAvatar } from '../utils/avatarUtils';
 import { sanitizeLiveAgendaTickets } from '../features/agenda/controlInicioEngine';
 import { resolveTicketSlaExpiration } from '../features/agenda/agendaSlaAndScope';
 
+export type HeaderAgendaQuickFilter = 'CRITICAL' | 'REINCIDENTE' | 'WARNING';
+
 interface HeaderProps {
   currentUser: UserAccount;
   onOpenAuthModal: (mode?: 'LOGIN' | 'FIRST_LOGIN' | 'FORGOT_PASSWORD') => void;
   onOpenUserManagement: () => void;
   onOpenHallAi?: () => void;
+  onQuickFilterAgenda?: (filter: HeaderAgendaQuickFilter) => void;
   tickets: Ticket[];
   cronicos: EquipoCronico[];
   onRefresh: () => void;
@@ -59,6 +62,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenAuthModal,
   onOpenUserManagement,
   onOpenHallAi,
+  onQuickFilterAgenda,
   tickets,
   cronicos,
   onRefresh,
@@ -87,18 +91,22 @@ export const Header: React.FC<HeaderProps> = ({
   }, []);
 
   const supervisedTickets = React.useMemo(() => sanitizeLiveAgendaTickets(tickets), [tickets]);
-  const { criticalCount, warningCount } = React.useMemo(() => {
+  const cronicoLunoSet = React.useMemo(() => new Set(cronicos.map((c) => c.luno)), [cronicos]);
+  const { criticalCount, warningCount, reincidentesCount } = React.useMemo(() => {
     let crit = 0;
     let warn = 0;
+    let reinc = 0;
     const now = new Date();
     for (const t of supervisedTickets) {
       const b = resolveTicketSlaExpiration(t, now).bucket;
       if (b === 'CRITICAL') crit++;
       else if (b === 'WARNING') warn++;
+      if ((t.reincidenciaCount && t.reincidenciaCount > 0) || (t.luno && cronicoLunoSet.has(t.luno))) {
+        reinc++;
+      }
     }
-    return { criticalCount: crit, warningCount: warn };
-  }, [supervisedTickets]);
-  const criticalCronicosCount = cronicos.filter(c => c.estadoSalud === 'CRÍTICO').length;
+    return { criticalCount: crit, warningCount: warn, reincidentesCount: reinc };
+  }, [supervisedTickets, cronicoLunoSet]);
 
   const currentTabName = TAB_NAMES[activeTab] || 'Tablero Principal';
 
@@ -119,37 +127,43 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* CENTER: Compact Pastel KPI Pills */}
-      <div className="hidden md:flex items-center gap-2.5">
+      {/* CENTER: Compact Pastel KPI Pills (Clickable Links to Agenda Orders) */}
+      <div className="hidden md:flex items-center gap-2.5 tabular-nums">
         {/* Critical SLA - Pastel Rose */}
-        <div 
-          className="flex items-center gap-1.5 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-xl text-xs font-semibold text-rose-800 shadow-xs"
-          title="Pedidos con SLA vencido en Agenda Diaria"
+        <button
+          type="button"
+          onClick={() => onQuickFilterAgenda?.('CRITICAL')}
+          className="flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 hover:border-rose-300 px-2.5 py-1 rounded-xl text-xs font-semibold text-rose-800 shadow-xs transition cursor-pointer"
+          title="Ver pedidos con SLA vencido en Agenda Diaria"
         >
           <Flame className="w-3.5 h-3.5 text-rose-500" />
           <span className="hidden xl:inline text-[11px] text-rose-700">SLA Vencido:</span>
           <span className="bg-rose-200/80 text-rose-900 px-1.5 py-0.2 rounded-md font-bold text-[11px]">{criticalCount}</span>
-        </div>
+        </button>
 
         {/* Reincidencias - Pastel Purple */}
-        <div 
-          className="flex items-center gap-1.5 bg-purple-50 border border-purple-200 px-2.5 py-1 rounded-xl text-xs font-semibold text-purple-800 shadow-xs"
-          title="Equipos con fallas reincidentes registradas"
+        <button
+          type="button"
+          onClick={() => onQuickFilterAgenda?.('REINCIDENTE')}
+          className="flex items-center gap-1.5 bg-purple-50 hover:bg-purple-100 border border-purple-200 hover:border-purple-300 px-2.5 py-1 rounded-xl text-xs font-semibold text-purple-800 shadow-xs transition cursor-pointer"
+          title="Ver pedidos de equipos reincidentes en Agenda Diaria"
         >
           <Radio className="w-3.5 h-3.5 text-purple-500" />
           <span className="hidden xl:inline text-[11px] text-purple-700">Reincidentes:</span>
-          <span className="bg-purple-200/80 text-purple-900 px-1.5 py-0.2 rounded-md font-bold text-[11px]">{criticalCronicosCount}</span>
-        </div>
+          <span className="bg-purple-200/80 text-purple-900 px-1.5 py-0.2 rounded-md font-bold text-[11px]">{reincidentesCount}</span>
+        </button>
 
         {/* Warning SLA - Pastel Amber */}
-        <div 
-          className="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-xl text-xs font-semibold text-amber-800 shadow-xs"
-          title="Pedidos con SLA próximo a vencer (≤ 4 horas restantes)"
+        <button
+          type="button"
+          onClick={() => onQuickFilterAgenda?.('WARNING')}
+          className="flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 hover:border-amber-300 px-2.5 py-1 rounded-xl text-xs font-semibold text-amber-800 shadow-xs transition cursor-pointer"
+          title="Ver pedidos con SLA próximo a vencer (≤ 4 horas restantes) en Agenda Diaria"
         >
           <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
           <span className="hidden xl:inline text-[11px] text-amber-700">Por Vencer ≤4h:</span>
           <span className="bg-amber-200/80 text-amber-900 px-1.5 py-0.2 rounded-md font-bold text-[11px]">{warningCount}</span>
-        </div>
+        </button>
       </div>
 
       {/* RIGHT: Operational Time, HAL Trigger, User Profile & Actions */}

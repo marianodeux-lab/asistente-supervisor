@@ -1,15 +1,15 @@
 {
-  "fechaActualizacion": "29/12/2026",
-  "fechaActualizacionSuspendidos": "29/12/2026",
+  "fechaActualizacion": "30/12/2026",
+  "fechaActualizacionSuspendidos": "30/12/2026",
   "fechaActualizacionSla": "27/12/2026",
-  "fechaActualizacionTelca": "29/12/2026",
+  "fechaActualizacionTelca": "30/12/2026",
   "fuente": "Reportes Activos (Patagonia & Suroeste - Técnicos Supervisados)",
-  "totalSuspendidos": 9532,
+  "totalSuspendidos": 9591,
   "totalSla": 7741,
-  "totalTelca": 15974,
+  "totalTelca": 16012,
   "repuestosUtilizadosSla": 713,
   "pctRepuestosSla": 9.2,
-  "totalGeneral": 33247,
+  "totalGeneral": 33344,
   "slaOficial": {
     "patagonia": {
       "total": 6030,

@@ -8654,6 +8654,15 @@
     "tiempoAsistenciaMinutos": 49,
     "alertaTiempoMp": null
   },
+  "004677023970": {
+    "ultimoMpFecha": "24/02/2026",
+    "rawDateIso": "2026-02-24",
+    "tecMp": "Gonzalez Cabrera, Antonio",
+    "obsMp": "[24/02/2026] Se reemplazó cabezal y se realizó Mantenimiento Preventivo del equipo.Se realizan varios depósitos, todos exitosos.",
+    "tiempoAsistencia": "1h 2m",
+    "tiempoAsistenciaMinutos": 62,
+    "alertaTiempoMp": null
+  },
   "004677019470": {
     "ultimoMpFecha": "18/02/2026",
     "rawDateIso": "2026-02-18",
@@ -12149,15 +12158,6 @@
     "tiempoAsistenciaMinutos": 93,
     "alertaTiempoMp": null
   },
-  "004677023970": {
-    "ultimoMpFecha": "24/02/2026",
-    "rawDateIso": "2026-02-24",
-    "tecMp": "Gonzalez Cabrera, Antonio",
-    "obsMp": "[24/02/2026] Se reemplazó cabezal y se realizó Mantenimiento Preventivo del equipo.Se realizan varios depósitos, todos exitosos.",
-    "tiempoAsistencia": "1h 2m",
-    "tiempoAsistenciaMinutos": 62,
-    "alertaTiempoMp": null
-  },
   "008415011370": {
     "ultimoMpFecha": "27/02/2026",
     "rawDateIso": "2026-02-27",
@@ -12665,6 +12665,30 @@
       "tipoEquipo": "SNBC"
     }
   },
+  "006740000070": {
+    "ultimoMpFecha": "14/05/2026",
+    "rawDateIso": "2026-05-14",
+    "tecMp": "Torres, Florencia",
+    "obsMp": "[14/05/2026] se verifica equipo en correcto funcionamiento, se realiza limpieza de partes por mantenimiento preventivo. Queda operativo",
+    "tiempoAsistencia": "44m",
+    "tiempoAsistenciaMinutos": 44,
+    "alertaTiempoMp": null
+  },
+  "003027000570": {
+    "ultimoMpFecha": "03/07/2026",
+    "rawDateIso": "2026-07-03",
+    "tecMp": "Moralez, Pablo",
+    "obsMp": "[03/07/2026] Se realizo mantenimiento preventivo. Se prueba equipo en diagnóstico y en producción OK.",
+    "tiempoAsistencia": "45m",
+    "tiempoAsistenciaMinutos": 45,
+    "alertaTiempoMp": {
+      "tieneAlerta": true,
+      "mensaje": "⚠️ Tiempo MP insuficiente en Glory/CIMA (45 min vs mínimo requerido 60 min)",
+      "minutos": 45,
+      "umbral": 60,
+      "tipoEquipo": "GLORY_CIMA"
+    }
+  },
   "010757000170": {
     "ultimoMpFecha": "04/06/2026",
     "rawDateIso": "2026-06-04",
@@ -12716,6 +12740,15 @@
     "tiempoAsistenciaMinutos": 40,
     "alertaTiempoMp": null
   },
+  "009509000370": {
+    "ultimoMpFecha": "10/07/2026",
+    "rawDateIso": "2026-07-10",
+    "tecMp": "Marin, Leandro Alexis",
+    "obsMp": "[10/07/2026] Se realiza mantenimiento preventivo ok",
+    "tiempoAsistencia": "1h 5m",
+    "tiempoAsistenciaMinutos": 65,
+    "alertaTiempoMp": null
+  },
   "009509000870": {
     "ultimoMpFecha": "10/07/2026",
     "rawDateIso": "2026-07-10",
@@ -12723,6 +12756,15 @@
     "obsMp": "[10/07/2026] Mantenimiento preventivo ok",
     "tiempoAsistencia": "1h 1m",
     "tiempoAsistenciaMinutos": 61,
+    "alertaTiempoMp": null
+  },
+  "003781021070": {
+    "ultimoMpFecha": "20/03/2026",
+    "rawDateIso": "2026-03-20",
+    "tecMp": "Ibañez, Pablo Fernando",
+    "obsMp": "[20/03/2026] se realizo mantenimiento preventivo",
+    "tiempoAsistencia": "42m",
+    "tiempoAsistenciaMinutos": 42,
     "alertaTiempoMp": null
   },
   "003781017371": {
@@ -12754,6 +12796,15 @@
       "umbral": 60,
       "tipoEquipo": "GLORY_CIMA"
     }
+  },
+  "001035208470": {
+    "ultimoMpFecha": "06/02/2026",
+    "rawDateIso": "2026-02-06",
+    "tecMp": "Ibañez, Pablo Fernando",
+    "obsMp": "[06/02/2026] se realizó mantenimiento preventivo",
+    "tiempoAsistencia": "42m",
+    "tiempoAsistenciaMinutos": 42,
+    "alertaTiempoMp": null
   },
   "001035215570": {
     "ultimoMpFecha": "27/02/2026",
@@ -13263,15 +13314,6 @@
     "obsMp": "[06/02/2026] Se realizo mantenimiento preventivo. pruebas en producción con cliente ok.",
     "tiempoAsistencia": "1h 10m",
     "tiempoAsistenciaMinutos": 70,
-    "alertaTiempoMp": null
-  },
-  "001035208470": {
-    "ultimoMpFecha": "06/02/2026",
-    "rawDateIso": "2026-02-06",
-    "tecMp": "Ibañez, Pablo Fernando",
-    "obsMp": "[06/02/2026] se realizó mantenimiento preventivo",
-    "tiempoAsistencia": "42m",
-    "tiempoAsistenciaMinutos": 42,
     "alertaTiempoMp": null
   },
   "001035042171": {
@@ -14061,15 +14103,6 @@
     "obsMp": "[14/04/2026] Mantenimiento preventivo al 30/04/2026.",
     "tiempoAsistencia": "1h 0m",
     "tiempoAsistenciaMinutos": 60,
-    "alertaTiempoMp": null
-  },
-  "006740000070": {
-    "ultimoMpFecha": "14/05/2026",
-    "rawDateIso": "2026-05-14",
-    "tecMp": "Torres, Florencia",
-    "obsMp": "[14/05/2026] se verifica equipo en correcto funcionamiento, se realiza limpieza de partes por mantenimiento preventivo. Queda operativo",
-    "tiempoAsistencia": "44m",
-    "tiempoAsistenciaMinutos": 44,
     "alertaTiempoMp": null
   },
   "010377005170": {
@@ -15776,15 +15809,6 @@
     "tiempoAsistenciaMinutos": 70,
     "alertaTiempoMp": null
   },
-  "009509000370": {
-    "ultimoMpFecha": "10/07/2026",
-    "rawDateIso": "2026-07-10",
-    "tecMp": "Marin, Leandro Alexis",
-    "obsMp": "[10/07/2026] Se realiza mantenimiento preventivo ok",
-    "tiempoAsistencia": "1h 5m",
-    "tiempoAsistenciaMinutos": 65,
-    "alertaTiempoMp": null
-  },
   "011006000070": {
     "ultimoMpFecha": "24/07/2026",
     "rawDateIso": "2026-07-24",
@@ -15811,21 +15835,6 @@
     "tiempoAsistencia": "59m",
     "tiempoAsistenciaMinutos": 59,
     "alertaTiempoMp": null
-  },
-  "003027000570": {
-    "ultimoMpFecha": "03/07/2026",
-    "rawDateIso": "2026-07-03",
-    "tecMp": "Moralez, Pablo",
-    "obsMp": "[03/07/2026] Se realizo mantenimiento preventivo. Se prueba equipo en diagnóstico y en producción OK.",
-    "tiempoAsistencia": "45m",
-    "tiempoAsistenciaMinutos": 45,
-    "alertaTiempoMp": {
-      "tieneAlerta": true,
-      "mensaje": "⚠️ Tiempo MP insuficiente en Glory/CIMA (45 min vs mínimo requerido 60 min)",
-      "minutos": 45,
-      "umbral": 60,
-      "tipoEquipo": "GLORY_CIMA"
-    }
   },
   "006997005670": {
     "ultimoMpFecha": "11/02/2026",
@@ -15906,15 +15915,6 @@
     "obsMp": "[19/05/2026] mantenimiento preventivo y cambio de placa arduino por comunicaciones intermitentes",
     "tiempoAsistencia": "1h 17m",
     "tiempoAsistenciaMinutos": 77,
-    "alertaTiempoMp": null
-  },
-  "003781021070": {
-    "ultimoMpFecha": "20/03/2026",
-    "rawDateIso": "2026-03-20",
-    "tecMp": "Ibañez, Pablo Fernando",
-    "obsMp": "[20/03/2026] se realizo mantenimiento preventivo",
-    "tiempoAsistencia": "42m",
-    "tiempoAsistenciaMinutos": 42,
     "alertaTiempoMp": null
   },
   "001035040271": {

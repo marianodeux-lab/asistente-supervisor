@@ -143,12 +143,12 @@ export function parseExcelFile(file: File): Promise<ProcessedExcelResult> {
           isAdicionalesFile && isSuroesteFile
             ? 'Adicionales Suroeste'
             : isAdicionalesFile
-            ? 'Adicionales'
+            ? 'Adicionales Patagonia'
             : isAsignadosFile
             ? 'Asignados'
             : isSuroesteFile
-            ? 'Suroeste'
-            : 'Patagonia';
+            ? 'Pendientes Suroeste'
+            : 'Pendientes Patagonia';
 
         workbook.SheetNames.forEach((sheetName) => {
           const ws = workbook.Sheets[sheetName];
@@ -224,7 +224,6 @@ export function parseExcelFile(file: File): Promise<ProcessedExcelResult> {
 
             // Si tiene técnico asignado ajeno a la nómina Y la zona tampoco es de un técnico supervisado -> descartar
             if (hasAssignedTech && !matchedAssigned && !matchedZona) continue;
-            if (!hasAssignedTech && hasZonaTech && !matchedZona) continue;
             // En Asignados.xls exigimos que tenga técnico asignado, pero NO descartamos M='N' (para no perder PPR suspendidos ni MTM)
             if (isAsignadosFile && !hasAssignedTech) continue;
 

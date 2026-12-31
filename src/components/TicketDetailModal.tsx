@@ -1,34 +1,38 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   X, 
   Clock, 
   MapPin, 
   User, 
   Phone, 
-  ExternalLink, 
   AlertTriangle, 
-  Package, 
   CheckCircle2, 
   FileText,
   Radio,
-  Flame,
   History,
   ArrowRightLeft,
-  Tag,
   Wrench,
   Store,
-  Building2
+  Maximize2,
+  Minimize2,
+  Layers
 } from 'lucide-react';
-import { Ticket, TecnicoInfo, EquipoCronico } from '../types';
+import { Ticket, TecnicoInfo, EquipoCronico, MpPendienteDetalle } from '../types';
 import { formatTimeClean } from '../utils/formatters';
 import { isAiecTicket, resolveTicketSlaExpiration } from '../features/agenda/agendaSlaAndScope';
 import { TicketSlaStatusBanner } from '../features/agenda/TicketSlaStatusBanner';
+import { useEquipmentDetailData } from '../features/agenda/useEquipmentDetailData';
+import { EquipmentPendingOrdersCard } from '../features/agenda/EquipmentPendingOrdersCard';
+import { EquipmentHistoryTabPanel } from '../features/agenda/EquipmentHistoryTabPanel';
 
 interface TicketDetailModalProps {
   ticket: Ticket | null;
   onClose: () => void;
   tecnicos: TecnicoInfo[];
   cronicos: EquipoCronico[];
+  allTickets?: Ticket[];
+  mpPendientes?: MpPendienteDetalle[];
+  onSelectTicket?: (ticket: Ticket) => void;
   onOpenCronicoDetail?: (cronico: EquipoCronico) => void;
   onUpdateTicket?: (updated: Ticket) => void;
 }
@@ -38,17 +42,41 @@ export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({
   onClose,
   tecnicos,
   cronicos,
+  allTickets = [],
+  mpPendientes = [],
+  onSelectTicket,
   onOpenCronicoDetail,
   onUpdateTicket
 }) => {
+  const [nota, setNota] = useState(ticket?.notasSupervision || '');
+  const [isSaved, setIsSaved] = useState(false);
+  const [modalTab, setModalTab] = useState<'DETALLE' | 'HISTORIAL'>('DETALLE');
+  const [isMaximized, setIsMaximized] = useState(false);
+
+  useEffect(() => {
+    setNota(ticket?.notasSupervision || '');
+    setModalTab('DETALLE');
+  }, [ticket?.id, ticket?.pedido]);
+
+  const cronicoMatch = ticket ? cronicos.find(c => c.luno === ticket.luno) : undefined;
+  const {
+    pendingOrders,
+    siblingPendingCount,
+    historyEntries,
+    fieldVisitsCount,
+    remoteCallsCount,
+    repuestosHistory,
+    isLoadingHistory,
+  } = useEquipmentDetailData({
+    ticket,
+    allTickets,
+    mpPendientes,
+    cronicoMatch,
+  });
+
   if (!ticket) return null;
 
-  const [nota, setNota] = useState(ticket.notasSupervision || '');
-  const [isSaved, setIsSaved] = useState(false);
-  const [activeHistoryTab, setActiveHistoryTab] = useState<'INTERVENCIONES' | 'REPUESTOS'>('INTERVENCIONES');
-
   const tecObj = tecnicos.find(t => t.nombre.toLowerCase() === ticket.tecnico.toLowerCase());
-  const cronicoMatch = cronicos.find(c => c.luno === ticket.luno);
 
   const handleSaveNota = () => {
     if (onUpdateTicket) {
@@ -65,8 +93,12 @@ export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({
   const isAIEC = isAiecTicket(ticket);
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-[#f1f5f9] border border-slate-300 w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+      <div
+        className={`bg-[#f1f5f9] border border-slate-300 rounded-2xl shadow-2xl overflow-hidden flex flex-col transition-all duration-150 ${
+          isMaximized ? 'w-[98vw] max-w-none h-[96vh]' : 'w-full max-w-4xl max-h-[90vh]'
+        }`}
+      >
         
         {/* Header */}
         <div className="bg-slate-200/80 px-6 py-4 border-b border-slate-300 flex items-center justify-between">
@@ -107,19 +139,93 @@ export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({
                   )
                 )}
               </div>
-              <p className="text-xs text-slate-500">Cliente: <strong className="text-slate-800">{ticket.cliente}</strong></p>
+              <p className="text-xs text-slate-500">
+                Cliente: <strong className="text-slate-800">{ticket.cliente}</strong> • Equipo: <strong className="font-mono text-teal-800">{ticket.luno || '-'}</strong>
+              </p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-600 hover:text-slate-900 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setIsMaximized((v) => !v)}
+              title={isMaximized ? 'Restaurar tamaño de ventana' : 'Maximizar ventana'}
+              className="p-1.5 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-600 hover:text-slate-900 transition cursor-pointer"
+            >
+              {isMaximized ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              title="Cerrar ventana"
+              className="p-1.5 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-600 hover:text-slate-900 transition cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Modal Primary Tabs: Detalle & Pendientes vs Historial del Equipo */}
+        <div className="px-6 py-2.5 bg-slate-100 border-b border-slate-300 flex flex-wrap items-center justify-between gap-2 tabular-nums">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setModalTab('DETALLE')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                modalTab === 'DETALLE'
+                  ? 'bg-teal-600 text-white shadow-2xs'
+                  : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>Detalle & Pedidos Pendientes</span>
+              {pendingOrders.length > 0 && (
+                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                  modalTab === 'DETALLE' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700'
+                }`}>
+                  {pendingOrders.length}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setModalTab('HISTORIAL')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                modalTab === 'HISTORIAL'
+                  ? 'bg-teal-600 text-white shadow-2xs'
+                  : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50'
+              }`}
+            >
+              <History className="w-3.5 h-3.5" />
+              <span>Historial del Equipo</span>
+              <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                modalTab === 'HISTORIAL' ? 'bg-teal-800 text-teal-100' : 'bg-slate-200 text-slate-700'
+              }`}>
+                {historyEntries.length}
+              </span>
+            </button>
+          </div>
+
+          {siblingPendingCount > 0 && (
+            <span className="text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-300 px-2.5 py-0.5 rounded-full">
+              +{siblingPendingCount} {siblingPendingCount === 1 ? 'pedido pendiente adicional' : 'pedidos pendientes adicionales'} en este equipo
+            </span>
+          )}
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+        <div className="p-6 space-y-5 flex-1 overflow-y-auto">
+          {modalTab === 'HISTORIAL' ? (
+            <EquipmentHistoryTabPanel
+              ticket={ticket}
+              historyEntries={historyEntries}
+              fieldVisitsCount={fieldVisitsCount}
+              remoteCallsCount={remoteCallsCount}
+              repuestosHistory={repuestosHistory}
+              isLoading={isLoadingHistory}
+            />
+          ) : (
+            <>
 
           {/* SLA Status & Vencimiento (Detalle Falla para BNA Service Call, Fecha Vto para el resto) */}
           <TicketSlaStatusBanner ticket={ticket} sla={slaInfo} />
@@ -441,154 +547,12 @@ export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({
             </div>
           )}
 
-          {/* CROSS-REFERENCE 2: HISTORIAL DEL EQUIPO (Intervenciones vs Repuestos Reemplazados Master LP) */}
-          <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setActiveHistoryTab('INTERVENCIONES')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                    activeHistoryTab === 'INTERVENCIONES'
-                      ? 'bg-teal-600 text-white shadow-xs'
-                      : 'bg-white text-slate-600 hover:text-slate-800 hover:bg-slate-100 border border-slate-200'
-                  }`}
-                >
-                  <History className="w-3.5 h-3.5" />
-                  <span>Intervenciones Técnicas ({ticket.historialPrevioLuno?.length || 0})</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveHistoryTab('REPUESTOS')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                    activeHistoryTab === 'REPUESTOS'
-                      ? 'bg-teal-600 text-white shadow-xs'
-                      : 'bg-white text-slate-600 hover:text-slate-800 hover:bg-slate-100 border border-slate-200'
-                  }`}
-                >
-                  <Package className="w-3.5 h-3.5" />
-                  <span>Repuestos Reemplazados ({ticket.repuestosHistoricos?.length || 0})</span>
-                </button>
-              </div>
-
-              <div className="flex items-center gap-2 text-[11px]">
-                <span className="text-emerald-800 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                  {ticket.cantidadVisitasHistoricas || 0} Visitas a Campo
-                </span>
-                {(ticket.cantidadSoporteRemoto || 0) > 0 && (
-                  <span className="text-teal-800 font-semibold bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
-                    {ticket.cantidadSoporteRemoto} Soporte Remoto
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* TAB 1: Intervenciones Técnicas */}
-            {activeHistoryTab === 'INTERVENCIONES' && (
-              <div className="space-y-2">
-                {ticket.historialPrevioLuno && ticket.historialPrevioLuno.length > 0 ? (
-                  ticket.historialPrevioLuno.map((h, idx) => (
-                    <div key={idx} className={`bg-white border p-2.5 rounded-lg text-xs space-y-1 ${
-                      h.esSoporteRemoto ? 'border-teal-200' : 'border-slate-200'
-                    }`}>
-                      <div className="flex items-center justify-between">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-teal-800 font-bold">Pedido #{h.pedido}</span>
-                          <span className="text-[10px] bg-slate-100 px-1.5 py-0.2 rounded text-slate-700 font-semibold">{h.concepto}</span>
-                          
-                          {h.esSoporteRemoto ? (
-                            <span className="text-[10px] px-2 py-0.2 rounded font-bold uppercase bg-teal-50 text-teal-800 border border-teal-200">
-                              Soporte Remoto (Mesa Monitoreo)
-                            </span>
-                          ) : h.codCierre ? (
-                            <span className="text-[10px] px-2 py-0.2 rounded font-bold uppercase bg-slate-100 text-slate-700 border border-slate-200" title={h.cierreInfo?.desc}>
-                              {h.codCierre}: {h.cierreInfo?.desc || ''}
-                            </span>
-                          ) : null}
-                        </div>
-                        <span className="text-slate-500 text-[11px] font-mono">{h.fecha}</span>
-                      </div>
-
-                      <div className="flex items-center justify-between text-[11px] text-slate-500">
-                        <span>Intervino: <strong className="text-slate-700">{h.tecnico}</strong></span>
-                        <span className="text-slate-500">{h.zona}</span>
-                      </div>
-
-                      {h.observaciones && (
-                        <p className="text-[11px] text-slate-700 border-l-2 border-teal-400 pl-2 mt-1">
-                          "{h.observaciones}"
-                        </p>
-                      )}
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-xs text-slate-500 py-3 text-center">No se registran intervenciones previas en este equipo.</p>
-                )}
-              </div>
-            )}
-
-            {/* TAB 2: Repuestos Reemplazados (Trazabilidad Master LP) */}
-            {activeHistoryTab === 'REPUESTOS' && (
-              <div className="space-y-2">
-                {ticket.repuestosHistoricos && ticket.repuestosHistoricos.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse">
-                      <thead>
-                        <tr className="border-b border-slate-200 bg-slate-100/70 text-[10px] uppercase text-slate-600 font-semibold">
-                          <th className="py-2 px-2.5">Fecha</th>
-                          <th className="py-2 px-2.5">Pedido</th>
-                          <th className="py-2 px-2.5">Técnico</th>
-                          <th className="py-2 px-2.5">Repuesto Instalado</th>
-                          <th className="py-2 px-2.5">Repuesto Retirado</th>
-                          <th className="py-2 px-2.5">Origen Stock</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {ticket.repuestosHistoricos.map((rep, idx) => (
-                          <tr key={idx} className="hover:bg-teal-50/40 transition">
-                            <td className="py-2.5 px-2.5 whitespace-nowrap text-slate-600 font-mono text-[11px]">
-                              {rep.fecha}
-                              {rep.hora && <span className="text-[10px] text-slate-400 block">{rep.hora}</span>}
-                            </td>
-                            <td className="py-2.5 px-2.5 text-teal-800 font-bold whitespace-nowrap font-mono text-xs">
-                              #{rep.pedido}
-                            </td>
-                            <td className="py-2.5 px-2.5 text-slate-700 whitespace-nowrap">
-                              {rep.tecnico}
-                            </td>
-                            <td className="py-2.5 px-2.5">
-                              <span className="font-mono text-emerald-700 font-bold block text-xs">{rep.instalaBase}</span>
-                              <span className="text-[11px] text-slate-600 block font-medium">{rep.instalaDesc || 'Sin descripción'}</span>
-                              {rep.instalaQr && rep.instalaQr !== 'Sin QR' && (
-                                <span className="text-[10px] text-emerald-700 font-mono">QR: {rep.instalaQr}</span>
-                              )}
-                            </td>
-                            <td className="py-2.5 px-2.5">
-                              <span className="font-mono text-amber-700 font-bold block text-xs">{rep.retiraBase}</span>
-                              <span className="text-[11px] text-slate-600 block font-medium">{rep.retiraDesc || 'Sin descripción'}</span>
-                              {rep.retiraQr && rep.retiraQr !== 'Sin QR' && (
-                                <span className="text-[10px] text-amber-700 font-mono">QR: {rep.retiraQr}</span>
-                              )}
-                            </td>
-                            <td className="py-2.5 px-2.5 whitespace-nowrap">
-                              <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                rep.esStockFijo ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-700 border border-slate-200'
-                              }`}>
-                                {rep.origenStock}
-                              </span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <div className="py-6 text-center text-slate-500 text-xs">
-                    No se registran movimientos de repuestos asociados a este equipo en Buzón de Movimientos.
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+          {/* CROSS-REFERENCE: TODOS LOS PEDIDOS PENDIENTES Y ADICIONALES EN ESTE EQUIPO */}
+          <EquipmentPendingOrdersCard
+            luno={ticket.luno || ticket.equipo || ''}
+            pendingOrders={pendingOrders}
+            onSelectTicket={onSelectTicket}
+          />
 
           {/* CROSS-REFERENCE 3: AUDITORÍA DE MANTENIMIENTO PREVENTIVO (MP Cerrados) */}
           {(ticket.ultimoMpFecha || ticket.esMpDeficiente || ticket.tiempoAsistenciaMp) && (
@@ -692,7 +656,8 @@ export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({
               </button>
             </div>
           </div>
-
+            </>
+          )}
         </div>
 
       </div>

@@ -161,11 +161,21 @@ export const CargaOperativaChartCard: React.FC<CargaOperativaChartCardProps> = (
             No se registran intervenciones ni equipos para la combinación de filtros seleccionada.
           </div>
         ) : (
-          <div className="h-80 w-full">
+          <div className="h-84 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={computed.bars} margin={{ top: 10, right: 16, left: -6, bottom: 48 }}>
+              <BarChart data={computed.bars} margin={{ top: 10, right: 16, left: -6, bottom: 16 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="shortLabel" stroke="#475569" fontSize={11} angle={-25} textAnchor="end" interval={0} tickLine={false} />
+                <XAxis
+                  dataKey="shortLabel"
+                  stroke="#475569"
+                  angle={-25}
+                  textAnchor="end"
+                  interval={0}
+                  height={68}
+                  tickMargin={12}
+                  tick={{ fontSize: 11, fill: '#334155', dy: 6 }}
+                  tickLine={false}
+                />
                 <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
                 <Tooltip
                   contentStyle={{ backgroundColor: '#ffffff', borderColor: '#cbd5e1', borderRadius: '8px', color: '#0f172a', fontSize: '12px' }}
@@ -174,7 +184,7 @@ export const CargaOperativaChartCard: React.FC<CargaOperativaChartCardProps> = (
                     return row ? `${row.label} • Parque: ${row.parqueEquipos} eq. • Sitio: ${row.horasSitio} hs` : '';
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '12px' }} />
+                <Legend verticalAlign="top" align="right" wrapperStyle={{ fontSize: '11px', paddingBottom: '10px' }} />
                 <Bar dataKey="correctivos" name="Correctivos (SC)" stackId="carga" fill="#0d9488" />
                 <Bar dataKey="preventivos" name="Preventivos (MP)" stackId="carga" fill="#0284c7" />
                 <Bar dataKey="otrosOperativos" name="Relevamientos / Internos" stackId="carga" fill="#94a3b8" radius={[4, 4, 0, 0]} />

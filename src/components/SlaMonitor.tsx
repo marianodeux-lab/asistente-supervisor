@@ -56,6 +56,9 @@ import {
   resolveTicketSlaExpiration,
 } from '../features/agenda/agendaSlaAndScope';
 import { buildDynamicControlInicioList, sanitizeLiveAgendaTickets } from '../features/agenda/controlInicioEngine';
+import { AgendaReportOriginBar } from '../features/agenda/AgendaReportOriginBar';
+import { AgendaReportOriginKey, classifyTicketReportOrigin } from '../features/agenda/agendaSlotMerger';
+import type { HeaderAgendaQuickFilter } from './Header';
 import { matchesDedicatedAtmSearch } from '../features/analisis-atenciones/atencionesDurationAndAtm';
 
 interface SlaMonitorProps {
@@ -63,6 +66,7 @@ interface SlaMonitorProps {
   tecnicos: TecnicoInfo[];
   zonas: ZonaInfo[];
   cronicos: EquipoCronico[];
+  quickLinkFilter?: { type: HeaderAgendaQuickFilter; nonce: number } | null;
   onSelectTicket: (ticket: Ticket) => void;
   onOpenCronicoDetail: (cronico: EquipoCronico) => void;
 }
@@ -72,6 +76,7 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
   tecnicos,
   zonas,
   cronicos,
+  quickLinkFilter,
   onSelectTicket,
   onOpenCronicoDetail
 }) => {
@@ -97,9 +102,8 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
 
   const [search, setSearch] = useState('');
   const [atmSearch, setAtmSearch] = useState('');
-  const [dateFilter, setDateFilter] = useState<'HOY' | 'MANANA' | 'HOY_Y_MANANA' | 'TODOS'>(() =>
-    new Date().getHours() < 15 ? 'HOY' : 'HOY_Y_MANANA'
-  );
+  const [dateFilter, setDateFilter] = useState<'HOY' | 'MANANA' | 'HOY_Y_MANANA' | 'TODOS'>('TODOS');
+  const [reportOriginFilter, setReportOriginFilter] = useState<AgendaReportOriginKey>('ALL');
   
   const [selectedRegion, setSelectedRegion] = useState<string>('ALL');
   const [selectedZonaLocal, setSelectedZonaLocal] = useState<string>('ALL');
@@ -414,9 +418,55 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
     [tickets]
   );
 
+  // Count open orders per equipment (luno) to cross-reference sibling pending orders directly in Agenda
+  const openOrdersByLuno = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const tk of tickets) {
+      const l = String(tk.luno || tk.equipo || '').trim().toUpperCase();
+      if (l && l !== '-' && l !== '0') map.set(l, (map.get(l) || 0) + 1);
+    }
+    return map;
+  }, [tickets]);
+
+  // React to Header KPI Pill clicks (SLA Vencido, Reincidentes, Por Vencer <= 4h)
+  useEffect(() => {
+    if (!quickLinkFilter) return;
+    setSearch('');
+    setAtmSearch('');
+    setDateFilter('TODOS');
+    setReportOriginFilter('ALL');
+    setSelectedRegion('ALL');
+    setSelectedZonaLocal('ALL');
+    setSelectedZona('ALL');
+    setSelectedTecnico('ALL');
+    setSelectedCliente('ALL');
+    setSelectedEstado('ALL');
+    setSelectedYear('ALL');
+    setAgendaDisplayMode('TABLA');
+    setCurrentPage(1);
+
+    if (quickLinkFilter.type === 'CRITICAL') {
+      setSlaFilter('CRITICAL');
+      setSpecialFilter('ALL');
+    } else if (quickLinkFilter.type === 'WARNING') {
+      setSlaFilter('WARNING');
+      setSpecialFilter('ALL');
+    } else if (quickLinkFilter.type === 'REINCIDENTE') {
+      setSlaFilter('ALL');
+      setSpecialFilter('REINCIDENTE');
+    }
+
+    setTimeout(() => {
+      document.getElementById('agenda-table-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }, [quickLinkFilter?.nonce]);
+
   // Filtered & Sorted Tickets
   const filteredTickets = useMemo(() => {
     return tickets.filter(t => {
+      if (reportOriginFilter !== 'ALL' && classifyTicketReportOrigin(t).key !== reportOriginFilter) {
+        return false;
+      }
       // Dedicated ATM / Luno search (strictly matches ATM column only)
       if (atmSearch.trim() && !matchesDedicatedAtmSearch(t.luno || t.equipo, atmSearch)) {
         return false;
@@ -561,12 +611,12 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
       if (sortBy === 'cliente') return a.cliente.localeCompare(b.cliente);
       return 0;
     });
-  }, [tickets, search, dateFilter, selectedYear, selectedRegion, selectedZonaLocal, selectedZona, selectedTecnico, selectedCliente, selectedEstado, specialFilter, slaFilter, sortBy, cronicoMap, masterTecMap, resolvedSlaById]);
+  }, [tickets, reportOriginFilter, search, atmSearch, dateFilter, selectedYear, selectedRegion, selectedZonaLocal, selectedZona, selectedTecnico, selectedCliente, selectedEstado, specialFilter, slaFilter, sortBy, cronicoMap, masterTecMap, resolvedSlaById]);
 
   // Reset page to 1 when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, dateFilter, selectedYear, selectedRegion, selectedZonaLocal, selectedZona, selectedTecnico, selectedCliente, selectedEstado, specialFilter, slaFilter, sortBy, pageSize]);
+  }, [reportOriginFilter, search, atmSearch, dateFilter, selectedYear, selectedRegion, selectedZonaLocal, selectedZona, selectedTecnico, selectedCliente, selectedEstado, specialFilter, slaFilter, sortBy, pageSize]);
 
   // Pagination calculations
   const totalPages = Math.ceil(filteredTickets.length / pageSize) || 1;
@@ -626,8 +676,13 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
     if (specialFilter === 'MP_PENDIENTE') return 'Con MP Pendiente';
     if (specialFilter === 'ADICIONAL_PENDIENTE') return 'Con Adicional AIEC';
     if (specialFilter === 'AIEC') return 'AIEC (Sin SLA)';
+    if (reportOriginFilter === 'PENDIENTES_PATAGONIA') return 'Reporte: Pendientes Patagonia';
+    if (reportOriginFilter === 'PENDIENTES_SUROESTE') return 'Reporte: Pendientes Suroeste';
+    if (reportOriginFilter === 'ADICIONALES_PATAGONIA') return 'Reporte: Adicionales Patagonia';
+    if (reportOriginFilter === 'ADICIONALES_SUROESTE') return 'Reporte: Adicionales Suroeste';
+    if (reportOriginFilter === 'ASIGNADOS_COT') return 'Reporte: Asignados COT';
     return null;
-  }, [slaFilter, specialFilter]);
+  }, [slaFilter, specialFilter, reportOriginFilter]);
 
   return (
     <div className="space-y-6">
@@ -788,9 +843,11 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
               </button>
             </div>
             <span className="text-[11px] text-slate-600 bg-white border border-slate-300 px-2.5 py-1 rounded-lg font-medium tabular-nums">
-              {isAfter15Hs
-                ? `Default ≥15 hs: Coord. Hoy (${todayStr}) + Mañana (${tomorrowStr})`
-                : `Default <15 hs: Coord. Hoy (${todayStr})`}
+              {dateFilter === 'TODOS'
+                ? 'Vista unificada: Todos los Pendientes + Adicionales (Patagonia y Suroeste)'
+                : isAfter15Hs
+                ? `Corte ≥15 hs: Coord. Hoy (${todayStr}) + Mañana (${tomorrowStr})`
+                : `Corte <15 hs: Coord. Hoy (${todayStr})`}
             </span>
           </div>
 
@@ -1055,7 +1112,7 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
               <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-900 border border-teal-300 shadow-xs">
                 <span>Filtrando: <strong>{activeFilterName}</strong></span>
                 <button
-                  onClick={() => { setSpecialFilter('ALL'); setSlaFilter('ALL'); }}
+                  onClick={() => { setSpecialFilter('ALL'); setSlaFilter('ALL'); setReportOriginFilter('ALL'); }}
                   className="hover:bg-teal-200 text-teal-900 rounded-full w-4 h-4 flex items-center justify-center font-black ml-1 cursor-pointer transition"
                   title="Quitar filtro y ver todos"
                 >
@@ -1085,6 +1142,13 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Source Reports Bar (Pendientes Patagonia/Suroeste + Adicionales Patagonia/Suroeste) */}
+        <AgendaReportOriginBar
+          tickets={tickets}
+          selectedOrigin={reportOriginFilter}
+          onSelectOrigin={setReportOriginFilter}
+        />
 
         {/* Table Body */}
         <div className="overflow-x-auto">
@@ -1218,8 +1282,21 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
                             </button>
                           )}
                         </div>
-                        <div className="flex items-center gap-1 text-[11px] text-slate-500 font-mono mt-0.5">
+                        <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-mono mt-0.5 flex-wrap">
                           <span>Eq: <strong className="text-slate-800">{t.luno || '-'}</strong></span>
+                          {(() => {
+                            const lKey = String(t.luno || t.equipo || '').trim().toUpperCase();
+                            const others = (openOrdersByLuno.get(lKey) || 0) - 1;
+                            return others > 0 ? (
+                              <span
+                                className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-amber-50 border border-amber-300 text-amber-900 font-sans font-bold text-[10px]"
+                                title={`Este equipo tiene ${others + 1} pedidos abiertos en Agenda Diaria (Pendientes / Adicionales). Haz clic para ver el cruce completo.`}
+                              >
+                                <Layers className="w-2.5 h-2.5 text-amber-700" />
+                                +{others} pend.
+                              </span>
+                            ) : null;
+                          })()}
                         </div>
                         {/* MP Cerrados Detection: Alerta de MP Deficiente (<30d) vs MP OK (>30d) */}
                         {t.esMpDeficiente ? (
@@ -1280,7 +1357,7 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
                               🚨 SIN COORDINAR / Riesgo SLA
                             </span>
                             <span className="text-[10px] text-slate-500 block mt-0.5">
-                              Reporte: <strong className="text-teal-700">{t.origenReporte || 'Pendientes'}</strong> • Zona {t.zonaTecnica || t.zona}
+                              Reporte: <strong className="text-teal-700">{classifyTicketReportOrigin(t).label}</strong> • Zona {t.zonaTecnica || t.zona}
                             </span>
                           </div>
                         ) : (

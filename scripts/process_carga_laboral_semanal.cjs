@@ -322,8 +322,16 @@ for (const entry of weeklyMap.values()) {
 // Ordenar por semana descendente y por técnico
 resumenSemanas.sort((a, b) => b.semana - a.semana || a.tecnico.localeCompare(b.tecnico));
 
+function getISOWeekNum(date = new Date()) {
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+}
+
 const outputPayload = {
-  semanaActual: 38,
+  semanaActual: getISOWeekNum(new Date()),
   semanasDisponibles: Array.from(allWeeksSet).sort((a, b) => b - a),
   tecnicosDisponibles: Array.from(allTecsSet).sort(),
   resumenSemanas
