@@ -59,7 +59,7 @@ if (fs.existsSync(fileBuzon)) {
   raw.forEach(r => {
     const rawPed = String(r['PEDIDO'] || '').trim();
     if (!rawPed) return;
-    const cleanPed = rawPed.split('-')[0].trim();
+    const cleanPed = rawPed.replace(/-\d+$/, '').split('-')[0].trim();
     const rawInst = String(r['IDUNICOINSTALA'] || '').trim();
     const rawRet = String(r['IDUNICORETIRA'] || '').trim();
     
@@ -322,6 +322,20 @@ function processSlaOrders(filePath, regionName, isSuroeste = false) {
       return;
     }
 
+    const codCierre = String(r['Cod Cierre'] || r['CODIGOCIERRE'] || '').trim().toUpperCase();
+    if (!['CEF', 'CEFIC', 'COMPL'].includes(codCierre)) {
+      return;
+    }
+
+    const rawTecAsig = String(r['Tecnico Asig'] || '').trim();
+    const rawTecZona = String(r['Tecnico Zona'] || '').trim();
+    const matchedTech = !isUnassignedTech(rawTecAsig)
+      ? myTechMap.get(normTech(rawTecAsig))
+      : myTechMap.get(normTech(rawTecZona));
+
+    // Filtrado estricto: excluir técnicos ajenos a la supervisión tanto del KPI como de la tabla causal
+    if (!matchedTech) return;
+
     const cumplioSlaTs = parseSlaFlag(r['Cumplio SLA TS']);
     const cumplioSlaTr = parseSlaFlag(r['Cumplio SLA TR']);
     if (cumplioSlaTs === null && cumplioSlaTr === null) return;
@@ -334,7 +348,7 @@ function processSlaOrders(filePath, regionName, isSuroeste = false) {
       : (r['Tiempo SLA Excedido'] || '00:00');
     const parsedTiempo = parseExceededTime(rawTiempoExcedido);
 
-    // Acumular métricas oficiales de la planilla regional (Patagonia = 90,66% TS / 84,59% TR exacto al Excel)
+    // Acumular métricas oficiales depuradas (CEF, CEFIC, COMPL + técnicos supervisados)
     regAcc.total++;
     if (tsVal === 1) regAcc.tsCumplidos++; else regAcc.tsVencidos++;
     if (trVal === 1) regAcc.trCumplidos++; else regAcc.trVencidos++;
@@ -343,17 +357,8 @@ function processSlaOrders(filePath, regionName, isSuroeste = false) {
       regAcc.exactMinutes += parsedTiempo.exactMinutes;
     }
 
-    // Para el detalle causal de pedidos vencidos: solo Cumplio SLA TS = 0 y estrictamente técnicos supervisados
+    // Para el detalle causal de pedidos vencidos: solo Cumplio SLA TS = 0
     if (tsVal !== 0) return;
-
-    const rawTecAsig = String(r['Tecnico Asig'] || '').trim();
-    const rawTecZona = String(r['Tecnico Zona'] || '').trim();
-    const matchedTech = !isUnassignedTech(rawTecAsig)
-      ? myTechMap.get(normTech(rawTecAsig))
-      : myTechMap.get(normTech(rawTecZona));
-
-    // Filtrado estricto: excluir técnicos ajenos a la supervisión
-    if (!matchedTech) return;
 
     const tecAsig = matchedTech.nombre;
     const tecZona = myTechMap.get(normTech(rawTecZona))?.nombre || matchedTech.nombre;
@@ -378,7 +383,7 @@ function processSlaOrders(filePath, regionName, isSuroeste = false) {
     const tieneStockFlow = stockFlowNum > 0;
 
     // ─── 7. OBTENER PN INSTALADO (Buzón de Movimientos) ───
-    const cleanPed = ped.split('-')[0].trim();
+    const cleanPed = ped.replace(/-\d+$/, '').split('-')[0].trim();
     const movimientos = buzonMap.get(cleanPed) || [];
     
     let tieneRepuestoBuzon = false;
@@ -546,6 +551,7 @@ function processSlaOrders(filePath, regionName, isSuroeste = false) {
       tecnicoZona: tecZona,
       fechaAlta: String(fechaAlta),
       fechaFin: String(fechaFin),
+      codCierre,
       tiempoSlaExcedidoStr: parsedTiempo.str,
       tiempoSlaExcedidoMinutos: parsedTiempo.minutes,
       horasExcedidas: parsedTiempo.hours,

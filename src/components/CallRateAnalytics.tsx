@@ -147,10 +147,17 @@ export const CallRateAnalytics: React.FC<CallRateAnalyticsProps> = () => {
 
           {/* Tabla por Planta Cabecera + Gráfico por Fabricante */}
           <CallRatePlantaAndFabSection
+            selectedMonth={selectedMonth}
+            activeMonthsCount={analytics.activeMonthsCount}
             periodLabel={analytics.periodLabel}
             baseSourceLabel={analytics.baseSourceLabel}
             resumenPorPlanta={analytics.resumenPorPlanta}
             porFabricante={analytics.porFabricante}
+            monthlyCatalog={monthlyCatalog}
+            lunoLookup={analytics.lunoLookup}
+            suspendidosRows={suspendidosRows}
+            telcaRows={telcaRows}
+            slaRows={slaRows}
           />
 
           {/* Nuevo Gráfico de Carga Operativa con 5 Segmentadores Interdependientes */}

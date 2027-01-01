@@ -18,6 +18,11 @@ import {
 } from './callRateLookupUtils';
 
 export { extractRowMonthNum, lookupEquipoByLuno } from './callRateLookupUtils';
+export {
+  computeFabricanteCallRateByScope,
+  computePlantaCallRateByNegocio,
+  type PlantaNegocioFilter,
+} from './callRateSectionSlicers';
 
 export interface MonthOptionItem {
   value: string;

@@ -21,15 +21,24 @@ import {
   formatTimeClean,
   ZONA_TECNICA_TO_LOCAL,
 } from '../utils/formatters';
+import { canonicalLunoKey, normalizeOrderId } from '../features/report-repository/buzonCrossLookup';
 
 const buzonMap = new Map<string, MovimientoStockItem[]>();
 if (Array.isArray(buzonMovimientosData)) {
   (buzonMovimientosData as unknown as MovimientoStockItem[]).forEach((item) => {
-    const p = String(item.cleanPed || item.pedido || '').split('-')[0].trim();
+    const p = normalizeOrderId(item.cleanPed || item.pedido);
     if (p) {
       if (!buzonMap.has(p)) buzonMap.set(p, []);
       buzonMap.get(p)!.push(item);
     }
+  });
+}
+
+const mpCerradosByCanonLuno = new Map<string, any>();
+if (mpCerradosMap && typeof mpCerradosMap === 'object') {
+  Object.entries(mpCerradosMap as Record<string, any>).forEach(([k, val]) => {
+    const ck = canonicalLunoKey(k);
+    if (ck) mpCerradosByCanonLuno.set(ck, val);
   });
 }
 
@@ -338,7 +347,9 @@ export function parseExcelFile(file: File): Promise<ProcessedExcelResult> {
                 ? atencionInfo.reincidenciaCount
                 : cronicoInfo ? cronicoInfo.totalFallas : 0;
 
-            const mpCerrado = luno ? (mpCerradosMap as Record<string, any>)[luno] : null;
+            const mpCerrado = luno
+              ? (mpCerradosMap as Record<string, any>)[luno] || mpCerradosByCanonLuno.get(canonicalLunoKey(luno)) || null
+              : null;
             const fUltMtmExcel = fUltMtmIdx !== -1 ? parseExcelDate(row[fUltMtmIdx]) : { dateStr: '', rawIso: '' };
             const mpRefIso =
               fUltMtmExcel.rawIso && (!mpCerrado?.rawDateIso || fUltMtmExcel.rawIso > mpCerrado.rawDateIso)

@@ -17428,21 +17428,6 @@
       "fecha": "2026-12-22",
       "hora": "15:18:04",
       "tecnico": "Miranda, Walter",
-      "instalaBase": "GR-020801-0276",
-      "instalaDesc": "POWER SUPPLY/PSU-3203 PN 208010276",
-      "instalaQr": "0078",
-      "retiraBase": "GR-020801",
-      "retiraDesc": "POWER SUPPLY/PSU-3203 PN 208010276",
-      "retiraQr": "0276",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Instalado con exito wf 100247230Creado wf por idunico inexistente 100253585Retirado con exito wf 100253585"
-    },
-    {
-      "pedido": "101241683",
-      "fecha": "2026-12-22",
-      "hora": "15:18:04",
-      "tecnico": "Miranda, Walter",
       "instalaBase": "GR-020201-1056",
       "instalaDesc": "SANKYO CARD READER ICT3Q8-3H0180-S PN 202011056",
       "instalaQr": "0271",
@@ -17452,6 +17437,21 @@
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
       "obs": "Instalado con exito wf 100218958Creado wf por idunico inexistente 100253586Retirado con exito wf 100253586"
+    },
+    {
+      "pedido": "101241683",
+      "fecha": "2026-12-22",
+      "hora": "15:18:04",
+      "tecnico": "Miranda, Walter",
+      "instalaBase": "GR-020801-0276",
+      "instalaDesc": "POWER SUPPLY/PSU-3203 PN 208010276",
+      "instalaQr": "0078",
+      "retiraBase": "GR-020801",
+      "retiraDesc": "POWER SUPPLY/PSU-3203 PN 208010276",
+      "retiraQr": "0276",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Instalado con exito wf 100247230Creado wf por idunico inexistente 100253585Retirado con exito wf 100253585"
     },
     {
       "pedido": "101189308",
@@ -23080,13 +23080,13 @@
       "tecnico": "Marin, Leandro Alexis",
       "instalaBase": "00-104777-000D",
       "instalaDesc": "GAVETA DINERO OPTEVA SECURE TAMPER UNIV",
-      "instalaQr": "15052",
+      "instalaQr": "15056",
       "retiraBase": "00-104777-000D",
       "retiraDesc": "GAVETA DINERO OPTEVA SECURE TAMPER UNIV",
-      "retiraQr": "14916",
+      "retiraQr": "14172",
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Instalado con exito wf 100252647Retirado con exito wf 100249277"
+      "obs": "Instalado con exito wf 100252707Retirado con exito wf 100227548"
     },
     {
       "pedido": "101240057",
@@ -23095,13 +23095,13 @@
       "tecnico": "Marin, Leandro Alexis",
       "instalaBase": "00-104777-000D",
       "instalaDesc": "GAVETA DINERO OPTEVA SECURE TAMPER UNIV",
-      "instalaQr": "15056",
+      "instalaQr": "15052",
       "retiraBase": "00-104777-000D",
       "retiraDesc": "GAVETA DINERO OPTEVA SECURE TAMPER UNIV",
-      "retiraQr": "14172",
+      "retiraQr": "14916",
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Instalado con exito wf 100252707Retirado con exito wf 100227548"
+      "obs": "Instalado con exito wf 100252647Retirado con exito wf 100249277"
     },
     {
       "pedido": "101230305",
@@ -25013,21 +25013,6 @@
       "fecha": "2026-12-22",
       "hora": "13:59:40",
       "tecnico": "Montiel, Juan Fernando",
-      "instalaBase": "CI-0KITPC-CIMA",
-      "instalaDesc": "KIT PC SNBC+Fuente+Video REEMPLAZO PC CIMA",
-      "instalaQr": "0081",
-      "retiraBase": "CI-0KITPC-CIMA",
-      "retiraDesc": "KIT PC SNBC+Fuente+Video REEMPLAZO PC CIMA",
-      "retiraQr": "Sin QR",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Cambio de base con exito wf 100251116Instalado con exito wf 100251116Creado wf por idunico inexistente 100253590Retirado con exito wf 100253590"
-    },
-    {
-      "pedido": "101242418",
-      "fecha": "2026-12-22",
-      "hora": "13:59:40",
-      "tecnico": "Montiel, Juan Fernando",
       "instalaBase": "CI-3300SC-H270",
       "instalaDesc": "DEWIBAG R.03 BOARD PN 3300SCH270",
       "instalaQr": "0147",
@@ -25037,6 +25022,21 @@
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
       "obs": "No se pudo grabar el cambio de base ->No se pudo grabar el Formulario.Creado wf por idunico inexistente 100253589Retirado con exito wf 100253589"
+    },
+    {
+      "pedido": "101242418",
+      "fecha": "2026-12-22",
+      "hora": "13:59:40",
+      "tecnico": "Montiel, Juan Fernando",
+      "instalaBase": "CI-0KITPC-CIMA",
+      "instalaDesc": "KIT PC SNBC+Fuente+Video REEMPLAZO PC CIMA",
+      "instalaQr": "0081",
+      "retiraBase": "CI-0KITPC-CIMA",
+      "retiraDesc": "KIT PC SNBC+Fuente+Video REEMPLAZO PC CIMA",
+      "retiraQr": "Sin QR",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Cambio de base con exito wf 100251116Instalado con exito wf 100251116Creado wf por idunico inexistente 100253590Retirado con exito wf 100253590"
     },
     {
       "pedido": "101164060",
@@ -25261,21 +25261,6 @@
       "fecha": "2026-12-18",
       "hora": "11:12:24",
       "tecnico": "Cano, Simon Eduardo",
-      "instalaBase": "SC-000016-000A",
-      "instalaDesc": "CHIP SIM MOVISTAR",
-      "instalaQr": "0798",
-      "retiraBase": "SC-000016-000A",
-      "retiraDesc": "CHIP SIM MOVISTAR",
-      "retiraQr": "0000",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Cambio de base con exito wf 100208480Instalado con exito wf 100208480Creado wf por idunico inexistente 100253520Retirado con exito wf 100253520"
-    },
-    {
-      "pedido": "101241291",
-      "fecha": "2026-12-18",
-      "hora": "11:12:24",
-      "tecnico": "Cano, Simon Eduardo",
       "instalaBase": "SC-000431-000A",
       "instalaDesc": "SC-000431-000A",
       "instalaQr": "0188",
@@ -25285,6 +25270,21 @@
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
       "obs": "Cambio de base con exito wf 100253461Instalado con exito wf 100253461Creado wf por idunico inexistente 100253519Retirado con exito wf 100253519"
+    },
+    {
+      "pedido": "101241291",
+      "fecha": "2026-12-18",
+      "hora": "11:12:24",
+      "tecnico": "Cano, Simon Eduardo",
+      "instalaBase": "SC-000016-000A",
+      "instalaDesc": "CHIP SIM MOVISTAR",
+      "instalaQr": "0798",
+      "retiraBase": "SC-000016-000A",
+      "retiraDesc": "CHIP SIM MOVISTAR",
+      "retiraQr": "0000",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Cambio de base con exito wf 100208480Instalado con exito wf 100208480Creado wf por idunico inexistente 100253520Retirado con exito wf 100253520"
     }
   ],
   "008681050070": [
@@ -25748,21 +25748,6 @@
       "fecha": "2026-12-15",
       "hora": "14:54:47",
       "tecnico": "Gonzalez Lopez, Raul Lionel",
-      "instalaBase": "SC-000016-000A",
-      "instalaDesc": "CHIP SIM MOVISTAR",
-      "instalaQr": "0311",
-      "retiraBase": "SC-000016-000A",
-      "retiraDesc": "CHIP SIM MOVISTAR",
-      "retiraQr": "Sin QR",
-      "esStockFijo": false,
-      "origenStock": "Stock Central (Retorno Semanal)",
-      "obs": "Cambio de base con exito wf 100192633Instalado con exito wf 100192633Creado wf por idunico inexistente 100253445Retirado con exito wf 100253445"
-    },
-    {
-      "pedido": "101239469",
-      "fecha": "2026-12-15",
-      "hora": "14:54:47",
-      "tecnico": "Gonzalez Lopez, Raul Lionel",
       "instalaBase": "SC-000431-000A",
       "instalaDesc": "SC-000431-000A",
       "instalaQr": "0142",
@@ -25772,6 +25757,21 @@
       "esStockFijo": false,
       "origenStock": "Stock Central (Retorno Semanal)",
       "obs": "Cambio de base con exito wf 100253302Instalado con exito wf 100253302Creado wf por idunico inexistente 100253444Retirado con exito wf 100253444"
+    },
+    {
+      "pedido": "101239469",
+      "fecha": "2026-12-15",
+      "hora": "14:54:47",
+      "tecnico": "Gonzalez Lopez, Raul Lionel",
+      "instalaBase": "SC-000016-000A",
+      "instalaDesc": "CHIP SIM MOVISTAR",
+      "instalaQr": "0311",
+      "retiraBase": "SC-000016-000A",
+      "retiraDesc": "CHIP SIM MOVISTAR",
+      "retiraQr": "Sin QR",
+      "esStockFijo": false,
+      "origenStock": "Stock Central (Retorno Semanal)",
+      "obs": "Cambio de base con exito wf 100192633Instalado con exito wf 100192633Creado wf por idunico inexistente 100253445Retirado con exito wf 100253445"
     }
   ],
   "002214003570": [

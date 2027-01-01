@@ -276,6 +276,26 @@ let slaData = [];
 let maxFechaFinSlaTs = 0;
 let maxFechaFinSlaStr = '13/09/2026';
 const ordersWithStockInSla = new Set();
+const ordersWithBuzonPart = new Set();
+const SLA_VALID_CLOSURES = new Set(['CEF', 'CEFIC', 'COMPL']);
+
+function normalizeCleanOrder(raw) {
+  return String(raw || '').trim().replace(/^#/, '').replace(/-\d+$/, '').split('-')[0].trim();
+}
+
+const fBuzonMov = path.resolve(projectRoot, 'Reportes/Reporte Buzon Movimientos.xlsx');
+if (fs.existsSync(fBuzonMov)) {
+  const wbBuz = XLSX.readFile(fBuzonMov);
+  const rawBuz = XLSX.utils.sheet_to_json(wbBuz.Sheets[wbBuz.SheetNames[0]], { defval: '' });
+  rawBuz.forEach((r) => {
+    const cp = normalizeCleanOrder(r['PEDIDO'] || r['Pedido']);
+    const tec = String(r['TECNICO'] || r['Tecnico'] || '').trim();
+    if (cp && (!tec || myTechMap.has(normTech(tec)))) {
+      ordersWithBuzonPart.add(cp);
+    }
+  });
+}
+
 const officialSlaAcc = {
   PATAGONIA: { total: 0, tsCumplidos: 0, tsVencidos: 0, trCumplidos: 0, trVencidos: 0, pedidosConExceso: 0, exactMinutes: 0 },
   SUROESTE: { total: 0, tsCumplidos: 0, tsVencidos: 0, trCumplidos: 0, trVencidos: 0, pedidosConExceso: 0, exactMinutes: 0 }
@@ -299,6 +319,16 @@ function processSlaFile(filePath, isSuroeste = false) {
       return;
     }
 
+    const codCierre = String(r['Cod Cierre'] || r['CODIGOCIERRE'] || '').trim().toUpperCase();
+    if (!SLA_VALID_CLOSURES.has(codCierre)) return;
+
+    const rawTecAsig = String(r['Tecnico Asig'] || '').trim();
+    const rawTecZona = String(r['Tecnico Zona'] || '').trim();
+    const matchedTech = !isUnassignedTech(rawTecAsig)
+      ? myTechMap.get(normTech(rawTecAsig))
+      : myTechMap.get(normTech(rawTecZona));
+    if (!matchedTech) return;
+
     const tsFlag = parseSlaFlag(r['Cumplio SLA TS']);
     const trFlag = parseSlaFlag(r['Cumplio SLA TR']);
     if (tsFlag === null && trFlag === null) return;
@@ -311,7 +341,7 @@ function processSlaFile(filePath, isSuroeste = false) {
       : (r['Tiempo SLA Excedido'] || '00:00');
     const parsedExc = parseTiempoExcedido(rawTiempoExcedido);
 
-    // 1. Acumular resumen oficial exacto de la planilla (Patagonia: 90,66% TS y 84,59% TR sobre las 6.030 filas del Excel)
+    // 1. Acumular resumen oficial depurado (CEF, CEFIC, COMPL + técnicos supervisados, sin TELCA*)
     regAcc.total++;
     if (cumplioSlaTs === 1) regAcc.tsCumplidos++; else regAcc.tsVencidos++;
     if (cumplioSlaTr === 1) regAcc.trCumplidos++; else regAcc.trVencidos++;
@@ -331,19 +361,13 @@ function processSlaFile(filePath, isSuroeste = false) {
       maxFechaFinSlaStr = fechaFinStr;
     }
 
+    const cleanPed = normalizeCleanOrder(ped);
     const rawStock = r['Stock'];
-    const hasPart = Boolean(rawStock && rawStock !== 0 && rawStock !== '0' && String(rawStock).trim() !== '');
+    const hasStockFlow = Boolean(rawStock && rawStock !== 0 && rawStock !== '0' && String(rawStock).trim() !== '');
+    const hasPart = hasStockFlow || ordersWithBuzonPart.has(cleanPed);
     if (hasPart) {
-      ordersWithStockInSla.add(ped);
+      ordersWithStockInSla.add(cleanPed);
     }
-
-    // 2. Filtrado estricto de técnicos para filas individuales: sólo técnicos a cargo de la supervisión
-    const rawTecAsig = String(r['Tecnico Asig'] || '').trim();
-    const rawTecZona = String(r['Tecnico Zona'] || '').trim();
-    const matchedTech = !isUnassignedTech(rawTecAsig)
-      ? myTechMap.get(normTech(rawTecAsig))
-      : myTechMap.get(normTech(rawTecZona));
-    if (!matchedTech) return;
 
     const tecAsistio = matchedTech.nombre;
     const tecZona = myTechMap.get(normTech(rawTecZona))?.nombre || matchedTech.nombre;
@@ -363,7 +387,6 @@ function processSlaFile(filePath, isSuroeste = false) {
     const detalleFalla = String(r['Falla Informada'] || r['Falla Encontrada'] || r['FALLA INFORMADA'] || '').trim();
     const modelo = String(r['Modelo'] || r['MODELO'] || '').trim();
     const obsControl = String(r['Observaciones'] || r['OBSERVACIONES'] || '').trim();
-    const codCierre = String(r['Cod Cierre'] || r['CODIGOCIERRE'] || 'COMPL').trim().toUpperCase();
 
     const row = {
       id: `sla_${ped}`,
@@ -401,7 +424,7 @@ function processSlaFile(filePath, isSuroeste = false) {
       NEGOCIO: negocio,
       'CONCEPTO LLAMADA': String(r['Tipo'] || 'SERVICE CALL').trim(),
       'Utiliza Repuesto': hasPart ? 'Sí' : 'No',
-      Stock: hasPart ? String(rawStock).trim() : 0,
+      Stock: hasStockFlow ? String(rawStock).trim() : (hasPart ? 1 : 0),
       'Fin de semana': dateInfo.finDeSemana,
       Semana: dateInfo.semana,
       Mes: dateInfo.mesNum,
@@ -547,7 +570,8 @@ function processSuspendidosFile(filePath, isSuroeste = false) {
       maxFechaFinSuspendidosStr = fechaFinStr;
     }
 
-    const usedPartInSla = ordersWithStockInSla.has(ped);
+    const cleanPed = normalizeCleanOrder(ped);
+    const usedPartInSla = ordersWithStockInSla.has(cleanPed) || ordersWithBuzonPart.has(cleanPed);
     const canonicalZonaTech = myTechMap.get(normTech(tecZona))?.nombre || matchedTech.nombre;
 
     const row = {

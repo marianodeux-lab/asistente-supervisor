@@ -116,8 +116,24 @@ export const MP_DEFICIENTE_DAYS = 30;
 // HELPERS
 // ═══════════════════════════════════════════════════════════════
 
+export type SlaClosureFilterMode = 'TODOS_SLA' | 'SOLO_COMPL';
+
 export function isSlaValidClosure(code: string): boolean {
-  return SLA_VALID_CLOSURES.includes(code.toUpperCase().trim() as any);
+  return SLA_VALID_CLOSURES.includes(String(code || '').toUpperCase().trim() as any);
+}
+
+export function matchesSlaClosureMode(
+  code: unknown,
+  mode: SlaClosureFilterMode = 'TODOS_SLA'
+): boolean {
+  const norm = String(code ?? '').toUpperCase().trim();
+  if (!norm || isTelcaClosure(norm) || norm.startsWith('TELCA') || norm === 'DERIV') {
+    return false;
+  }
+  if (mode === 'SOLO_COMPL') {
+    return norm === 'COMPL';
+  }
+  return isSlaValidClosure(norm);
 }
 
 export function isTelcaClosure(code: string): boolean {

@@ -1,22 +1,17 @@
 import React, { useMemo, useState } from 'react';
-import {
-  Calendar,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-  MapPin,
-  Search,
-} from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, MapPin, Search } from 'lucide-react';
 import { CargaLaboralSemanalItem, ZonaInfo } from '../../types';
 import { CargaHorasTrabajoChart } from './CargaHorasTrabajoChart';
-import {
-  CARGA_PERIODOS,
-  CargaPeriodoKey,
-  getIsoWeekCalendarMeta,
-  resolveActiveWeeksForFilters,
-} from './cargaCalendarUtils';
+import { CARGA_PERIODOS, CargaPeriodoKey, getIsoWeekCalendarMeta, resolveActiveWeeksForFilters } from './cargaCalendarUtils';
 import { computeCargaRendimiento, useCargaLiveSources } from './cargaRendimientoEngine';
+
+function normalizeZonaLocalKey(val?: string): string {
+  return String(val || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^zona\s+/, '').trim();
+}
+
+function formatTravelHours(h: number): string {
+  return h.toLocaleString('es-AR', { minimumFractionDigits: Number.isInteger(h) ? 0 : 1, maximumFractionDigits: 1 });
+}
 
 interface CargaRendimientoPanelProps {
   resumenSemanas: CargaLaboralSemanalItem[];
@@ -95,20 +90,33 @@ export const CargaRendimientoPanel: React.FC<CargaRendimientoPanelProps> = ({
         if (!t.tecnico.toLowerCase().includes(q) && !t.ciudad.toLowerCase().includes(q) && !t.zona.toLowerCase().includes(q)) return false;
       }
       if (selectedZona !== 'ALL') {
-        const sNorm = selectedZona.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
-        const tNorm = (t.zona || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
-        if (!(tNorm === sNorm || `zona ${tNorm}` === sNorm || sNorm.includes(tNorm))) return false;
+        if (normalizeZonaLocalKey(t.zona) !== normalizeZonaLocalKey(selectedZona)) return false;
       }
       return true;
     });
   }, [computed.rows, search, selectedZona]);
+
+  const activeKpis = useMemo(() => {
+    if (selectedZona === 'ALL' && !search.trim()) return computed.kpis;
+    let km = 0, labor = 0, viaje = 0, visitas = 0, dias = 0;
+    for (const r of filteredRows) {
+      km += r.kmTotal; labor += r.horasLabor; viaje += r.horasViaje; visitas += r.pedidosAtendidos; dias += r.diasActivos;
+    }
+    return {
+      totalKmRecorridos: Math.round(km),
+      horasLaborTotales: Math.round(labor),
+      horasViajeTotales: Math.round(viaje * 10) / 10,
+      totalVisitas: visitas,
+      promedioAsistenciasPorTecnicoDia: dias > 0 ? Math.round((visitas / dias) * 10) / 10 : 0,
+    };
+  }, [computed.kpis, filteredRows, selectedZona, search]);
 
   const totalPages = Math.ceil(filteredRows.length / pageSize) || 1;
   const paginatedRows = useMemo(() => filteredRows.slice((currentPage - 1) * pageSize, currentPage * pageSize), [filteredRows, currentPage, pageSize]);
 
   return (
     <div className="space-y-5 tabular-nums">
-      <CargaHorasTrabajoChart kpis={computed.kpis} rows={filteredRows} scopeLabel={calendarScope.scopeLabel} />
+      <CargaHorasTrabajoChart kpis={activeKpis} rows={filteredRows} scopeLabel={calendarScope.scopeLabel} />
 
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
         <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-200 space-y-3">
@@ -187,7 +195,7 @@ export const CargaRendimientoPanel: React.FC<CargaRendimientoPanelProps> = ({
                   <td className="py-2.5 px-4 text-center font-bold text-slate-900">{t.pedidosAtendidos}</td>
                   <td className="py-2.5 px-4 text-center text-slate-600 font-medium">{t.diasActivos}</td>
                   <td className="py-2.5 px-4 text-center text-slate-800 font-mono font-semibold">{t.kmTotal.toLocaleString('es-AR')} km</td>
-                  <td className="py-2.5 px-4 text-center"><span className="text-teal-800 font-semibold">{t.horasLabor}h</span> / <span className="text-sky-700 font-medium">{t.horasViaje}h</span></td>
+                  <td className="py-2.5 px-4 text-center"><span className="text-teal-800 font-semibold">{t.horasLabor}h</span> / <span className="text-sky-700 font-medium">{formatTravelHours(t.horasViaje)}h</span></td>
                   <td className="py-2.5 px-4 text-center"><span className="bg-slate-100 px-2 py-0.5 rounded text-[11px] font-mono font-semibold text-slate-800 border border-slate-200">{t.ratioEficiencia}</span></td>
                   <td className="py-2.5 px-4 text-right font-bold">
                     {t.slaEfectivo !== null ? (

@@ -153,6 +153,26 @@ export interface Ticket {
   repuestosHistoricos?: RepuestoHistoricoItem[];
 }
 
+export interface MpCerradoAuditRecord {
+  pedido: string;
+  luno: string;
+  region: 'PATAGONIA' | 'SUROESTE';
+  fechaFin: string;
+  rawDateIso: string;
+  tecnico: string;
+  modelo: string;
+  obs: string;
+  tiempoAsistencia: string;
+  tiempoAsistenciaMinutos: number;
+  alertaTiempoMp: {
+    tieneAlerta: boolean;
+    tipoEquipo: 'ATM' | 'CASH_TODAY' | 'GLORY_CIMA';
+    tipoEquipoLabel: string;
+    umbralMinutos: number;
+    mensaje: string;
+  } | null;
+}
+
 export interface RepuestoHistoricoItem {
   pedido: string;
   cleanPed: string;
@@ -885,6 +905,9 @@ export interface SlaCausalidadAuditItem {
   tecnicoZona: string;
   fechaAlta: string;
   fechaFin: string;
+  codCierre?: string;
+  mes?: number;
+  semana?: number;
   tiempoSlaExcedidoStr: string;
   tiempoSlaExcedidoMinutos: number;
   horasExcedidas: number;

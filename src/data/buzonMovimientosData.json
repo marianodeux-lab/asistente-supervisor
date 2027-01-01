@@ -627,25 +627,6 @@
     "obs": "Instalado con exito wf 100136076Retirado con exito wf 100131647"
   },
   {
-    "pedido": "101242418-2",
-    "cleanPed": "101242418",
-    "fecha": "2026-12-22",
-    "hora": "13:59:40",
-    "idInstala": "CI-0KITPC-CIMA-0081",
-    "idRetira": "CI-0KITPC-CIMA",
-    "instalaBase": "CI-0KITPC-CIMA",
-    "instalaDesc": "KIT PC SNBC+Fuente+Video REEMPLAZO PC CIMA",
-    "instalaQr": "0081",
-    "retiraBase": "CI-0KITPC-CIMA",
-    "retiraDesc": "KIT PC SNBC+Fuente+Video REEMPLAZO PC CIMA",
-    "retiraQr": "Sin QR",
-    "esStockFijo": false,
-    "cantAsignadaSf": 0,
-    "origenStock": "Stock Central (Retorno Semanal)",
-    "tecnico": "Montiel, Juan Fernando",
-    "obs": "Cambio de base con exito wf 100251116Instalado con exito wf 100251116Creado wf por idunico inexistente 100253590Retirado con exito wf 100253590"
-  },
-  {
     "pedido": "101242418-1",
     "cleanPed": "101242418",
     "fecha": "2026-12-22",
@@ -663,6 +644,25 @@
     "origenStock": "Stock Central (Retorno Semanal)",
     "tecnico": "Montiel, Juan Fernando",
     "obs": "No se pudo grabar el cambio de base ->No se pudo grabar el Formulario.Creado wf por idunico inexistente 100253589Retirado con exito wf 100253589"
+  },
+  {
+    "pedido": "101242418-2",
+    "cleanPed": "101242418",
+    "fecha": "2026-12-22",
+    "hora": "13:59:40",
+    "idInstala": "CI-0KITPC-CIMA-0081",
+    "idRetira": "CI-0KITPC-CIMA",
+    "instalaBase": "CI-0KITPC-CIMA",
+    "instalaDesc": "KIT PC SNBC+Fuente+Video REEMPLAZO PC CIMA",
+    "instalaQr": "0081",
+    "retiraBase": "CI-0KITPC-CIMA",
+    "retiraDesc": "KIT PC SNBC+Fuente+Video REEMPLAZO PC CIMA",
+    "retiraQr": "Sin QR",
+    "esStockFijo": false,
+    "cantAsignadaSf": 0,
+    "origenStock": "Stock Central (Retorno Semanal)",
+    "tecnico": "Montiel, Juan Fernando",
+    "obs": "Cambio de base con exito wf 100251116Instalado con exito wf 100251116Creado wf por idunico inexistente 100253590Retirado con exito wf 100253590"
   },
   {
     "pedido": "101242702-1",

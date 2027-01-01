@@ -54,6 +54,10 @@ import {
   matchesDedicatedAtmSearch,
 } from '../features/analisis-atenciones/atencionesDurationAndAtm';
 import { SlaCausalidadesView } from './SlaCausalidadesView';
+import {
+  enrichAnalisisRowsWithBuzon,
+  loadActiveBuzonIndex,
+} from '../features/report-repository/buzonCrossLookup';
 
 const telcaAtmDetailsMap = telcaAtmDetailsMapRaw as Record<string, any>;
 const telcaDerivaciones = telcaDerivacionesRaw as {
@@ -142,7 +146,10 @@ export const AnalisisPatagoniaView: React.FC = () => {
     const loadDataset = async () => {
       setIsLoading(true);
       try {
-        const liveOf = await ReportSyncService.fetchActiveDataset<any>('sla_oficial_activo');
+        const [liveOf, buzonIdx] = await Promise.all([
+          ReportSyncService.fetchActiveDataset<any>('sla_oficial_activo'),
+          loadActiveBuzonIndex(),
+        ]);
         if (isMounted && liveOf.data?.payload) {
           setMetadata((prev) => ({ ...prev, slaOficial: liveOf.data!.payload }));
         }
@@ -151,23 +158,33 @@ export const AnalisisPatagoniaView: React.FC = () => {
           const live = await ReportSyncService.fetchActiveDataset<AnalisisRow[]>('analisis_suspendidos_activo');
           if (live.data?.payload?.length) {
             if (isMounted) {
-              setSuspendidosData(live.data.payload);
-              setMetadata((prev) => ({ ...prev, totalSuspendidos: live.data!.payload.length }));
+              const enriched = enrichAnalisisRowsWithBuzon(live.data.payload, buzonIdx.byCleanPed);
+              setSuspendidosData(enriched);
+              setMetadata((prev) => ({ ...prev, totalSuspendidos: enriched.length }));
             }
           } else if (suspendidosData.length === 0) {
             const mod = await import('../data/analisisSuspendidosData.json');
-            if (isMounted) setSuspendidosData(mod.default as unknown as AnalisisRow[]);
+            if (isMounted) {
+              setSuspendidosData(
+                enrichAnalisisRowsWithBuzon(mod.default as unknown as AnalisisRow[], buzonIdx.byCleanPed)
+              );
+            }
           }
         } else if (activeSubTab === 'SLA') {
           const live = await ReportSyncService.fetchActiveDataset<AnalisisRow[]>('analisis_sla_activo');
           if (live.data?.payload?.length) {
             if (isMounted) {
-              setSlaData(live.data.payload);
-              setMetadata((prev) => ({ ...prev, totalSla: live.data!.payload.length }));
+              const enriched = enrichAnalisisRowsWithBuzon(live.data.payload, buzonIdx.byCleanPed);
+              setSlaData(enriched);
+              setMetadata((prev) => ({ ...prev, totalSla: enriched.length }));
             }
           } else if (slaData.length === 0) {
             const mod = await import('../data/analisisSlaData.json');
-            if (isMounted) setSlaData(mod.default as unknown as AnalisisRow[]);
+            if (isMounted) {
+              setSlaData(
+                enrichAnalisisRowsWithBuzon(mod.default as unknown as AnalisisRow[], buzonIdx.byCleanPed)
+              );
+            }
           }
         } else if (activeSubTab === 'TELCA') {
           const live = await ReportSyncService.fetchActiveDataset<AnalisisRow[]>('analisis_telca_activo');
@@ -213,7 +230,7 @@ export const AnalisisPatagoniaView: React.FC = () => {
 
     return filterAnalisisRowsToSupervised(
       nonTotal,
-      activeSubTab === 'TELCA' ? 'TELCA' : 'FIELD_OR_SLA'
+      activeSubTab === 'TELCA' ? 'TELCA' : activeSubTab === 'SLA' ? 'SLA' : 'FIELD_OR_SLA'
     );
   }, [activeSubTab, suspendidosData, slaData, telcaData]);
 

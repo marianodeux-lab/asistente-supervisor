@@ -3,8 +3,13 @@ import { isSuroesteZone, isTelcaClosure, REINCIDENCIAS_RULES } from '../../core/
 import { countsForRecurrence } from '../../core/orderClassification';
 import { findSupervisedTechnician, isUnassignedTechLabel } from '../../core/supervisedTechnicians';
 import { ReportSyncService } from '../../services/reportSyncService';
-import { AnalisisRow, EquipoCronico, FallaHistorica } from '../../types';
+import { AnalisisRow, EquipoCronico, FallaHistorica, RepuestoHistoricoItem } from '../../types';
 import { formatExcelDate } from '../../utils/formatters';
+import {
+  canonicalLunoKey,
+  loadActiveBuzonIndex,
+  normalizeOrderId,
+} from './buzonCrossLookup';
 
 const DIAS_SEMANA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MESES: Record<number, string> = { 1: 'Enero', 2: 'Febrero', 3: 'Marzo', 4: 'Abril', 5: 'Mayo', 6: 'Junio', 7: 'Julio', 8: 'Agosto', 9: 'Septiembre', 10: 'Octubre', 11: 'Noviembre', 12: 'Diciembre' };
@@ -61,7 +66,11 @@ function parseDateInfo(rawVal: unknown, rawTimeVal?: unknown) {
   return { fechaStr, fullFechaStr: fullFechaStr || fechaStr, iso, ts: d.getTime(), dia: DIAS_SEMANA[dayIdx], semana, mesNum, mesNombre: MESES[mesNum] || 'Mes', finDeSemana: dayIdx === 0 || dayIdx === 6 ? 'Sí' : 'No' };
 }
 
-function buildReincidenciasRadar(fieldRows: AnalisisRow[], telcaRows: AnalisisRow[]): EquipoCronico[] {
+function buildReincidenciasRadar(
+  fieldRows: AnalisisRow[],
+  telcaRows: AnalisisRow[],
+  buzonByPed: Map<string, RepuestoHistoricoItem[]>
+): EquipoCronico[] {
   let maxTs = 0;
   fieldRows.forEach((r) => {
     const m = String(r['FECHA FIN'] || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
@@ -76,7 +85,14 @@ function buildReincidenciasRadar(fieldRows: AnalisisRow[], telcaRows: AnalisisRo
 
   const byLuno = new Map<string, { row: AnalisisRow; fieldVisits: FallaHistorica[]; remoteCalls: FallaHistorica[]; techs: Set<string>; causas: Record<string, number> }>();
 
+  const allOrdersByCanonLuno = new Map<string, Set<string>>();
   for (const r of fieldRows) {
+    const ck = canonicalLunoKey(r.ATM);
+    const cp = normalizeOrderId(r.PEDIDO);
+    if (ck && cp) {
+      if (!allOrdersByCanonLuno.has(ck)) allOrdersByCanonLuno.set(ck, new Set());
+      allOrdersByCanonLuno.get(ck)!.add(cp);
+    }
     // Carga operativa sí; reincidencia no (relevamientos, instalación inicial, tareas internas)
     if (r['EXCLUIR REINCIDENCIA'] === true) continue;
     const luno = String(r.ATM || '').trim();
@@ -123,6 +139,12 @@ function buildReincidenciasRadar(fieldRows: AnalisisRow[], telcaRows: AnalisisRo
     const sorted = [...entry.fieldVisits].sort((a, b) => (b.rawDateIso || '').localeCompare(a.rawDateIso || ''));
     const topCausa = Object.entries(entry.causas).sort((a, b) => b[1] - a[1])[0]?.[0] || 'COMPL';
 
+    const ck = canonicalLunoKey(luno);
+    const repuestosHistoricos: RepuestoHistoricoItem[] = [];
+    (allOrdersByCanonLuno.get(ck) || new Set<string>()).forEach((cp) => {
+      (buzonByPed.get(cp) || []).forEach((rep) => repuestosHistoricos.push(rep));
+    });
+
     cronicos.push({
       luno, equipo: luno, cliente: String(entry.row.CLIENTE || 'Cliente'),
       modelo: String(entry.row.MODELO || 'ATM'), direccion: String(entry.row.DIRECCION || ''),
@@ -134,6 +156,7 @@ function buildReincidenciasRadar(fieldRows: AnalisisRow[], telcaRows: AnalisisRo
       tecnicosInvolucrados: Array.from(entry.techs), causasFrecuentes: entry.causas,
       estadoSalud: isCritico ? 'CRÍTICO' : 'ADVERTENCIA', nivelCriticidad: visitsCount,
       topCausa, recomendacion: isCritico ? 'Intervención integral de módulos recurrentes en próxima visita.' : 'Verificar estabilidad post-atención en ventana de 30 días.',
+      repuestosHistoricos,
     });
   });
 
@@ -154,6 +177,7 @@ export async function processSuspendidosWorkbookInBrowser(params: {
   const ws = wb.Sheets[wb.SheetNames[0]];
   const rawObjs: Record<string, any>[] = XLSX.utils.sheet_to_json(ws, { range: Math.max(0, dataStartIdx - 1), defval: '' });
 
+  const buzonIdx = await loadActiveBuzonIndex();
   const fieldRows: AnalisisRow[] = [];
   const telcaRows: AnalisisRow[] = [];
   let excludedCount = 0;
@@ -202,6 +226,7 @@ export async function processSuspendidosWorkbookInBrowser(params: {
 
     const rawTz = String(r['TECNICOZONA'] || '').trim();
     const cumplio = String(r['CUMPLIOSLASOLUCION'] || '').toUpperCase() === 'S' || Number(r['CUMPLIOSLASOLUCION']) === 1 ? 1 : 0;
+    const hasBuzonPart = buzonIdx.byCleanPed.has(normalizeOrderId(ped));
     fieldRows.push({
       id: `susp_${ped}`, PEDIDO: ped, REGION: regionKey, CLIENTE: String(r['CLIENTE'] || r['Cliente'] || '').trim(),
       ATM: String(r['ATM'] || r['ATM ID'] || '').trim(), DIRECCION: String(r['DIRECCION'] || '').trim(),
@@ -221,7 +246,7 @@ export async function processSuspendidosWorkbookInBrowser(params: {
         creadoPor: r['CREADOPOR'], detalle: r['DETALLEFALLA'],
       }),
       'FALLA RECURRENTE': String(r['FALLARECURRENTE'] || 'N').trim().toUpperCase() === 'S' ? 'S' : 'N',
-      NEGOCIO: negocio, 'Utiliza Repuesto': 'No', Stock: 0, 'Fin de semana': cal.finDeSemana,
+      NEGOCIO: negocio, 'Utiliza Repuesto': hasBuzonPart ? 'Sí' : 'No', Stock: hasBuzonPart ? 1 : 0, 'Fin de semana': cal.finDeSemana,
       Semana: cal.semana, Mes: cal.mesNum, 'Nombre del mes': cal.mesNombre, Día: cal.dia,
     });
   }
@@ -235,7 +260,7 @@ export async function processSuspendidosWorkbookInBrowser(params: {
 
   const mergedSusp = [...baseSusp.filter((r) => (r.REGION || 'PATAGONIA') !== regionKey), ...fieldRows];
   const mergedTelca = [...baseTelca.filter((r) => (r.REGION || 'PATAGONIA') !== regionKey), ...telcaRows];
-  const updatedCronicos = buildReincidenciasRadar(mergedSusp, mergedTelca);
+  const updatedCronicos = buildReincidenciasRadar(mergedSusp, mergedTelca, buzonIdx.byCleanPed);
 
   const [s1, s2, s3] = await Promise.all([
     ReportSyncService.upsertReportDataset('analisis_suspendidos_activo', mergedSusp, { updated_by: authorName, archivos_origen: [fileName], total_registros: mergedSusp.length, tamaño_kb: sizeKb }),

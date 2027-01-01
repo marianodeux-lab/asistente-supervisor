@@ -49,8 +49,10 @@ export const CargaHorasTrabajoChart: React.FC<CargaHorasTrabajoChartProps> = ({
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">Horas de Traslado / Viaje</span>
             <Activity className="w-4 h-4 text-sky-700" />
           </div>
-          <p className="text-2xl font-bold text-sky-800 mt-1">{kpis.horasViajeTotales.toLocaleString('es-AR')} hs</p>
-          <span className="text-[11px] text-slate-500">Rutas interurbanas (≥ 25 km)</span>
+          <p className="text-2xl font-bold text-sky-800 mt-1">
+            {kpis.horasViajeTotales.toLocaleString('es-AR', { minimumFractionDigits: Number.isInteger(kpis.horasViajeTotales) ? 0 : 1, maximumFractionDigits: 1 })} hs
+          </p>
+          <span className="text-[11px] text-slate-500">Coeficiente distancia (km × 0,0118)</span>
         </div>
 
         <div className="bg-white border border-slate-200 p-4 rounded-xl shadow-xs">

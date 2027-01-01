@@ -1,6 +1,6 @@
 import * as XLSX from 'xlsx';
-import { isSuroesteZone } from '../../core/reportRules';
 import { countsForSla } from '../../core/orderClassification';
+import { isSlaValidClosure, isSuroesteZone } from '../../core/reportRules';
 import { findSupervisedTechnician, isUnassignedTechLabel } from '../../core/supervisedTechnicians';
 import { ReportSyncService } from '../../services/reportSyncService';
 import { AnalisisRow } from '../../types';
@@ -14,12 +14,17 @@ import {
   parseTiempoSlaExcedido,
   SlaTsTrMetricSummary,
 } from './slaMetricsEngine';
+import { computeSummaryFromAnalisisRows, filterAnalisisRowsToSupervised } from './slaRowHelpers';
 
 const DIAS_SEMANA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MESES: Record<number, string> = {
   1: 'Enero', 2: 'Febrero', 3: 'Marzo', 4: 'Abril', 5: 'Mayo', 6: 'Junio',
   7: 'Julio', 8: 'Agosto', 9: 'Septiembre', 10: 'Octubre', 11: 'Noviembre', 12: 'Diciembre',
 };
+
+function cleanOrderId(raw: unknown): string {
+  return String(raw ?? '').trim().replace(/^#/, '').replace(/-\d+$/, '').split('-')[0].trim();
+}
 
 function inferNegocio(tipo: string, mod: string, marca: string): string {
   const u = `${tipo} ${mod} ${marca}`.toUpperCase();
@@ -63,6 +68,7 @@ export async function processSlaWorkbookFullInBrowser(params: {
     defval: '',
   });
 
+  const sources = await loadCausalCrossSources();
   const officialInputs: Array<{ cumplioTs: 0 | 1 | null; cumplioTr: 0 | 1 | null; exceededMinutes: number }> = [];
   const supervisedRows: AnalisisRow[] = [];
 
@@ -71,6 +77,23 @@ export async function processSlaWorkbookFullInBrowser(params: {
     if (!ped || ped.toLowerCase().includes('total')) continue;
     const rawZona = String(r['Zona'] || r['ZONA'] || '').trim();
     if (isSuroeste && !isSuroesteZone(rawZona)) continue;
+
+    // 1. Excluir TELCA/TELCA2 y cualquier cierre fuera de ['CEF','CEFIC','COMPL']
+    const codCierre = String(r['Cod Cierre'] || r['CODIGOCIERRE'] || '').trim().toUpperCase();
+    if (!isSlaValidClosure(codCierre)) continue;
+
+    // 2. Excluir relevamientos y órdenes internas que no computan SLA
+    if (!countsForSla({ cliente: r['Cliente'], concepto: r['Tipo'], creadoPor: r['Creado Por'] ?? r['CREADOPOR'] })) {
+      continue;
+    }
+
+    // 3. Exigir estrictamente técnico supervisado
+    const rawTecA = String(r['Tecnico Asig'] || '').trim();
+    const rawTecZ = String(r['Tecnico Zona'] || '').trim();
+    const matched = !isUnassignedTechLabel(rawTecA)
+      ? findSupervisedTechnician(rawTecA)
+      : findSupervisedTechnician(rawTecZ);
+    if (!matched) continue;
 
     const tsFlag = parseSlaComplianceFlag(r['Cumplio SLA TS']);
     const trFlag = parseSlaComplianceFlag(r['Cumplio SLA TR']);
@@ -82,20 +105,14 @@ export async function processSlaWorkbookFullInBrowser(params: {
         ? r['Tiempo SLA Exededido']
         : r['Tiempo SLA Excedido'];
     const exc = parseTiempoSlaExcedido(rawExc);
-    // Relevamientos Cash Today y tareas internas TAD/PROSEGUR (salvo MTM) no cuentan para SLA
-    if (countsForSla({ cliente: r['Cliente'], concepto: r['Tipo'], creadoPor: r['Creado Por'] ?? r['CREADOPOR'] })) {
-      officialInputs.push({ cumplioTs: tsVal, cumplioTr: trVal, exceededMinutes: exc.exceededMinutes });
-    }
 
-    const rawTecA = String(r['Tecnico Asig'] || '').trim();
-    const rawTecZ = String(r['Tecnico Zona'] || '').trim();
-    const matched = !isUnassignedTechLabel(rawTecA)
-      ? findSupervisedTechnician(rawTecA)
-      : findSupervisedTechnician(rawTecZ);
-    if (!matched) continue;
+    officialInputs.push({ cumplioTs: tsVal, cumplioTr: trVal, exceededMinutes: exc.exceededMinutes });
 
     const cal = parseCalendarInfo(r['Fecha Fin'] || r['FECHA FIN'] || r['Fecha Alta']);
-    const hasPart = Boolean(r['Stock'] && r['Stock'] !== 0 && r['Stock'] !== '0');
+    const hasStockFlow = Boolean(r['Stock'] && r['Stock'] !== 0 && r['Stock'] !== '0');
+    const hasBuzonPart = (sources.buzonByPed.get(cleanOrderId(ped)) || []).length > 0;
+    const usesPart = hasStockFlow || hasBuzonPart;
+
     supervisedRows.push({
       id: `sla_${ped}`, PEDIDO: ped, REGION: regionKey, CLIENTE: String(r['Cliente'] || '').trim(),
       ATM: String(r['ATM ID'] || r['ATM'] || '').trim(), DIRECCION: String(r['Direccion'] || '').trim(),
@@ -111,12 +128,12 @@ export async function processSlaWorkbookFullInBrowser(params: {
       'DETALLE FALLA': String(r['Falla Informada'] || r['Falla Encontrada'] || 'Service Call').trim(),
       MODELO: String(r['Modelo'] || 'ATM').trim(), MPCR: String(r['Modelo'] || 'ATM').trim(),
       'OBSERVACIONES CONTROL': String(r['Observaciones'] || '-').trim(),
-      'CODIGO CIERRE': String(r['Cod Cierre'] || 'COMPL').trim(),
+      'CODIGO CIERRE': codCierre,
       'CUMPLIO SLA': tsVal, 'Cumplio SLA TS': tsVal, 'CUMPLIO SLA TR': trVal, 'Cumplio SLA TR': trVal,
       'FALLA RECURRENTE': String(r['Falla Recurrente'] || 'N').trim().toUpperCase() === 'S' ? 'S' : 'N',
       NEGOCIO: inferNegocio(String(r['Tipo Seg'] || ''), String(r['Modelo'] || ''), String(r['Marca'] || '')),
       'CONCEPTO LLAMADA': String(r['Tipo'] || 'SERVICE CALL').trim(),
-      'Utiliza Repuesto': hasPart ? 'Sí' : 'No', Stock: hasPart ? String(r['Stock']).trim() : 0,
+      'Utiliza Repuesto': usesPart ? 'Sí' : 'No', Stock: hasStockFlow ? String(r['Stock']).trim() : 0,
       MOTIVO_COT: String(r['Motivo Fuera Sla'] || 'Sin motivo informado').trim(),
       MOTIVO_COT_DET: String(r['Motivo Fuera Sla Det'] || '').trim(),
       'Fin de semana': cal.finDeSemana, Semana: cal.semana, Mes: cal.mesNum,
@@ -125,26 +142,23 @@ export async function processSlaWorkbookFullInBrowser(params: {
   }
 
   const summary = computeSlaTsTrSummary(officialInputs);
-  const prevMetaRes = await ReportSyncService.fetchActiveDataset<any>('sla_oficial_activo');
-  const staticMeta = (await import('../../data/analisisMetadata.json')).default as any;
-  const prevOficial = prevMetaRes.data?.payload || staticMeta.slaOficial || {};
+  const prevSlaRes = await ReportSyncService.fetchActiveDataset<AnalisisRow[]>('analisis_sla_activo');
+  const baseSlaRows = filterAnalisisRowsToSupervised(
+    prevSlaRes.data?.payload ||
+      ((await import('../../data/analisisSlaData.json')).default as unknown as AnalisisRow[]),
+    'SLA'
+  );
+  const otherRegionRows = baseSlaRows.filter((row) => (row.REGION || 'PATAGONIA') !== regionKey);
+  const otherSummary = otherRegionRows.length > 0 ? computeSummaryFromAnalisisRows(otherRegionRows) : undefined;
+  const mergedSlaRows = [...otherRegionRows, ...supervisedRows];
+
   const nextOficial = {
-    patagonia: isSuroeste ? prevOficial.patagonia : summary,
-    suroeste: isSuroeste ? summary : prevOficial.suroeste,
+    patagonia: isSuroeste ? otherSummary : summary,
+    suroeste: isSuroeste ? summary : otherSummary,
     consolidado: undefined as SlaTsTrMetricSummary | undefined,
   };
   nextOficial.consolidado = combineSlaSummaries(nextOficial.patagonia, nextOficial.suroeste);
 
-  const prevSlaRes = await ReportSyncService.fetchActiveDataset<AnalisisRow[]>('analisis_sla_activo');
-  const baseSlaRows =
-    prevSlaRes.data?.payload ||
-    ((await import('../../data/analisisSlaData.json')).default as unknown as AnalisisRow[]);
-  const mergedSlaRows = [
-    ...baseSlaRows.filter((row) => (row.REGION || 'PATAGONIA') !== regionKey),
-    ...supervisedRows,
-  ];
-
-  const sources = await loadCausalCrossSources();
   const causalDataset = buildCausalDataset(mergedSlaRows, nextOficial, sources);
 
   try {
@@ -186,8 +200,9 @@ export async function rebuildLiveCausalidadesIfAvailable(authorName: string): Pr
     ReportSyncService.fetchActiveDataset<any>('sla_oficial_activo'),
   ]);
   if (!slaRes.data?.payload) return;
+  const cleanRows = filterAnalisisRowsToSupervised(slaRes.data.payload, 'SLA');
   const sources = await loadCausalCrossSources();
-  const causal = buildCausalDataset(slaRes.data.payload, ofRes.data?.payload || {}, sources);
+  const causal = buildCausalDataset(cleanRows, ofRes.data?.payload || {}, sources);
   await ReportSyncService.upsertReportDataset('sla_causalidades_activo', causal, {
     updated_by: authorName, archivos_origen: ['Recruce automático'], total_registros: causal.items.length,
   });

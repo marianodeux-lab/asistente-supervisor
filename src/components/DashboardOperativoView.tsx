@@ -199,7 +199,7 @@ export const DashboardOperativoView: React.FC = () => {
             : baseMeta;
 
           setRawData(filterAnalisisRowsToSupervised(suspSource, 'FIELD_OR_SLA'));
-          setSlaRawData(filterAnalisisRowsToSupervised(slaSource, 'FIELD_OR_SLA'));
+          setSlaRawData(filterAnalisisRowsToSupervised(slaSource, 'SLA'));
           setSlaMetadata(mergedMeta);
           setBaseInstalada(
             liveBase.data?.payload?.length ? liveBase.data.payload : (baseMod.default as unknown as BaseInstaladaItem[])

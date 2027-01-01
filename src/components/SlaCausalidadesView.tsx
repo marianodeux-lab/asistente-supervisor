@@ -43,7 +43,13 @@ import { LIVE_DATASETS_CHANGED_EVENT } from '../services/browserDatasetStore';
 import { ReportSyncService } from '../services/reportSyncService';
 import { SlaTsTrSummaryCards } from '../features/sla/SlaTsTrSummaryCards';
 import { SlaPlanillaOficialPanel } from '../features/sla/SlaPlanillaOficialPanel';
-import { filterCausalidadesToSupervised } from '../features/sla/slaRowHelpers';
+import { SlaAuditGlobalSlicersBar } from '../features/sla/SlaAuditGlobalSlicersBar';
+import {
+  DEFAULT_SLA_AUDIT_SLICERS,
+  recomputeCausalResumen,
+  SlaAuditGlobalSlicers,
+  useSlaAuditDynamicEngine,
+} from '../features/sla/slaAuditSlicerEngine';
 import { matchesDedicatedAtmSearch } from '../features/analisis-atenciones/atencionesDurationAndAtm';
 
 const staticCausalidadesDataset = causalidadesDatasetRaw as SlaCausalidadesDataset;
@@ -71,11 +77,17 @@ export const SlaCausalidadesView: React.FC = () => {
     };
   }, []);
 
-  const { resumen } = activeDataset;
-  const items = useMemo(
-    () => filterCausalidadesToSupervised(activeDataset.items),
-    [activeDataset]
-  );
+  const [globalSlicers, setGlobalSlicers] = useState<SlaAuditGlobalSlicers>(DEFAULT_SLA_AUDIT_SLICERS);
+  const {
+    slicerOptions,
+    hasGlobalFilter,
+    filteredLabel,
+    filteredSummary,
+    dynamicOficial,
+    dynamicResumen,
+    filteredSlaRows,
+    globallyFilteredItems: items,
+  } = useSlaAuditDynamicEngine(activeDataset, globalSlicers);
 
   // Selected item for deep modal audit
   const [selectedAuditItem, setSelectedAuditItem] = useState<SlaCausalidadAuditItem | null>(null);
@@ -177,7 +189,35 @@ export const SlaCausalidadesView: React.FC = () => {
 
       return true;
     });
-  }, [items, search, selectedCategoria, selectedTecnico, selectedEntidad, selectedZonaLocal, onlyCotInconsistencies, onlyCulpoTecnico, onlyWithParts]);
+  }, [items, atmSearch, search, selectedCategoria, selectedTecnico, selectedEntidad, selectedZonaLocal, onlyCotInconsistencies, onlyCulpoTecnico, onlyWithParts]);
+
+  const hasTableFilters = Boolean(
+    atmSearch || search || selectedCategoria !== 'ALL' || selectedTecnico !== 'ALL' ||
+    selectedEntidad !== 'ALL' || selectedZonaLocal !== 'ALL' ||
+    onlyCotInconsistencies || onlyCulpoTecnico || onlyWithParts
+  );
+
+  const resumen = useMemo(
+    () =>
+      hasTableFilters
+        ? recomputeCausalResumen(filteredData, activeDataset.resumen.fechaCorte, dynamicOficial)
+        : dynamicResumen,
+    [hasTableFilters, filteredData, activeDataset.resumen.fechaCorte, dynamicOficial, dynamicResumen]
+  );
+
+  const handleResetAllFilters = () => {
+    setGlobalSlicers(DEFAULT_SLA_AUDIT_SLICERS);
+    setAtmSearch('');
+    setSearch('');
+    setSelectedCategoria('ALL');
+    setSelectedTecnico('ALL');
+    setSelectedEntidad('ALL');
+    setSelectedZonaLocal('ALL');
+    setOnlyCotInconsistencies(false);
+    setOnlyCulpoTecnico(false);
+    setOnlyWithParts(false);
+    setCurrentPage(1);
+  };
 
   // Sorted dataset
   const sortedData = useMemo(() => {
@@ -376,15 +416,28 @@ export const SlaCausalidadesView: React.FC = () => {
           </div>
         </div>
 
-        {/* ─── 1B. RESUMEN OFICIAL TS (SOLUCIÓN) + TR (RESPUESTA) + TIEMPO EXCEDIDO ─── */}
-        <div className="pt-5 mt-5 border-t border-slate-200">
+        {/* ─── 1A. BARRA DE SEGMENTADORES GLOBALES (MES / SEMANA / ZONA / TÉCNICO / TIPO CIERRE) ─── */}
+        <div className="pt-5 mt-5 border-t border-slate-200 space-y-4">
+          <SlaAuditGlobalSlicersBar
+            slicers={globalSlicers}
+            options={slicerOptions}
+            hasAnyActiveFilter={hasGlobalFilter || hasTableFilters}
+            onChange={(next) => {
+              setGlobalSlicers(next);
+              setCurrentPage(1);
+            }}
+            onResetAll={handleResetAllFilters}
+          />
+
           <SlaTsTrSummaryCards
             etlBundle={{
-              patagonia: resumen.slaOficial?.patagonia,
-              suroeste: resumen.slaOficial?.suroeste,
-              consolidado: resumen.slaOficial?.consolidado,
+              patagonia: dynamicOficial?.patagonia,
+              suroeste: dynamicOficial?.suroeste,
+              consolidado: dynamicOficial?.consolidado,
               fechaCorte: resumen.fechaCorte,
             }}
+            filteredSummary={filteredSummary}
+            filteredLabel={filteredLabel}
           />
         </div>
 
@@ -699,7 +752,12 @@ export const SlaCausalidadesView: React.FC = () => {
       )}
 
       {/* ─── 5B. PLANILLA OFICIAL REPORTE SLA COMPLETO (CUMPLE + NO CUMPLE) ─── */}
-      {activeSubView === 'PLANILLA_SLA' && <SlaPlanillaOficialPanel />}
+      {activeSubView === 'PLANILLA_SLA' && (
+        <SlaPlanillaOficialPanel
+          externalRows={filteredSlaRows}
+          externalClosureMode={globalSlicers.closureMode}
+        />
+      )}
 
       {/* ─── 6. AUDITORÍA FORENSE DATA TABLE & CONTROLS ─── */}
       {activeSubView === 'AUDITORIA_TABLE' && (

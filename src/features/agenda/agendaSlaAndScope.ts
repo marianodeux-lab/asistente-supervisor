@@ -3,9 +3,11 @@ import {
   getActiveSupervisedZonas,
   isSupervisedTechnician,
   isUnassignedTechLabel,
+  normalizeTechName,
 } from '../../core/supervisedTechnicians';
 import { Ticket, ZonaTecnicoRef } from '../../types';
 import { ZONA_TECNICA_TO_LOCAL } from '../../utils/formatters';
+import { isAuditoriaInstalacionTicket } from './AuditoriaInstalacionAlertCard';
 
 export * from './ticketSlaResolver';
 
@@ -50,19 +52,26 @@ export function isTicketInSupervisedScope(
   if (!ticket) return false;
   const zonaTechMine = !isUnassignedTechLabel(ticket.tecnicoZona) && isSupervisedTechnician(ticket.tecnicoZona, customZonas);
 
+  const zNorm = normalizeZoneCode(ticket.zonaTecnica || ticket.zona);
+  const inSupervisedZone = Boolean(
+    zNorm &&
+      (SUROESTE_SUR_NORM_ZONES.has(zNorm) ||
+        (getSupervisedZoneSet(customZonas).has(zNorm) && !/^IN2|^C2D|^NORTE|^SUR\//.test(zNorm)))
+  );
+
+  if (isAuditoriaInstalacionTicket(ticket)) {
+    const tecNorm = normalizeTechName(ticket.tecnico);
+    if (inSupervisedZone || zonaTechMine || tecNorm.includes('deus') || tecNorm.includes('marcos')) {
+      return true;
+    }
+  }
+
   if (!isUnassignedTechLabel(ticket.tecnico)) {
     return isSupervisedTechnician(ticket.tecnico, customZonas) || zonaTechMine;
   }
   if (zonaTechMine) return true;
 
-  const zNorm = normalizeZoneCode(ticket.zonaTecnica || ticket.zona);
-  if (zNorm) {
-    if (SUROESTE_SUR_NORM_ZONES.has(zNorm)) return true;
-    if (getSupervisedZoneSet(customZonas).has(zNorm) && !/^IN2|^C2D|^NORTE|^SUR\//.test(zNorm)) {
-      return true;
-    }
-  }
-  return false;
+  return inSupervisedZone;
 }
 
 /** Pedido asignado a técnico ajeno a la nómina dentro de una zona supervisada (posible mala asignación del COT). */
@@ -71,6 +80,7 @@ export function isAssignedOutsideRoster(
   customZonas?: ZonaTecnicoRef[]
 ): boolean {
   if (!ticket || isUnassignedTechLabel(ticket.tecnico)) return false;
+  if (isAuditoriaInstalacionTicket(ticket)) return false;
   if (isSupervisedTechnician(ticket.tecnico, customZonas)) return false;
   return Boolean(findSupervisedTechnician(ticket.tecnicoZona, customZonas));
 }

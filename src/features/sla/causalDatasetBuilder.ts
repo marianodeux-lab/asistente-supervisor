@@ -1,3 +1,4 @@
+import { isSlaValidClosure } from '../../core/reportRules';
 import { normalizeTechName } from '../../core/supervisedTechnicians';
 import { ReportSyncService } from '../../services/reportSyncService';
 import {
@@ -32,7 +33,12 @@ export async function loadCausalCrossSources(): Promise<CausalCrossSources> {
 
   const buzonByPed = new Map<string, any[]>();
   buzonList.forEach((b) => {
-    const p = String(b.cleanPed || b.pedido || '').split('-')[0].trim();
+    const p = String(b.cleanPed || b.pedido || '')
+      .trim()
+      .replace(/^#/, '')
+      .replace(/-\d+$/, '')
+      .split('-')[0]
+      .trim();
     if (!p) return;
     if (!buzonByPed.has(p)) buzonByPed.set(p, []);
     buzonByPed.get(p)!.push(b);
@@ -57,7 +63,11 @@ export function buildCausalDataset(
   sources: CausalCrossSources
 ): SlaCausalidadesDataset {
   const { buzonByPed, sfSet, mlpDict, solMap } = sources;
-  const expiredRows = slaRows.filter((r) => Number(r['Cumplio SLA TS'] ?? r['CUMPLIO SLA']) === 0);
+  const expiredRows = slaRows.filter((r) => {
+    const cod = String(r['CODIGO CIERRE'] || (r as any)['Cod Cierre'] || 'COMPL').trim().toUpperCase();
+    if (!isSlaValidClosure(cod)) return false;
+    return Number(r['Cumplio SLA TS'] ?? r['CUMPLIO SLA']) === 0;
+  });
 
   const catCounts: Record<SlaCausalidadCategoria, { count: number; horas: number; pct: number }> = {
     CAT_A_STOCK_CENTRAL: { count: 0, horas: 0, pct: 0 }, CAT_B_REPOSICION_SF: { count: 0, horas: 0, pct: 0 },
@@ -72,7 +82,7 @@ export function buildCausalDataset(
 
   const items: SlaCausalidadAuditItem[] = expiredRows.map((r) => {
     const ped = String(r.PEDIDO || '').trim();
-    const cleanPed = ped.split('-')[0].trim();
+    const cleanPed = ped.replace(/^#/, '').replace(/-\d+$/, '').split('-')[0].trim();
     const tec = String(r['TECNICO ASISTIO'] || r['TECNICO ZONA'] || '');
     const movs = buzonByPed.get(cleanPed) || [];
     const mov = movs.find((m) => (m.instalaBase || m.pnInstalado || '').length >= 3) || movs[0];
@@ -157,6 +167,8 @@ export function buildCausalDataset(
       localidad: loc, provincia: String(r.PROVINCIA || ''), zona: String(r.ZONA || ''), zonaLocal: String(r['ZONA LOCAL'] || ''),
       region: String(r.REGION || 'PATAGONIA'), tecnicoAsig: tec, tecnicoZona: String(r['TECNICO ZONA'] || tec),
       fechaAlta: String(r['MARCA ALTA'] || ''), fechaFin: String(r['FECHA FIN'] || ''),
+      codCierre: String(r['CODIGO CIERRE'] || 'COMPL').trim().toUpperCase(),
+      mes: Number(r.Mes) || undefined, semana: Number(r.Semana) || undefined,
       tiempoSlaExcedidoStr: String(r['TIEMPO SLA EXCEDIDO'] || '00:00'), tiempoSlaExcedidoMinutos: mins, horasExcedidas: Number(hs.toFixed(1)),
       cumplioSlaTs: 0, cumplioSlaTr: Number(r['Cumplio SLA TR'] ?? 1) === 0 ? 0 : 1, stockFlow, motivoCot, motivoCotDetalle: motivoDet,
       tieneRepuestoBuzon: tieneRep, idUnicoInstala: mov?.idInstala || mov?.idUnicoInstala || '', pnInstalado: pnInst, descInstalado: descInst,

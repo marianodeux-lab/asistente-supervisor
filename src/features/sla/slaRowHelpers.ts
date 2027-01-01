@@ -1,3 +1,5 @@
+import { countsForSla } from '../../core/orderClassification';
+import { matchesSlaClosureMode, SlaClosureFilterMode } from '../../core/reportRules';
 import { isSupervisedTechnician, isUnassignedTechLabel } from '../../core/supervisedTechnicians';
 import { AnalisisRow, SlaCausalidadAuditItem } from '../../types';
 import {
@@ -7,35 +9,66 @@ import {
   SlaTsTrMetricSummary,
 } from './slaMetricsEngine';
 
+function hasSupervisedTechOnRow(r: AnalisisRow): boolean {
+  const primary = String(r['TECNICO ASISTIO'] || r['Tecnico Asig'] || '').trim();
+  const fallback = String(r['TECNICO ZONA'] || r['Tecnico Zona'] || '').trim();
+  if (!isUnassignedTechLabel(primary)) {
+    return isSupervisedTechnician(primary);
+  }
+  if (!isUnassignedTechLabel(fallback)) {
+    return isSupervisedTechnician(fallback);
+  }
+  return false;
+}
+
 export function filterAnalisisRowsToSupervised(
   rows: AnalisisRow[],
-  mode: 'FIELD_OR_SLA' | 'TELCA' = 'FIELD_OR_SLA'
+  mode: 'FIELD_OR_SLA' | 'SLA' | 'TELCA' = 'FIELD_OR_SLA',
+  slaClosureMode: SlaClosureFilterMode = 'TODOS_SLA'
 ): AnalisisRow[] {
   return rows.filter((r) => {
     if (mode === 'TELCA') {
       const tz = String(r['TECNICO ZONA'] || r['Tecnico Zona'] || '').trim();
       return isUnassignedTechLabel(tz) || isSupervisedTechnician(tz);
     }
-    const primary = String(r['TECNICO ASISTIO'] || r['Tecnico Asig'] || '').trim();
-    const fallback = String(r['TECNICO ZONA'] || r['Tecnico Zona'] || '').trim();
-    if (!isUnassignedTechLabel(primary)) {
-      return isSupervisedTechnician(primary);
+
+    if (!hasSupervisedTechOnRow(r)) {
+      return false;
     }
-    if (!isUnassignedTechLabel(fallback)) {
-      return isSupervisedTechnician(fallback);
+
+    if (mode === 'SLA') {
+      const cod = r['CODIGO CIERRE'] ?? (r as any)['Cod Cierre'] ?? '';
+      if (!matchesSlaClosureMode(cod, slaClosureMode)) {
+        return false;
+      }
+      if (
+        !countsForSla({
+          cliente: r.CLIENTE || r.Cliente,
+          concepto: r['CONCEPTO LLAMADA'] || (r as any).Tipo,
+          creadoPor: (r as any)['CREADO POR'],
+        })
+      ) {
+        return false;
+      }
     }
-    return false;
+
+    return true;
   });
 }
 
 export function filterCausalidadesToSupervised(
-  items: SlaCausalidadAuditItem[]
+  items: SlaCausalidadAuditItem[],
+  slaClosureMode: SlaClosureFilterMode = 'TODOS_SLA'
 ): SlaCausalidadAuditItem[] {
   return items.filter((it) => {
-    if (!isUnassignedTechLabel(it.tecnicoAsig)) {
-      return isSupervisedTechnician(it.tecnicoAsig);
+    const supervised = !isUnassignedTechLabel(it.tecnicoAsig)
+      ? isSupervisedTechnician(it.tecnicoAsig)
+      : isSupervisedTechnician(it.tecnicoZona);
+    if (!supervised) return false;
+    if (it.codCierre && !matchesSlaClosureMode(it.codCierre, slaClosureMode)) {
+      return false;
     }
-    return isSupervisedTechnician(it.tecnicoZona);
+    return true;
   });
 }
 

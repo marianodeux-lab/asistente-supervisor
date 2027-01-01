@@ -141,11 +141,11 @@ export const CargaOperativaChartCard: React.FC<CargaOperativaChartCardProps> = (
           </div>
           <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
             <span className="text-[11px] text-slate-600 block">Correctivos (Service Call)</span>
-            <span className="text-lg font-bold text-teal-800">{computed.totals.correctivos.toLocaleString('es-AR')}</span>
+            <span className="text-lg font-bold text-rose-700">{computed.totals.correctivos.toLocaleString('es-AR')}</span>
           </div>
           <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
             <span className="text-[11px] text-slate-600 block">Preventivos (MP)</span>
-            <span className="text-lg font-bold text-sky-800">{computed.totals.preventivos.toLocaleString('es-AR')}</span>
+            <span className="text-lg font-bold text-emerald-700">{computed.totals.preventivos.toLocaleString('es-AR')}</span>
           </div>
           <div className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
             <span className="text-[11px] text-slate-600 block">Relevamientos / Internos</span>
@@ -185,9 +185,9 @@ export const CargaOperativaChartCard: React.FC<CargaOperativaChartCardProps> = (
                   }}
                 />
                 <Legend verticalAlign="top" align="right" wrapperStyle={{ fontSize: '11px', paddingBottom: '10px' }} />
-                <Bar dataKey="correctivos" name="Correctivos (SC)" stackId="carga" fill="#0d9488" />
-                <Bar dataKey="preventivos" name="Preventivos (MP)" stackId="carga" fill="#0284c7" />
-                <Bar dataKey="otrosOperativos" name="Relevamientos / Internos" stackId="carga" fill="#94a3b8" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="correctivos" name="Correctivos (SC)" stackId="carga" fill="#e11d48" fillOpacity={0.62} />
+                <Bar dataKey="preventivos" name="Preventivos (MP)" stackId="carga" fill="#059669" fillOpacity={0.65} />
+                <Bar dataKey="otrosOperativos" name="Relevamientos / Internos" stackId="carga" fill="#94a3b8" fillOpacity={0.55} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

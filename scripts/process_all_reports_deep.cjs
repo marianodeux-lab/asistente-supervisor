@@ -237,7 +237,7 @@ if (fs.existsSync(fileBuzon)) {
   raw.forEach(r => {
     const rawPed = String(r['PEDIDO'] || '').trim();
     if (!rawPed) return;
-    const cleanPed = rawPed.split('-')[0];
+    const cleanPed = rawPed.replace(/-\d+$/, '').split('-')[0].trim();
     const tec = String(r['TECNICO'] || '').trim();
     const rawInst = String(r['IDUNICOINSTALA'] || '').trim();
     const rawRet = String(r['IDUNICORETIRA'] || '').trim();
@@ -291,6 +291,14 @@ console.log(`✅ Buzón Movimientos: ${patagoniaBuzonList.length} transacciones 
 // 5. Read Suspendidos for History per Equipment & Map cleanPed -> Luno
 const suspendidosHistoryMap = new Map();
 const cleanPedToLunoMap = new Map();
+const suspendidosMtmCerradosList = [];
+
+function canonLunoKey(val) {
+  const raw = String(val || '').trim().toUpperCase();
+  if (!raw || raw === '-' || raw === '0') return '';
+  const stripped = raw.replace(/^0+/, '');
+  return stripped.length >= 3 ? stripped : raw;
+}
 
 function loadSuspendidosFile(filePath, defaultZona) {
   if (!fs.existsSync(filePath)) return;
@@ -303,7 +311,7 @@ function loadSuspendidosFile(filePath, defaultZona) {
     if (!luno || luno.length < 3) return;
 
     const ped = String(r['PEDIDO'] || r['Pedido'] || '').trim();
-    const cleanPed = ped.split('-')[0];
+    const cleanPed = ped.replace(/-\d+$/, '').split('-')[0].trim();
     if (cleanPed && luno) {
       cleanPedToLunoMap.set(cleanPed, luno);
     }
@@ -313,6 +321,18 @@ function loadSuspendidosFile(filePath, defaultZona) {
     const tec = String(r['TECNICOASISTIO'] || r['TECNICO'] || r['TECNICOZONA'] || '').trim();
     const fecha = parseDateAny(r['FECHAFIN'] || r['MARCA FIN'] || r['FECHAALTA'] || '2026-02-28');
     const zona = String(r['ZONA'] || r['ZONALOCAL'] || defaultZona).trim();
+
+    if (/^mtm\b/i.test(cpto) && ['COMPL', 'CEF', 'CEFIC'].includes(codCierre.toUpperCase())) {
+      suspendidosMtmCerradosList.push({
+        pedido: cleanPed,
+        luno,
+        fFinRaw: r['FECHAFIN'] || r['MARCA FIN'] || r['FECHAALTA'],
+        tecMp: tec,
+        obsMp: obs,
+        rawTAsis: r['TIEMPODEASISTENCIA'] || r['T Asis'] || '',
+        modelo: String(r['MODELO'] || ''),
+      });
+    }
 
     const isDeriv = codCierre === 'DERIV';
     const infoCierre = codigosCierre[codCierre] || { 
@@ -773,7 +793,8 @@ function loadMpCerrados(filePath) {
       }
     }
 
-    mpCerradosMap[luno] = {
+    const mpEntry = {
+      pedido: ped,
       ultimoMpFecha: fechaFormatted,
       rawDateIso: fechaIso,
       tecMp,
@@ -788,11 +809,42 @@ function loadMpCerrados(filePath) {
         tipoEquipo
       } : null
     };
+    const ck = canonLunoKey(luno);
+    const prev = mpCerradosMap[luno] || (ck ? mpCerradosMap[ck] : null);
+    if (!prev || !prev.rawDateIso || (fechaIso && fechaIso >= prev.rawDateIso)) {
+      mpCerradosMap[luno] = mpEntry;
+      if (ck) mpCerradosMap[ck] = mpEntry;
+    }
   });
 }
 
 loadMpCerrados(path.resolve(__dirname, '../Reportes/MP Cerrados Patagonia.xls'));
 loadMpCerrados(path.resolve(__dirname, '../Reportes/MP Cerrados Suroeste.xls'));
+
+suspendidosMtmCerradosList.forEach(m => {
+  const fechaFormatted = parseDateFormatted(m.fFinRaw);
+  const fechaIso = toIsoDate(m.fFinRaw);
+  const parts = String(m.rawTAsis || '').trim().split(':');
+  const mins = parts.length >= 2 ? (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0) : 0;
+  const h = Math.floor(mins / 60), rem = mins % 60;
+  const displayTAsis = mins > 0 ? (h > 0 ? `${h}h ${rem}m` : `${rem}m`) : 'No registrado';
+  const ck = canonLunoKey(m.luno);
+  const prev = mpCerradosMap[m.luno] || (ck ? mpCerradosMap[ck] : null);
+  if (!prev || !prev.rawDateIso || (fechaIso && fechaIso >= prev.rawDateIso)) {
+    const entry = {
+      pedido: m.pedido,
+      ultimoMpFecha: fechaFormatted,
+      rawDateIso: fechaIso,
+      tecMp: m.tecMp,
+      obsMp: m.obsMp,
+      tiempoAsistencia: displayTAsis,
+      tiempoAsistenciaMinutos: mins,
+      alertaTiempoMp: null,
+    };
+    mpCerradosMap[m.luno] = entry;
+    if (ck) mpCerradosMap[ck] = entry;
+  }
+});
 fs.writeFileSync(path.join(outDir, 'mpCerradosMap.json'), JSON.stringify(mpCerradosMap, null, 2));
 console.log(`✅ MP Cerrados procesados: ${Object.keys(mpCerradosMap).length} equipos auditados con T Asis`);
 
@@ -1006,7 +1058,7 @@ function parseAgendaSheet(filePath, tipoOrigen, defaultZona) {
     const tieneAdicional = !!adInfo;
 
     // Cross-reference with MP Cerrados (Detección de MP Deficiente < 30 días)
-    const mpCerrado = luno ? mpCerradosMap[luno] : null;
+    const mpCerrado = luno ? (mpCerradosMap[luno] || mpCerradosMap[canonLunoKey(luno)] || null) : null;
     let ultimoMpFecha = null;
     let diasDesdeUltimoMp = null;
     let esMpDeficiente = false;

@@ -1,14 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
+import { LIVE_DATASETS_CHANGED_EVENT } from '../../services/browserDatasetStore';
 import { ReportSyncService } from '../../services/reportSyncService';
 import {
   AnalisisRow,
   EquipoCronico,
-  MovimientoStockItem,
   MpPendienteDetalle,
   RepuestoHistoricoItem,
   Ticket,
   VisitaHistoricaLuno,
 } from '../../types';
+import {
+  loadActiveBuzonIndex,
+  lunosMatchCanonical,
+  normalizeOrderId,
+  resolveEquipmentRepuestosFromBuzon,
+} from '../report-repository/buzonCrossLookup';
 import { resolveTicketSlaExpiration } from './agendaSlaAndScope';
 import { classifyTicketReportOrigin } from './agendaSlotMerger';
 
@@ -46,16 +52,6 @@ function normLuno(val?: string | null): string {
   return !raw || raw === '-' || raw === 'S/D' || raw === '0' ? '' : raw;
 }
 
-function lunosMatch(a?: string | null, b?: string | null): boolean {
-  const na = normLuno(a);
-  const nb = normLuno(b);
-  if (!na || !nb) return false;
-  if (na === nb) return true;
-  const sA = na.replace(/^0+/, '');
-  const sB = nb.replace(/^0+/, '');
-  return Boolean(sA && sA.length >= 3 && sA === sB);
-}
-
 function parseDateToIso(fechaStr?: string | number): string {
   const s = String(fechaStr ?? '').trim();
   const m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2}):(\d{2}))?/);
@@ -64,24 +60,44 @@ function parseDateToIso(fechaStr?: string | number): string {
   return `${yr}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}T${(m[4] || '00').padStart(2, '0')}:${(m[5] || '00').padStart(2, '0')}`;
 }
 
-let cachedHistoryPromise: Promise<{ susp: AnalisisRow[]; telca: AnalisisRow[] }> | null = null;
+interface HistoricalCrossDatasets {
+  susp: AnalisisRow[];
+  telca: AnalisisRow[];
+  sla: AnalisisRow[];
+  buzonByPed: Map<string, RepuestoHistoricoItem[]>;
+}
 
-function loadHistoricalDatasetsOnce(): Promise<{ susp: AnalisisRow[]; telca: AnalisisRow[] }> {
+let cachedHistoryPromise: Promise<HistoricalCrossDatasets> | null = null;
+let histListenerBound = false;
+
+function loadHistoricalDatasetsOnce(): Promise<HistoricalCrossDatasets> {
+  if (!histListenerBound && typeof window !== 'undefined') {
+    histListenerBound = true;
+    window.addEventListener(LIVE_DATASETS_CHANGED_EVENT, () => {
+      cachedHistoryPromise = null;
+    });
+  }
   if (!cachedHistoryPromise) {
     cachedHistoryPromise = (async () => {
-      const [sRes, tRes] = await Promise.all([
+      const [sRes, tRes, slaRes, buzonIdx] = await Promise.all([
         ReportSyncService.fetchActiveDataset<AnalisisRow[]>('analisis_suspendidos_activo'),
         ReportSyncService.fetchActiveDataset<AnalisisRow[]>('analisis_telca_activo'),
+        ReportSyncService.fetchActiveDataset<AnalisisRow[]>('analisis_sla_activo'),
+        loadActiveBuzonIndex(),
       ]);
       let susp = sRes.data?.payload || [];
       let telca = tRes.data?.payload || [];
+      let sla = slaRes.data?.payload || [];
       if (!susp.length) {
         try { susp = ((await import('../../data/analisisSuspendidosData.json')).default as unknown as AnalisisRow[]) || []; } catch { susp = []; }
       }
       if (!telca.length) {
         try { telca = ((await import('../../data/analisisTelcaData.json')).default as unknown as AnalisisRow[]) || []; } catch { telca = []; }
       }
-      return { susp, telca };
+      if (!sla.length) {
+        try { sla = ((await import('../../data/analisisSlaData.json')).default as unknown as AnalisisRow[]) || []; } catch { sla = []; }
+      }
+      return { susp, telca, sla, buzonByPed: buzonIdx.byCleanPed };
     })();
   }
   return cachedHistoryPromise;
@@ -94,13 +110,22 @@ export function useEquipmentDetailData(params: {
   cronicoMatch?: EquipoCronico;
 }) {
   const { ticket, allTickets, mpPendientes = [], cronicoMatch } = params;
-  const [histDatasets, setHistDatasets] = useState<{ susp: AnalisisRow[]; telca: AnalisisRow[] } | null>(null);
+  const [histDatasets, setHistDatasets] = useState<HistoricalCrossDatasets | null>(null);
 
   useEffect(() => {
     if (!ticket) return;
     let active = true;
-    loadHistoricalDatasetsOnce().then((res) => { if (active) setHistDatasets(res); });
-    return () => { active = false; };
+    const reload = () => {
+      loadHistoricalDatasetsOnce().then((res) => {
+        if (active) setHistDatasets(res);
+      });
+    };
+    reload();
+    window.addEventListener(LIVE_DATASETS_CHANGED_EVENT, reload);
+    return () => {
+      active = false;
+      window.removeEventListener(LIVE_DATASETS_CHANGED_EVENT, reload);
+    };
   }, [ticket?.luno, ticket?.pedido]);
 
   const pendingOrders = useMemo<EquipmentPendingCrossItem[]>(() => {
@@ -110,11 +135,12 @@ export function useEquipmentDetailData(params: {
     const now = new Date();
 
     for (const t of allTickets) {
-      if (!lunosMatch(t.luno || t.equipo, targetLuno)) continue;
+      if (!lunosMatchCanonical(t.luno || t.equipo, targetLuno)) continue;
       const sla = resolveTicketSlaExpiration(t, now);
-      byPed.set(t.pedido, {
-        pedido: t.pedido,
-        isCurrentTicket: t.pedido === ticket.pedido,
+      const cleanPed = normalizeOrderId(t.pedido);
+      byPed.set(cleanPed, {
+        pedido: cleanPed,
+        isCurrentTicket: cleanPed === normalizeOrderId(ticket.pedido),
         reporteOrigen: classifyTicketReportOrigin(t).label,
         concepto: t.concepto || (t.esAdicional ? 'AIEC' : 'SERVICE CALL'),
         estado: t.estado || 'SEG Registrado',
@@ -128,12 +154,12 @@ export function useEquipmentDetailData(params: {
     }
 
     for (const mp of mpPendientes) {
-      if (!lunosMatch(mp.luno, targetLuno)) continue;
-      const cleanPed = String(mp.pedido || '').split('-')[0].trim();
+      if (!lunosMatchCanonical(mp.luno, targetLuno)) continue;
+      const cleanPed = normalizeOrderId(mp.pedido);
       if (!cleanPed || byPed.has(cleanPed)) continue;
       byPed.set(cleanPed, {
         pedido: cleanPed,
-        isCurrentTicket: cleanPed === ticket.pedido,
+        isCurrentTicket: cleanPed === normalizeOrderId(ticket.pedido),
         reporteOrigen: 'MP Pendientes',
         concepto: 'MTM (Preventivo)',
         estado: 'MP Pendiente',
@@ -160,8 +186,8 @@ export function useEquipmentDetailData(params: {
 
     if (histDatasets) {
       for (const r of histDatasets.susp) {
-        if (!lunosMatch(r.ATM, targetLuno)) continue;
-        const ped = String(r.PEDIDO || '').split('-')[0].trim();
+        if (!lunosMatchCanonical(r.ATM, targetLuno)) continue;
+        const ped = normalizeOrderId(r.PEDIDO);
         const fecha = String(r['FECHA FIN'] || r['FECHA ALTA'] || '');
         addEntry({
           key: `s_${ped}_${fecha}`, pedido: ped, fecha, sortIso: parseDateToIso(fecha),
@@ -172,8 +198,8 @@ export function useEquipmentDetailData(params: {
         });
       }
       for (const r of histDatasets.telca) {
-        if (!lunosMatch(r.ATM, targetLuno)) continue;
-        const ped = String(r.PEDIDO || '').split('-')[0].trim();
+        if (!lunosMatchCanonical(r.ATM, targetLuno)) continue;
+        const ped = normalizeOrderId(r.PEDIDO);
         const fecha = String(r['FECHA FIN'] || r['FECHA ALTA'] || '');
         addEntry({
           key: `t_${ped}_${fecha}`, pedido: ped, fecha, sortIso: parseDateToIso(fecha),
@@ -185,8 +211,9 @@ export function useEquipmentDetailData(params: {
     }
 
     (ticket.historialPrevioLuno || []).forEach((h: VisitaHistoricaLuno, idx) => {
+      const ped = normalizeOrderId(h.pedido);
       addEntry({
-        key: `h_${h.pedido}_${idx}`, pedido: String(h.pedido || ''), fecha: String(h.fecha || ''),
+        key: `h_${ped}_${idx}`, pedido: ped, fecha: String(h.fecha || ''),
         sortIso: (h as any).rawDateIso || parseDateToIso(h.fecha), concepto: String(h.concepto || 'SC'),
         codCierre: String(h.codCierre || 'COMPL'), esRemoto: Boolean(h.esSoporteRemoto),
         tecnico: String(h.tecnico || 'Técnico'), zona: String(h.zona || ''), tiempoAsistencia: '-',
@@ -195,8 +222,9 @@ export function useEquipmentDetailData(params: {
     });
 
     (cronicoMatch?.todasFallas || cronicoMatch?.ultimasFallas || []).forEach((f, idx) => {
+      const ped = normalizeOrderId(f.pedido);
       addEntry({
-        key: `c_${f.pedido}_${idx}`, pedido: String(f.pedido || ''), fecha: String(f.fecha || ''),
+        key: `c_${ped}_${idx}`, pedido: ped, fecha: String(f.fecha || ''),
         sortIso: f.rawDateIso || parseDateToIso(f.fecha), concepto: f.esRemotoTelca ? 'TELCA' : 'SERVICE CALL',
         codCierre: String(f.codCierre || f.causa || 'COMPL'), esRemoto: Boolean(f.esRemotoTelca),
         tecnico: String(f.tecnico || 'Técnico'), zona: cronicoMatch?.zona || '', tiempoAsistencia: '-',
@@ -214,18 +242,22 @@ export function useEquipmentDetailData(params: {
 
   const repuestosHistory = useMemo(() => {
     if (!ticket) return [];
-    const list: Array<RepuestoHistoricoItem | MovimientoStockItem> = [
-      ...(ticket.repuestosHistoricos || []),
-      ...(ticket.movimientosStock || []),
+    const targetLuno = ticket.luno || ticket.equipo || '';
+    const knownOrders = [
+      ticket.pedido,
+      ticket.pedidoFull || '',
+      ...pendingOrders.map((p) => p.pedido),
+      ...historyEntries.map((h) => h.pedido),
     ];
-    const seen = new Set<string>();
-    return list.filter((r) => {
-      const k = `${r.pedido || ''}_${r.fecha || ''}_${r.instalaBase || (r as any).idInstala || ''}_${r.retiraBase || (r as any).idRetira || ''}`;
-      if (seen.has(k)) return false;
-      seen.add(k);
-      return true;
+    return resolveEquipmentRepuestosFromBuzon({
+      targetLuno,
+      knownOrderIds: knownOrders,
+      byCleanPed: histDatasets?.buzonByPed || new Map(),
+      existingRepuestos: [...(ticket.repuestosHistoricos || []), ...(ticket.movimientosStock || [])],
+      suspendidosRows: histDatasets?.susp,
+      slaRows: histDatasets?.sla,
     });
-  }, [ticket]);
+  }, [ticket, pendingOrders, historyEntries, histDatasets]);
 
   return {
     pendingOrders,

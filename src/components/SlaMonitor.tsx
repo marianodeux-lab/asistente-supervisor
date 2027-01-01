@@ -51,6 +51,10 @@ import { MapaAgendaDiaria } from './MapaAgendaDiaria';
 import { ControlInicioJornadaPanel } from '../features/agenda/ControlInicioJornadaPanel';
 import { AgendaKpiSummaryGrid, AgendaReconciledStats } from '../features/agenda/AgendaKpiSummaryGrid';
 import {
+  AuditoriaInstalacionAlertCard,
+  isAuditoriaInstalacionTicket,
+} from '../features/agenda/AuditoriaInstalacionAlertCard';
+import {
   isAiecTicket,
   ResolvedTicketSla,
   resolveTicketSlaExpiration,
@@ -112,7 +116,7 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
   const [selectedCliente, setSelectedCliente] = useState<string>('ALL');
   const [selectedEstado, setSelectedEstado] = useState<string>('ALL');
   const [selectedYear, setSelectedYear] = useState<string>('ALL');
-  const [specialFilter, setSpecialFilter] = useState<'ALL' | 'SC_PENDIENTES' | 'SC_SIN_ASIGNAR' | 'SC_PENDIENTES_ASIGNADOS' | 'MP_DEFICIENTE' | 'REINCIDENTE' | 'ASIGNADO_COT' | 'MOVIL_S' | 'MP_PENDIENTE' | 'ADICIONAL_PENDIENTE' | 'AIEC' | 'PPR_SUSPENDIDOS' | 'DESVIO_COT'>('ALL');
+  const [specialFilter, setSpecialFilter] = useState<'ALL' | 'SC_PENDIENTES' | 'SC_SIN_ASIGNAR' | 'SC_PENDIENTES_ASIGNADOS' | 'MP_DEFICIENTE' | 'REINCIDENTE' | 'ASIGNADO_COT' | 'MOVIL_S' | 'MP_PENDIENTE' | 'ADICIONAL_PENDIENTE' | 'AIEC' | 'PPR_SUSPENDIDOS' | 'DESVIO_COT' | 'AUDITORIA_INSTALACION'>('ALL');
   const [slaFilter, setSlaFilter] = useState<'ALL' | 'CRITICAL' | 'WARNING' | 'OK'>('ALL');
   const [sortBy, setSortBy] = useState<'sla_desc' | 'sla_asc' | 'pedido' | 'cliente' | 'fecha'>('sla_desc');
   const [agendaDisplayMode, setAgendaDisplayMode] = useState<'TABLA' | 'MAPA'>('TABLA');
@@ -417,6 +421,10 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
     () => tickets.filter((t) => Boolean(t.asignadoFueraNomina)).length,
     [tickets]
   );
+  const auditoriaInstalacionTickets = useMemo(
+    () => tickets.filter((t) => isAuditoriaInstalacionTicket(t)),
+    [tickets]
+  );
 
   // Count open orders per equipment (luno) to cross-reference sibling pending orders directly in Agenda
   const openOrdersByLuno = useMemo(() => {
@@ -597,6 +605,7 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
         return false;
       }
       if (specialFilter === 'DESVIO_COT' && !t.asignadoFueraNomina) return false;
+      if (specialFilter === 'AUDITORIA_INSTALACION' && !isAuditoriaInstalacionTicket(t)) return false;
 
       // SLA Filter (excludes AIEC / Sin SLA from CRITICAL, WARNING and OK)
       if (slaFilter === 'CRITICAL' && ticketSla.bucket !== 'CRITICAL') return false;
@@ -676,6 +685,7 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
     if (specialFilter === 'MP_PENDIENTE') return 'Con MP Pendiente';
     if (specialFilter === 'ADICIONAL_PENDIENTE') return 'Con Adicional AIEC';
     if (specialFilter === 'AIEC') return 'AIEC (Sin SLA)';
+    if (specialFilter === 'AUDITORIA_INSTALACION') return 'Auditorías de Instalación';
     if (reportOriginFilter === 'PENDIENTES_PATAGONIA') return 'Reporte: Pendientes Patagonia';
     if (reportOriginFilter === 'PENDIENTES_SUROESTE') return 'Reporte: Pendientes Suroeste';
     if (reportOriginFilter === 'ADICIONALES_PATAGONIA') return 'Reporte: Adicionales Patagonia';
@@ -757,6 +767,25 @@ export const SlaMonitor: React.FC<SlaMonitorProps> = ({
           setSlaFilter('ALL');
           scrollToAgendaTable();
         }}
+      />
+
+      {/* Tarjeta condicional exclusiva para pedidos abiertos como "AUDITORIA DE INSTALACION" (Mariano / Marcos) */}
+      <AuditoriaInstalacionAlertCard
+        tickets={auditoriaInstalacionTickets}
+        isActive={specialFilter === 'AUDITORIA_INSTALACION'}
+        onToggleFilter={() => {
+          setCurrentPage(1);
+          setDateFilter('TODOS');
+          setReportOriginFilter('ALL');
+          setSelectedRegion('ALL');
+          setSelectedZonaLocal('ALL');
+          setSelectedZona('ALL');
+          setSelectedTecnico('ALL');
+          setSlaFilter('ALL');
+          setSpecialFilter((prev) => (prev === 'AUDITORIA_INSTALACION' ? 'ALL' : 'AUDITORIA_INSTALACION'));
+          scrollToAgendaTable();
+        }}
+        onSelectTicket={onSelectTicket}
       />
 
       {/* CONTROL DE INICIO DE JORNADA (MARCAJE DE ASISTENCIA 07:00 - 10:00 HS) */}

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Radio, 
   Search, 
@@ -62,11 +62,21 @@ export const RecurrenceRadar: React.FC<RecurrenceRadarProps> = ({
     return maxD;
   }, [cronicos]);
 
-  // Date-to-Date Range States (Defaults dynamically to 60 days up to latest data: 2026-10-18)
-  const [fechaHasta, setFechaHasta] = useState<string>('2026-10-18');
-  const [fechaDesde, setFechaDesde] = useState<string>('2026-08-19');
-  const [periodPreset, setPeriodPreset] = useState<'30D' | '60D' | '90D' | '2026' | 'CUSTOM'>('60D');
+  // Date-to-Date Range States (Defaults dynamically to 30 days up to latest data)
+  const [periodPreset, setPeriodPreset] = useState<'30D' | '60D' | '90D' | '2026' | 'CUSTOM'>('30D');
+  const [fechaHasta, setFechaHasta] = useState<string>(() => maxAvailableDate);
+  const [fechaDesde, setFechaDesde] = useState<string>(() => subtractDaysIso(maxAvailableDate, 30));
   const [tipoAtencion, setTipoAtencion] = useState<'SOLO_CAMPO' | 'TODAS' | 'SOLO_TELCA2'>('SOLO_CAMPO');
+
+  useEffect(() => {
+    if (periodPreset === 'CUSTOM') return;
+    const end = maxAvailableDate || '2026-10-18';
+    setFechaHasta(end);
+    if (periodPreset === '30D') setFechaDesde(subtractDaysIso(end, 30));
+    else if (periodPreset === '60D') setFechaDesde(subtractDaysIso(end, 60));
+    else if (periodPreset === '90D') setFechaDesde(subtractDaysIso(end, 90));
+    else if (periodPreset === '2026') setFechaDesde('2026-01-01');
+  }, [maxAvailableDate, periodPreset]);
 
   const handleApplyPreset = (preset: '30D' | '60D' | '90D' | '2026') => {
     setPeriodPreset(preset);
@@ -285,10 +295,11 @@ export const RecurrenceRadar: React.FC<RecurrenceRadarProps> = ({
             </button>
           </div>
 
-          {/* Custom Date Pickers */}
-          <div className="flex items-center gap-2 flex-wrap text-xs text-slate-300">
-            <div className="flex items-center gap-1.5 bg-slate-950 px-2 py-1 rounded-lg border border-slate-800">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">Desde:</span>
+          {/* Custom Date Pickers (High-contrast light surface so native calendar icon is always visible) */}
+          <div className="flex items-center gap-2 flex-wrap text-xs">
+            <label className="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-slate-300 shadow-2xs">
+              <Calendar className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+              <span className="text-[10px] font-bold text-slate-600 uppercase">Desde:</span>
               <input
                 type="date"
                 value={fechaDesde}
@@ -297,11 +308,12 @@ export const RecurrenceRadar: React.FC<RecurrenceRadarProps> = ({
                   setPeriodPreset('CUSTOM');
                   setCurrentPage(1);
                 }}
-                className="bg-transparent text-slate-200 text-xs focus:outline-none font-mono"
+                className="bg-white text-slate-900 text-xs font-medium focus:outline-none font-mono [color-scheme:light] [&::-webkit-calendar-picker-indicator]:opacity-100 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
               />
-            </div>
-            <div className="flex items-center gap-1.5 bg-slate-950 px-2 py-1 rounded-lg border border-slate-800">
-              <span className="text-[10px] font-bold text-slate-400 uppercase">Hasta:</span>
+            </label>
+            <label className="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-slate-300 shadow-2xs">
+              <Calendar className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+              <span className="text-[10px] font-bold text-slate-600 uppercase">Hasta:</span>
               <input
                 type="date"
                 value={fechaHasta}
@@ -310,9 +322,9 @@ export const RecurrenceRadar: React.FC<RecurrenceRadarProps> = ({
                   setPeriodPreset('CUSTOM');
                   setCurrentPage(1);
                 }}
-                className="bg-transparent text-slate-200 text-xs focus:outline-none font-mono"
+                className="bg-white text-slate-900 text-xs font-medium focus:outline-none font-mono [color-scheme:light] [&::-webkit-calendar-picker-indicator]:opacity-100 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
               />
-            </div>
+            </label>
           </div>
 
         </div>

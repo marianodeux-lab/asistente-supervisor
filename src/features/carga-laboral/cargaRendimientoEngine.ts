@@ -37,6 +37,13 @@ export interface RendimientoResumenResult {
   rows: RendimientoTecnicoRow[];
 }
 
+/** Coeficiente oficial horas de viaje por km recorrido (ej. 220 km * 0.0118 = 2.6 hs) */
+export const TRAVEL_HOURS_PER_KM = 0.0118;
+
+function round1Dec(val: number): number {
+  return Math.round(val * 10) / 10;
+}
+
 function parseLaborMinutes(str?: string): number {
   if (!str) return 0;
   let mins = 0;
@@ -131,11 +138,11 @@ export function computeCargaRendimiento(params: {
       if (!d.tieneActividad) continue;
       let dayPedMins = 0;
       for (const p of d.pedidos || []) dayPedMins += parseLaborMinutes(p.tiempoLaboral);
-      const ida = (d.primerPedido?.distanciaKm || 0) >= 25 ? Math.round((d.primerPedido?.distanciaKm || 0) * 0.8) : 0;
-      const vuelta = (d.ultimoPedido?.distanciaKm || 0) >= 25 ? Math.round((d.ultimoPedido?.distanciaKm || 0) * 0.8) : 0;
-      const travel = ida + vuelta;
-      entry.laborMins += dayPedMins > 0 ? dayPedMins : Math.max(0, (d.horasLaboralesDiaMinutos || 0) - travel);
-      entry.viajeMins += travel;
+      const dayKm =
+        Number((d as any).kmRecorridosDia ?? ((d.primerPedido?.distanciaKm || 0) + (d.ultimoPedido?.distanciaKm || 0))) || 0;
+      const travelMins = dayKm * TRAVEL_HOURS_PER_KM * 60;
+      entry.laborMins += dayPedMins > 0 ? dayPedMins : Math.max(0, (d.horasLaboralesDiaMinutos || 0) - travelMins);
+      entry.viajeMins += travelMins;
     }
   }
 
@@ -158,9 +165,9 @@ export function computeCargaRendimiento(params: {
   const rows: RendimientoTecnicoRow[] = [];
 
   accByTech.forEach((e) => {
-    const hLabor = Math.round((e.laborMins / 60) * 10) / 10;
-    const hViaje = Math.round((e.viajeMins / 60) * 10) / 10;
-    const hTot = hLabor + hViaje;
+    const hLabor = round1Dec(e.laborMins / 60);
+    const hViaje = round1Dec(e.kmTotal * TRAVEL_HOURS_PER_KM);
+    const hTot = round1Dec(hLabor + hViaje);
     totalKm += e.kmTotal; totalLaborH += hLabor; totalViajeH += hViaje; totalVisitas += e.pedidos; totalTechDays += e.diasActivos;
     const apellido = e.tecnico.split(',')[0]?.trim() || e.tecnico;
     const inicial = e.tecnico.split(',')[1]?.trim()?.[0] || '';
@@ -168,7 +175,7 @@ export function computeCargaRendimiento(params: {
       tecnico: e.tecnico, shortName: inicial ? `${apellido}, ${inicial}.` : apellido,
       zona: e.zona, zonaTecnica: e.zonaTecnica, region: e.region, ciudad: e.ciudad,
       pedidosAtendidos: e.pedidos, diasActivos: e.diasActivos, kmTotal: Math.round(e.kmTotal),
-      horasLabor: Math.round(hLabor), horasViaje: Math.round(hViaje), horasTotales: Math.round(hTot),
+      horasLabor: Math.round(hLabor), horasViaje: hViaje, horasTotales: round1Dec(Math.round(hLabor) + hViaje),
       ratioEficiencia: hTot > 0 ? (hLabor / hTot).toFixed(2) : '0.00',
       slaEfectivo: e.slaTotal > 0 ? Math.round((e.slaOk / e.slaTotal) * 1000) / 10 : null,
       slaEvaluados: e.slaTotal,
@@ -179,7 +186,7 @@ export function computeCargaRendimiento(params: {
   return {
     kpis: {
       totalKmRecorridos: Math.round(totalKm), horasLaborTotales: Math.round(totalLaborH),
-      horasViajeTotales: Math.round(totalViajeH), totalVisitas,
+      horasViajeTotales: round1Dec(totalViajeH), totalVisitas,
       promedioAsistenciasPorTecnicoDia: totalTechDays > 0 ? Math.round((totalVisitas / totalTechDays) * 10) / 10 : 0,
     },
     rows,

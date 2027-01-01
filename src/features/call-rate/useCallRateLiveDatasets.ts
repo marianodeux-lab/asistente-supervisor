@@ -146,7 +146,7 @@ export function useCallRateLiveDatasets(): CallRateLiveDatasets {
           monthlyCatalog: mergedCatalog,
           suspendidosRows: filterAnalisisRowsToSupervised(suspRaw, 'FIELD_OR_SLA'),
           telcaRows: filterAnalisisRowsToSupervised(telcaRaw, 'TELCA'),
-          slaRows: filterAnalisisRowsToSupervised(slaRaw, 'FIELD_OR_SLA'),
+          slaRows: filterAnalisisRowsToSupervised(slaRaw, 'SLA'),
         });
       } catch (err) {
         console.error('Error loading Call Rate live datasets:', err);
